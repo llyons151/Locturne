@@ -154,7 +154,12 @@ function nightOff(d: HomeFacts, now: Date): HomeFacts {
   return { ...n, lock: { ...n.lock, phase: 'off' }, held: 'off', tonightOn: false, sleepsAt: on(now, 2, 23 * 60) };
 }
 
-const nap = (d: HomeFacts, now: Date): HomeFacts => ({ ...d, lock: { ...d.lock, blockNowUntil: from(now, 0.75) } });
+// Three picked apps, half an hour into an hour and a quarter.
+const nap = (d: HomeFacts, now: Date): HomeFacts => ({
+  ...d,
+  lock: { ...d.lock, blockNowUntil: from(now, 0.75) },
+  nap: { start: from(now, -0.5), list: 'block', picks: 3 },
+});
 const accessOff = (d: HomeFacts, now: Date): HomeFacts => ({ ...d, health: health(now, { protection: 'off', access: 'denied' }) });
 const unsubscribed = (d: HomeFacts, now: Date): HomeFacts => ({
   ...d,
@@ -557,7 +562,7 @@ export const APP_STATES: AppState[] = [
     id: 'nap-day',
     group: 'Nap',
     label: 'Nap by day',
-    note: 'Block now running: “Your apps are asleep”, Loc asleep.',
+    note: 'Block now running: “Apps wake in” over a filling track, the top dimmed, Add apps. Loc asleep.',
     facts: nap,
   },
   {

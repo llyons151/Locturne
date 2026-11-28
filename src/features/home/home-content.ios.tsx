@@ -102,7 +102,8 @@ export function HomeContent(props: HomeContentProps) {
   // The moons page fades them out instead (`fade`), in SwiftUI like the rest (user, 2026-11-01).
   const { hidden, nonce, keep, fade } = useReplay();
   const on = shown && !hidden;
-  // A change of state (Screen Time turned on, bedtime starting) fades the middle out and back in.
+  // A change of state (Screen Time turned on, bedtime starting) fades the middle out and brings
+  // the new one in a line at a time (`line`).
   const { content, visible } = useHeroSwap(props, props.catchingUp);
   const { hero, heroKey, meter, icon, searching, action, alt, look, keepTop } = content;
   const weight = actionWeight(look, action);
@@ -132,6 +133,24 @@ export function HomeContent(props: HomeContentProps) {
         ? Animation.spring({ duration: REPLAY_S, bounce: 0 }).delay((REPLAY_START_MS + step * REPLAY_STEP_MS) / 1000)
         : Animation.spring({ duration: TOTAL - d, bounce: 0 }).delay(START + d);
     return [opacity(on ? level : 0), blur(on || reduced ? 0 : BLUR), animation(curve, on)];
+  };
+
+  // A change of state: every line goes at once, then the new ones come in a line at a time, top to
+  // bottom, onboarding's `focus` (components/motion.tsx, user 2026-11-28). Numbered in the order
+  // they're drawn.
+  let lines = 0;
+  const line = (): ModifierConfig[] => {
+    const step = lines++;
+    return [
+      opacity(visible ? 1 : 0),
+      blur(visible || reduced ? 0 : BLUR),
+      animation(
+        visible
+          ? Animation.spring({ duration: REPLAY_S, bounce: 0 }).delay((step * REPLAY_STEP_MS) / 1000)
+          : Animation.easeIn({ duration: SWAP_OUT }),
+        visible,
+      ),
+    ];
   };
 
   const days = weekDays(today, won, free);
@@ -235,21 +254,18 @@ export function HomeContent(props: HomeContentProps) {
             // Only the middle rises; the top above it stays put.
             offset({ y: shown || reduced ? 0 : RISE }),
             animation(Animation.spring({ duration: TOTAL, bounce: 0 }).delay(START), shown),
-            opacity(visible ? 1 : 0),
-            blur(visible || reduced ? 0 : BLUR / 2),
-            animation(visible ? Animation.easeOut({ duration: SWAP_IN }) : Animation.easeIn({ duration: SWAP_OUT }), visible),
           ]}
         >
           {searching ? (
-            <ZStack modifiers={[frame({ width: 20, height: 20 }), piece, ...enter(2)]}>
+            <ZStack modifiers={[frame({ width: 20, height: 20 }), piece, ...enter(2), ...line()]}>
               <RNHostView matchContents>
                 <SearchingOrb />
               </RNHostView>
             </ZStack>
           ) : look === 'problem' ? (
-            <Image systemName="exclamationmark.circle" size={30} color={Nocturne.text} modifiers={[piece, ...enter(2)]} />
+            <Image systemName="exclamationmark.circle" size={30} color={Nocturne.text} modifiers={[piece, ...enter(2), ...line()]} />
           ) : (
-            <Image systemName={(icon?.ios ?? 'moon.fill') as SymbolName} size={18} color={Nocturne.text2} modifiers={[piece, ...enter(2)]} />
+            <Image systemName={(icon?.ios ?? 'moon.fill') as SymbolName} size={18} color={Nocturne.text2} modifiers={[piece, ...enter(2), ...line()]} />
           )}
           {meter ? (
             // The morning's live count in place of the headline, rolling as it climbs.
@@ -259,11 +275,11 @@ export function HomeContent(props: HomeContentProps) {
             >
               {meter.kicker ? (
                 // Type.label: small capitals, grey.
-                <Text modifiers={[font({ size: 12, weight: 'semibold' }), kerning(1.4), foregroundStyle(Nocturne.text2)]}>
+                <Text modifiers={[font({ size: 12, weight: 'semibold' }), kerning(1.4), foregroundStyle(Nocturne.text2), ...line()]}>
                   {meter.kicker.toUpperCase()}
                 </Text>
               ) : null}
-              <HStack alignment="firstTextBaseline" spacing={6}>
+              <HStack alignment="firstTextBaseline" spacing={6} modifiers={line()}>
                 <Text
                   modifiers={[
                     font({ size: 64, weight: 'light' }),
@@ -280,10 +296,10 @@ export function HomeContent(props: HomeContentProps) {
                 ) : null}
               </HStack>
               {meter.caption ? (
-                <Text modifiers={[font({ textStyle: 'body' }), foregroundStyle(Nocturne.text2), piece]}>{meter.caption}</Text>
+                <Text modifiers={[font({ textStyle: 'body' }), foregroundStyle(Nocturne.text2), piece, ...line()]}>{meter.caption}</Text>
               ) : null}
               {meter.progress !== undefined ? (
-                <ZStack alignment="leading" modifiers={[frame({ width: TRACK, height: 6 }), padding({ top: Space.s }), piece]}>
+                <ZStack alignment="leading" modifiers={[frame({ width: TRACK, height: 6 }), padding({ top: Space.s }), piece, ...line()]}>
                   <Capsule modifiers={[foregroundStyle(Nocturne.progressTrack)]} />
                   <Capsule
                     modifiers={[
@@ -309,6 +325,7 @@ export function HomeContent(props: HomeContentProps) {
                   ? [contentTransition('numericText', { countsDown: true }), animation(Animation.spring({ duration: 0.5, bounce: 0 }), rollKey)]
                   : []),
                 ...enter(3),
+                ...line(),
               ]}
             >
               {hero.title}
@@ -322,6 +339,7 @@ export function HomeContent(props: HomeContentProps) {
               frame({ maxWidth: 320 }),
               piece,
               ...enter(4),
+              ...line(),
             ]}
           >
             {hero.body}
@@ -337,6 +355,7 @@ export function HomeContent(props: HomeContentProps) {
                 accessibilityLabel(`Loc: ${hero.aside}`),
                 piece,
                 ...enter(4),
+                ...line(),
               ]}
             >
               {hero.aside}
@@ -346,7 +365,7 @@ export function HomeContent(props: HomeContentProps) {
             // The screen's one white button, as wide as the column (buttons.tsx's PrimaryButton).
             <Button
               onPress={action.busy ? () => {} : action.onPress}
-              modifiers={[buttonStyle('plain'), padding({ top: Space.s }), piece, ...enter(5)]}
+              modifiers={[buttonStyle('plain'), padding({ top: Space.s }), piece, ...enter(5), ...line()]}
             >
               {action.busy ? (
                 // Apple's sheet takes a second: the orb and faded words say the tap was taken (buttons.tsx's `busy`).
@@ -385,9 +404,12 @@ export function HomeContent(props: HomeContentProps) {
           ) : (
             <Button
               onPress={action.onPress}
-              modifiers={[buttonStyle('plain'), padding({ top: Space.s }), piece, ...enter(5)]}
+              modifiers={[buttonStyle('plain'), padding({ top: Space.s }), piece, ...enter(5), ...line()]}
             >
               <HStack spacing={6} modifiers={[padding({ vertical: 10, horizontal: 20 }), background(BUTTON, shapes.capsule())]}>
+                {action.icon ? (
+                  <Image systemName={action.icon.ios as SymbolName} color={Nocturne.text} modifiers={[font({ size: 13, weight: 'semibold' })]} />
+                ) : null}
                 <Text modifiers={[font({ textStyle: 'subheadline', weight: 'semibold' }), foregroundStyle(Nocturne.text)]}>
                   {action.label}
                 </Text>
@@ -398,7 +420,7 @@ export function HomeContent(props: HomeContentProps) {
             </Button>
           )}
           {alt ? (
-            <Button onPress={alt.onPress} modifiers={[buttonStyle('plain'), piece, ...enter(5)]}>
+            <Button onPress={alt.onPress} modifiers={[buttonStyle('plain'), piece, ...enter(5), ...line()]}>
               <Text modifiers={[font({ textStyle: 'subheadline' }), foregroundStyle(Nocturne.text2), padding({ vertical: Space.xs })]}>
                 {alt.label}
               </Text>

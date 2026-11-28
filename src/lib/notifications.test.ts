@@ -304,3 +304,14 @@ test('the default plan, every night on and a trial running, stays under iOS’s 
   assert.ok(full.length <= 62, String(full.length));
   assert.ok(full.length >= 50, `a month ahead, so a closed app keeps getting them (${full.length})`);
 });
+
+// The plans page promises the reminder's day before the trial starts: it must be the day the notification lands.
+const { trialTimeline } = await import('./trial-notice.ts');
+for (const hour of [0, 3, 9, 11, 12, 13, 18, 23]) {
+  test(`plans page reminder date matches the notification (trial started ${hour}:30)`, () => {
+    const now = new Date(2026, 10, 27, hour, 30);
+    const { ends, remind } = trialTimeline(now, 7);
+    assert.equal(ends.toDateString(), new Date(2026, 11, 4, hour, 30).toDateString());
+    assert.equal(planTrialReminder(ends, now)!.at.toDateString(), remind.toDateString());
+  });
+}

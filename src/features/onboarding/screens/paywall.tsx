@@ -14,6 +14,7 @@ import { PrimaryButton } from '@/components/buttons';
 import * as haptic from '@/lib/haptics';
 import { LEGAL_URLS } from '@/lib/links';
 import { perMonth, type Offer } from '@/lib/purchases';
+import { shortMonthDay, trialTimeline } from '@/lib/trial-notice';
 import { Gap, Nocturne, Space, Type, VoiceSize } from '@/theme';
 
 import { methodCopy, painHeadline, plansHeadline } from '../content';
@@ -103,7 +104,9 @@ export function plansStep(ctx: StepContext): StepView {
   // Terms, Privacy and Restore links under it, small, like the reference.
   const terms = {
     // "Renews automatically" said on the screen itself (3.1.2(c)), not only in the Terms.
-    annual: trialDays ? `${trialDays} days free, then ${annual}/year, renews automatically. Cancel anytime.` : `${annual}/year, renews automatically. Cancel anytime.`,
+    // Dated, not "7 days free" (docs/reports/Onboarding dropoff fix plan.md, 11-27): the day it ends and the day
+    // the reminder lands (same rule as the notification), so they know when they'd pay before Apple's sheet asks.
+    annual: trialDays ? datedTerms(trialDays, annual) : `${annual}/year, renews automatically. Cancel anytime.`,
     monthly: `${monthly}/month, renews automatically. Cancel anytime.`,
   }[plan];
   // The three promises, Calm's "Fall asleep faster with ..." shape: a bold lead, then the rest of the line.
@@ -182,7 +185,7 @@ export function plansStep(ctx: StepContext): StepView {
       <UnderCta>
         <PrimaryButton label={cta} disabled={busy} onPress={() => buy(plan)} />
         <View style={styles.underCta}>
-          <Text style={styles.underCtaText} numberOfLines={2}>
+          <Text style={styles.underCtaText} numberOfLines={3}>
             {terms}
           </Text>
           <LegalLinks restore={ctx.restorePurchases} />
@@ -190,6 +193,12 @@ export function plansStep(ctx: StepContext): StepView {
       </UnderCta>
     ),
   };
+}
+
+/** "Free until Dec 4. I'll remind you Dec 2. Then $59.99/year, auto-renews. Cancel anytime." */
+function datedTerms(trialDays: number, annual: string): string {
+  const { ends, remind } = trialTimeline(new Date(), trialDays);
+  return `Free until ${shortMonthDay(ends)}. I'll remind you ${shortMonthDay(remind)}. Then ${annual}/year, auto-renews. Cancel anytime.`;
 }
 
 type Pledge = { icon: { ios: string; android: string; web: string }; lead: string; rest: string };

@@ -2,10 +2,14 @@ import { Circle, HStack, Image, RNHostView, Spacer, Text, VStack, ZStack } from 
 import {
   accessibilityElement,
   accessibilityLabel,
+  animation,
+  Animation,
   font,
   foregroundStyle,
   frame,
+  offset,
   opacity,
+  scaleEffect,
   strokeBorder,
   type ModifierConfig,
 } from '@expo/ui/swift-ui/modifiers';
@@ -15,6 +19,7 @@ import { Nocturne, Space } from '@/theme';
 import { isMistDotViewAvailable, MistDotView } from '../../../modules/mist-dot';
 import { DEFAULT_MOON, useMoon } from '../moons/moon-theme';
 import { dayLabel, type WeekDay } from './week';
+import { dayDelayMs, type WeekReveal } from './week-reveal';
 
 const DOT = 32;
 
@@ -22,7 +27,7 @@ const DOT = 32;
  * The week's day dots in SwiftUI, for inside a `Host`: Home's top (home-content.ios.tsx) and,
  * through week-strip.ios.tsx, the morning payoff. iOS only; nothing on web imports this.
  */
-export function WeekDots({ days, reduced, modifiers }: { days: WeekDay[]; reduced: boolean; modifiers?: ModifierConfig[] }) {
+export function WeekDots({ days, reduced, modifiers, reveal }: { days: WeekDay[]; reduced: boolean; modifiers?: ModifierConfig[]; reveal?: WeekReveal }) {
   // The mist takes the worn moon's colours, as the Sleep orb does; Moonlight keeps the mist's own tuned blues.
   const moon = useMoon();
   // Never undefined: a prop that goes missing isn't sent to the native view, so switching back to
@@ -32,7 +37,7 @@ export function WeekDots({ days, reduced, modifiers }: { days: WeekDay[]; reduce
     <HStack modifiers={modifiers}>
       {days.flatMap((day, i) => [
         ...(i ? [<Spacer key={`gap-${day.key}`} />] : []),
-        <VStack key={day.key} spacing={Space.s} modifiers={[accessibilityElement('ignore'), accessibilityLabel(dayLabel(day))]}>
+        <VStack key={day.key} spacing={Space.s} modifiers={[accessibilityElement('ignore'), accessibilityLabel(dayLabel(day)), ...revealModifiers(reveal, days, i)]}>
           <Text
             modifiers={[
               font({ size: 13, weight: day.today ? 'semibold' : 'regular' }),
@@ -68,4 +73,25 @@ export function WeekDots({ days, reduced, modifiers }: { days: WeekDay[]; reduce
       ])}
     </HStack>
   );
+}
+
+/** A revealed week (week-reveal.ts): each day hidden until `shown`, then in its turn, as SwiftUI animates it. */
+function revealModifiers(reveal: WeekReveal | undefined, days: WeekDay[], i: number): ModifierConfig[] {
+  if (!reveal) return [];
+  const on = reveal.shown;
+  const delay = dayDelayMs(reveal, days, i) / 1000;
+  const today = days[i].today;
+  const curve =
+    reveal.kind === 'pop' || reveal.kind === 'drop' || (reveal.kind === 'flip' && today)
+      ? Animation.spring({ duration: 0.45, bounce: today ? 0.45 : 0.25 })
+      : Animation.easeOut({ duration: reveal.kind === 'fade' ? 0.42 : 0.24 });
+  const look: ModifierConfig[] =
+    reveal.kind === 'flip'
+      ? [scaleEffect({ x: on ? 1 : 0.01, y: 1 })]
+      : reveal.kind === 'pop'
+        ? [scaleEffect(on ? 1 : 0.3)]
+        : reveal.kind === 'drop'
+          ? [offset({ y: on ? 0 : -36 })]
+          : [];
+  return [...look, opacity(on ? 1 : 0), animation(curve.delay(delay), on)];
 }

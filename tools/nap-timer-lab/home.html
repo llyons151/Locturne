@@ -1,0 +1,248 @@
+<meta charset="utf-8">
+<title>Locturne Nap Home</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+<style>
+  :root {
+    color-scheme: dark;
+    --page: #0d0f14; --chip: #1c2130; --chip-line: #2c3346;
+    --text: #f2f8fc; --text2: #a8bad3; --text3: #8699b8;
+    --cta: #f2f8fc; --on-cta: #0b1428;
+    --line: rgba(255, 255, 255, 0.12); --glass: rgba(255, 255, 255, 0.07); --pane: rgba(255, 255, 255, 0.14);
+    --ease: cubic-bezier(0.65, 0, 0.35, 1);
+    --out: cubic-bezier(0.22, 1, 0.36, 1);
+    --k: 1;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--page); }
+  body {
+    margin: 0; background: var(--page); color: var(--text); overflow-x: hidden;
+    font-family: Inter, -apple-system, system-ui, sans-serif;
+    display: flex; flex-direction: column; align-items: center; gap: 16px;
+    padding-block: 20px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  h1 { font-size: 17px; font-weight: 600; margin: 0; }
+  .hint { margin: -6px 0 0; color: var(--text3); font-size: 13px; text-align: center; max-width: 460px; line-height: 1.45; }
+  .bar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; max-width: 520px; }
+  .bar button { font: inherit; font-size: 14px; color: var(--text); background: var(--chip); border: 1px solid var(--chip-line); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+  .bar button.on { background: var(--text); color: var(--on-cta); }
+  .bar button:focus-visible { outline: 2px solid var(--text2); outline-offset: 2px; }
+  .about { max-width: 420px; font-size: 14px; line-height: 1.5; color: var(--text2); text-align: center; min-height: 42px; }
+  .about b { color: var(--text); font-weight: 600; }
+
+  .phone {
+    position: relative; width: 393px; height: 852px; border-radius: 50px; overflow: hidden; flex: none;
+    background: #000 url(home-bg.png) center / 100% 100% no-repeat;
+    box-shadow: 0 0 0 10px #1a1c22, 0 30px 60px rgba(0, 0, 0, 0.5);
+  }
+  /* Night look: the top (streak, screen time, the week) dims. */
+  .topdim { position: absolute; left: 0; right: 0; top: 0; height: 148px; background: #000; opacity: 0;
+    transition: opacity calc(700ms * var(--k)) var(--ease); pointer-events: none; }
+  .phone.nap .topdim.on { opacity: 0.62; }
+
+  /* Home's hero: icon, kicker, big number, line, pill. */
+  .hero { position: absolute; left: 0; right: 0; top: 258px; display: flex; flex-direction: column; align-items: center; text-align: center;
+    padding: 0 24px; transition: opacity calc(260ms * var(--k)) var(--ease), filter calc(260ms * var(--k)) var(--ease), transform calc(260ms * var(--k)) var(--ease); }
+  .hero.gone { opacity: 0; filter: blur(4px); transform: translateY(-6px); pointer-events: none; }
+  .hero.waiting { opacity: 0; filter: blur(4px); transform: translateY(8px); pointer-events: none; }
+  .hero .icon { font-size: 15px; color: var(--text2); height: 22px; }
+  .hero .kicker { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; color: var(--text2); margin-top: 6px; }
+  .hero .big { font-size: 62px; line-height: 72px; font-weight: 300; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
+  .hero .big small { font-size: 26px; font-weight: 300; color: var(--text2); letter-spacing: 0; }
+  .hero .headline { font-size: 38px; line-height: 44px; font-weight: 300; margin-top: 8px; }
+  .hero .line { font-size: 17px; line-height: 23px; color: var(--text2); margin-top: 8px; max-width: 320px; }
+  .hero .pill { margin-top: 18px; height: 40px; border-radius: 20px; padding: 0 20px; display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255, 255, 255, 0.1); font-size: 15px; font-weight: 600; cursor: pointer; border: 0; color: var(--text); font-family: inherit; }
+  .hero .pill .chev { color: var(--text3); font-weight: 400; }
+  .hero .track { width: 220px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.16); margin-top: 10px; overflow: hidden; }
+  .hero .track b { display: block; height: 100%; background: var(--text); border-radius: 2px; width: 0; }
+
+  /* Loc's bubble, as on Home (navy glass). */
+  .bubble { position: absolute; left: 50%; top: 610px; transform: translate(-50%, 6px); max-width: 230px; padding: 10px 18px; border-radius: 22px;
+    background: rgba(120, 140, 185, 0.38); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border: 1px solid rgba(255, 255, 255, 0.22);
+    font-size: 14px; font-weight: 600; line-height: 18px; text-align: center; opacity: 0;
+    transition: opacity calc(300ms * var(--k)) var(--out), transform calc(300ms * var(--k)) var(--out); pointer-events: none; }
+  .bubble.on { opacity: 1; transform: translate(-50%, 0); }
+
+  /* The Sleep sheet, running (same as the transition mockup). */
+  .scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.3); transition: opacity calc(380ms * var(--k)) var(--ease); }
+  .sheet { position: absolute; left: 8px; right: 8px; bottom: 8px; border-radius: 46px; background: rgba(22, 28, 44, 0.66);
+    backdrop-filter: blur(36px) saturate(180%); -webkit-backdrop-filter: blur(36px) saturate(180%);
+    border: 0.5px solid rgba(255, 255, 255, 0.16); padding: 0 18px 18px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    transition: transform calc(420ms * var(--k)) cubic-bezier(0.32, 0.72, 0, 1); }
+  .closed .scrim { opacity: 0; pointer-events: none; }
+  .closed .sheet { transform: translateY(110%); }
+  .grabber { width: 40px; height: 5px; border-radius: 3px; margin: 8px auto 0; background: rgba(255, 255, 255, 0.28); }
+  .content { display: flex; flex-direction: column; gap: 24px; padding-top: 12px; }
+  .voice { font-weight: 700; font-size: 19px; line-height: 24px; text-align: center; margin-top: 4px; }
+  .clock { text-align: center; font-size: 40px; line-height: 46px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 8px; }
+  .ruler { position: relative; height: 36px; margin-top: -12px; }
+  .progress { position: absolute; left: 4px; right: 4px; top: 15px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+  .progress b { position: absolute; left: 0; top: 0; bottom: 0; background: var(--cta); border-radius: 3px; width: 0; }
+  .until { text-align: center; margin-top: -12px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--text2); }
+  .row { position: relative; height: 60px; border-radius: 30px; background: var(--glass); display: flex; align-items: center; padding: 4px 4px 4px 16px; gap: 10px; }
+  .row .grow { flex: 1; min-width: 0; }
+  .row .tt { font-size: 15px; font-weight: 600; }
+  .row .dd { font-size: 12px; color: var(--text2); }
+  .row .add { width: 92px; height: 52px; border-radius: 26px; background: var(--pane); display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 15px; font-weight: 600; }
+  .done { height: 56px; margin-top: 4px; border-radius: 28px; background: var(--cta); color: var(--on-cta); font-size: 17px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center; cursor: pointer; border: 0; font-family: inherit; width: 100%; }
+
+  .phonewrap { flex: none; }
+  @media (prefers-reduced-motion: reduce) { :root { --k: 0.01; } }
+</style>
+
+<h1>Home while apps nap</h1>
+<p class="hint">Starts on the Sleep sheet, running. Tap <b>Done</b>: the sheet goes down, then Home changes. Tap the pill on Home to bring the sheet back.</p>
+<div class="bar" id="versions">
+  <button data-v="today">Today</button>
+  <button data-v="a" class="on">A · Countdown</button>
+  <button data-v="b">B · Wake time</button>
+  <button data-v="c">C · Countdown + Loc</button>
+</div>
+<div class="bar">
+  <button id="replay">Replay from the sheet</button>
+  <button data-k="1" class="on">Real speed</button>
+  <button data-k="3">3× slower</button>
+</div>
+<div class="about" id="about"></div>
+
+<div class="phonewrap">
+  <div class="phone" id="phone">
+    <div class="topdim" id="topdim"></div>
+    <div class="hero" id="heroDay">
+      <div class="icon">☾</div>
+      <div class="kicker">BEDTIME IN</div>
+      <div class="big">3h 4m</div>
+      <div class="line">6 apps go to sleep at 6:30 pm.</div>
+      <button class="pill" type="button">Tomorrow: 200 steps at 7 am <span class="chev">›</span></button>
+    </div>
+    <div class="hero waiting" id="heroNap"></div>
+    <div class="bubble" id="bubble">Tucked in. Do not perceive me.</div>
+
+    <div class="scrim" id="scrim"></div>
+    <div class="sheet">
+      <div class="grabber"></div>
+      <div class="content">
+        <div class="voice">Your apps are sleeping.</div>
+        <div class="clock" id="sheetClock">1:20:00</div>
+        <div class="ruler"><div class="progress"><b id="sheetBar"></b></div></div>
+        <div class="until" id="sheetUntil"></div>
+        <div class="row">
+          <div style="width:22px;text-align:center">▦</div>
+          <div class="grow"><div class="tt">Your picks</div><div class="dd">3 picks asleep</div></div>
+          <div class="add"><span style="font-size:19px">+</span>Add</div>
+        </div>
+        <button class="done" id="done" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const phone = $('#phone');
+const LENGTH = 80 * 60; // seconds
+const pad = (n) => String(n).padStart(2, '0');
+const timeOf = (ms) => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).toLowerCase();
+const hm = (s) => { const m = Math.ceil(s / 60), h = Math.floor(m / 60); return h ? (m % 60 ? `${h}h ${m % 60}m` : `${h}h`) : `${m}m`; };
+const clock = (s) => { s = Math.max(0, Math.ceil(s)); const h = Math.floor(s / 3600); return h ? `${h}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}` : `${Math.floor(s / 60)}:${pad(s % 60)}`; };
+const k = () => Number(getComputedStyle(document.documentElement).getPropertyValue('--k')) || 1;
+
+let version = 'a';
+let start = Date.now();
+let swapped = false;
+const timers = [];
+const later = (ms, fn) => timers.push(setTimeout(fn, ms * k()));
+
+const ABOUT = {
+  today: '<b>Today.</b> Only the words change. Nothing counts down, the top stays bright, and the button still talks about tomorrow.',
+  a: '<b>A · Countdown.</b> Like the last hour before bedtime: the time left is the big number, over a track that fills. The top dims like at night.',
+  b: '<b>B · Wake time.</b> Like a real night: the big number is when they wake, so a nap reads as a small night. The top dims.',
+  c: '<b>C · Countdown + Loc.</b> A, and Loc says his line once when the sheet closes.',
+};
+
+function napHero() {
+  const left = (start + LENGTH * 1000 - Date.now()) / 1000;
+  const end = timeOf(start + LENGTH * 1000);
+  const done = Math.min(1, 1 - left / LENGTH);
+  const [t, ampm] = end.split(' ');
+  if (version === 'today') return `
+    <div class="icon">☾</div>
+    <div class="headline">Your apps are asleep</div>
+    <div class="line">Block now: apps asleep until ${end}.</div>
+    <button class="pill" type="button" data-open>Tomorrow: 200 steps at 7 am <span class="chev">›</span></button>`;
+  if (version === 'b') return `
+    <div class="icon">☾</div>
+    <div class="kicker">ASLEEP UNTIL</div>
+    <div class="big">${t} <small>${ampm}</small></div>
+    <div class="line">Your picks are napping. ${hm(left)} to go.</div>
+    <button class="pill" type="button" data-open>+ Add apps</button>`;
+  return `
+    <div class="icon">☾</div>
+    <div class="kicker">APPS WAKE IN</div>
+    <div class="big">${hm(left)}</div>
+    <div class="track"><b style="width:${done * 100}%"></b></div>
+    <div class="line">3 picks asleep until ${end}.</div>
+    <button class="pill" type="button" data-open>+ Add apps</button>`;
+}
+
+function render() {
+  const left = (start + LENGTH * 1000 - Date.now()) / 1000;
+  $('#sheetClock').textContent = clock(left);
+  $('#sheetBar').style.width = Math.min(1, 1 - left / LENGTH) * 100 + '%';
+  $('#sheetUntil').textContent = `☾ Apps asleep until ${timeOf(start + LENGTH * 1000)}`;
+  if (swapped) $('#heroNap').innerHTML = napHero();
+}
+setInterval(render, 1000);
+
+function openSheet(reset) {
+  timers.splice(0).forEach(clearTimeout);
+  phone.classList.remove('closed');
+  $('#bubble').classList.remove('on');
+  if (reset) {
+    start = Date.now(); swapped = false;
+    phone.classList.remove('nap'); $('#topdim').classList.remove('on');
+    $('#heroDay').className = 'hero'; $('#heroNap').className = 'hero waiting';
+  }
+  render();
+}
+
+function closeSheet() {
+  phone.classList.add('closed');
+  if (swapped) return;
+  // Once the sheet is down, Home swaps: the old words fade, the top dims, the nap look rises in.
+  later(460, () => {
+    swapped = true;
+    $('#heroNap').innerHTML = napHero();
+    $('#heroDay').className = 'hero gone';
+    if (version !== 'today') { phone.classList.add('nap'); $('#topdim').classList.add('on'); }
+    later(200, () => { $('#heroNap').className = 'hero'; });
+    if (version === 'c') later(900, () => $('#bubble').classList.add('on'));
+    if (version === 'c') later(5200, () => $('#bubble').classList.remove('on'));
+  });
+}
+
+$('#done').onclick = closeSheet;
+$('#scrim').onclick = closeSheet;
+$('#heroNap').addEventListener('click', (e) => { if (e.target.closest('[data-open]')) openSheet(false); });
+$('#replay').onclick = () => openSheet(true);
+document.querySelectorAll('[data-v]').forEach((b) => b.onclick = () => {
+  version = b.dataset.v;
+  document.querySelectorAll('[data-v]').forEach((x) => x.classList.toggle('on', x === b));
+  $('#about').innerHTML = ABOUT[version];
+  openSheet(true);
+});
+document.querySelectorAll('[data-k]').forEach((b) => b.onclick = () => {
+  document.documentElement.style.setProperty('--k', b.dataset.k);
+  document.querySelectorAll('[data-k]').forEach((x) => x.classList.toggle('on', x === b));
+});
+
+function fit() { phone.style.zoom = Math.min(1, (window.innerWidth - 32 - 20) / 393); }
+window.addEventListener('resize', fit);
+fit();
+$('#about').innerHTML = ABOUT[version];
+render();
+</script>

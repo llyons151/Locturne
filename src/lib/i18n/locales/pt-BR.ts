@@ -19,6 +19,7 @@ export const ptBR: Translation = {
     notifications: 'Notificações',
     bedtimeHeadsUp: 'Aviso antes de dormir',
     morningNudge: 'Cutucada da manhã',
+    sounds: 'Sons',
     help: 'Ajuda',
     whyNoDelete: 'Por que não consigo apagar apps?',
     helpFeedback: 'Ajuda e feedback',

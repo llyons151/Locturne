@@ -1,0 +1,82 @@
+{
+ "title": "5 signs your phone is why you're useless at work",
+ "format": "Notes listicle, app on one point",
+ "job": "save",
+ "app": "punchline",
+ "variantOf": "52-notes-signs",
+ "why": "52 shape (self-diagnosis, ~1K) aimed at adults: every sign is a work-day pain (9am meeting, third coffee, Sunday night shirt). Teens have no 9am meeting, so it filters who downloads (DOWNLOAD_PLAYBOOK 11-26: aim at adults).",
+ "compare": "amayareading-10-things",
+ "account": "@locturne",
+ "caption": "why am I on my third coffee by 10am 💀 drop your number 👇 #worklife #9to5 #corporatelife #screentime #sleep",
+ "sound": "moody, low volume",
+ "size": [
+  1080,
+  1350
+ ],
+ "check": [
+  "closer: 'i had 4'. Only if true for you",
+  "point 5: apps open after 200 steps matches the 02-steps render",
+  "slides 2 and 5 photos (coffee maker, shirt) are AI-made: turn ON the AI label"
+ ],
+ "slides": [
+  {
+   "layout": "hook",
+   "title": "5 signs your phone is the reason you're useless at work",
+   "image": "/photos/pillow-over-head.jpg",
+   "narrow": true,
+   "aside": "(be honest)",
+   "asideRight": true
+  },
+  {
+   "layout": "point",
+   "heading": "third coffee _before 10am_",
+   "top": "and you still read the same email _three times_",
+   "text": "you didn't sleep badly\n\nyou slept _late_. there's a difference",
+   "bottom": "",
+   "image": "/photos/gen-s/adult-coffeemaker.jpg"
+  },
+  {
+   "layout": "point",
+   "heading": "5 alarms for a _9am meeting_",
+   "top": "and you still join _camera off_",
+   "text": "not because you're busy\n\nbecause you were scrolling until _1:40_",
+   "bottom": "",
+   "image": "/photos/clock-dark-room.jpg",
+   "imageSide": "left"
+  },
+  {
+   "layout": "point",
+   "heading": "home at 6, _horizontal by 7_",
+   "top": "\"just 10 minutes\" _to unwind_",
+   "text": "you look up and it's _midnight_\n\nyou didn't unwind. you _disappeared_",
+   "bottom": "",
+   "image": "/photos/pov-couch-scroll.jpg"
+  },
+  {
+   "layout": "point",
+   "heading": "sunday night dread _starts at 10_",
+   "top": "you know you need sleep for monday. _so you scroll_",
+   "text": "the dread doesn't go away\n\nit just gets _a few more hours_",
+   "bottom": "",
+   "image": "/photos/gen-s/adult-shirt.jpg",
+   "imageSide": "left"
+  },
+  {
+   "layout": "point",
+   "heading": "your alarm is _a suggestion_",
+   "top": "so now my apps _stay asleep_ until i walk 200 steps",
+   "text": "instagram can't make me late _from bed_ anymore\n\nby the time it opens i'm _already up_",
+   "bottom": "",
+   "phone": "/photos/renders/02-steps-clean.png"
+  },
+  {
+   "layout": "closer",
+   "avatar": "/photos/locturne-icon.png",
+   "question": "how many did you get? be honest 👇",
+   "lines": [
+    "i had 4",
+    "search \"locturne blocker\" on the App Store"
+   ]
+  }
+ ]
+}

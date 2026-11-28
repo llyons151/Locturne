@@ -2,6 +2,7 @@ import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, withTiming } from 'react-native-reanimated';
 
+import { FOCUS_STEP_MS, focusIn } from '@/components/motion';
 import { Text } from '@/components/text';
 import { SearchingOrb } from '@/components/thinking-orb';
 import { noOrphan } from '@/lib/text';
@@ -53,6 +54,8 @@ export type HomeContentProps = {
 /** `opens`: it leads somewhere (a chevron), rather than doing the thing it names. */
 export type HomeAction = {
   label: string;
+  /** A symbol before the label, in the quiet pill ("+ Add apps"). */
+  icon?: HomeIcon;
   onPress: () => void;
   opens?: boolean;
   /** Waiting on what the tap started (Apple's Screen Time sheet): the orb and these words, faded, in the label's place. */
@@ -97,14 +100,28 @@ export function HomeContent(props: HomeContentProps) {
   const short = useWindowDimensions().height < SHORT_HOME;
   const { mornings, streak, today, won, free, revision } = props;
   const { group, piece: enter } = useEntrance();
-  // A change of state (Screen Time turned on, bedtime starting) fades the middle out and back in.
-  const { content, visible } = useHeroSwap(props, props.catchingUp);
+  // A change of state (Screen Time turned on, bedtime starting) fades the middle out, then brings
+  // the new one in a line at a time (`line`).
+  const { content, visible, swaps } = useHeroSwap(props, props.catchingUp);
   const { hero, meter, icon, searching, action, alt, look, keepTop } = content;
   const weight = actionWeight(look, action);
   const top = topLevel(look, keepTop);
+  // Out all at once; back in at once too once a swap has landed, since each line then plays its own entrance.
   const swap = useAnimatedStyle(() => ({
-    opacity: withTiming(visible ? 1 : 0, visible ? { duration: SWAP_IN * 1000, easing: Easing.out(Easing.quad) } : { duration: SWAP_OUT * 1000, easing: Easing.in(Easing.quad) }),
+    opacity: withTiming(
+      visible ? 1 : 0,
+      visible ? { duration: swaps ? 0 : SWAP_IN * 1000, easing: Easing.out(Easing.quad) } : { duration: SWAP_OUT * 1000, easing: Easing.in(Easing.quad) },
+    ),
   }));
+  // After a change of state, each line comes into focus a step after the one above it, onboarding's
+  // `focus` (components/motion.tsx, user 2026-11-28). Numbered in the order they're drawn.
+  let lines = 0;
+  const line = () => {
+    const step = lines++;
+    // Only opacity and a filter, which views and text both take (Reanimated types its CSS
+    // animation props apart), as entrance.ts does for the payoff's replay.
+    return (swaps && visible ? focusIn(step * FOCUS_STEP_MS, swaps) : undefined) as unknown as undefined;
+  };
   return (
     <View style={styles.flex}>
       {/* The top only fades in, where it sits; only the middle rises (`group`). */}
@@ -114,7 +131,7 @@ export function HomeContent(props: HomeContentProps) {
         </View>
       ) : null}
       <Animated.View style={[styles.hero, group, swap]}>
-        <Animated.View style={enter(2)}>
+        <Animated.View style={[enter(2), line()]}>
           {searching ? (
             <SearchingOrb />
           ) : look === 'problem' ? (
@@ -125,33 +142,33 @@ export function HomeContent(props: HomeContentProps) {
         </Animated.View>
         {meter ? (
           <Animated.View style={[styles.meter, enter(3)]} accessible accessibilityRole="header" accessibilityLabel={hero.title}>
-            {meter.kicker ? <Text style={styles.kicker}>{meter.kicker}</Text> : null}
-            <Text style={[APP_FONT, styles.count, short && styles.countShort]} maxFontSizeMultiplier={1.2}>
+            {meter.kicker ? <Animated.Text style={[APP_FONT, styles.kicker, line()]}>{meter.kicker}</Animated.Text> : null}
+            <Animated.Text style={[APP_FONT, styles.count, short && styles.countShort, line()]} maxFontSizeMultiplier={1.2}>
               {meter.value}
               {meter.unit ? <Text style={styles.unit}>{` ${meter.unit}`}</Text> : null}
-            </Text>
-            {meter.caption ? <Text style={styles.body}>{meter.caption}</Text> : null}
+            </Animated.Text>
+            {meter.caption ? <Animated.Text style={[APP_FONT, styles.body, line()]}>{meter.caption}</Animated.Text> : null}
             {meter.progress !== undefined ? (
-              <View style={styles.track}>
+              <Animated.View style={[styles.track, line()]}>
                 <View style={[styles.fill, { width: `${Math.min(1, Math.max(0, meter.progress)) * 100}%` }]} />
-              </View>
+              </Animated.View>
             ) : null}
           </Animated.View>
         ) : (
-          <Animated.Text style={[APP_FONT, styles.headline, enter(3)]} accessibilityRole="header" maxFontSizeMultiplier={1.3}>
+          <Animated.Text style={[APP_FONT, styles.headline, enter(3), line()]} accessibilityRole="header" maxFontSizeMultiplier={1.3}>
             {hero.title}
           </Animated.Text>
         )}
-        <Animated.Text style={[APP_FONT, styles.body, enter(4)]} maxFontSizeMultiplier={1.4}>
+        <Animated.Text style={[APP_FONT, styles.body, enter(4), line()]} maxFontSizeMultiplier={1.4}>
           {noOrphan(hero.body)}
         </Animated.Text>
         {hero.aside ? (
-          <Animated.Text style={[APP_FONT, styles.aside, enter(4)]} accessibilityLabel={`Loc: ${hero.aside}`} maxFontSizeMultiplier={1.4}>
+          <Animated.Text style={[APP_FONT, styles.aside, enter(4), line()]} accessibilityLabel={`Loc: ${hero.aside}`} maxFontSizeMultiplier={1.4}>
             {noOrphan(hero.aside)}
           </Animated.Text>
         ) : null}
         {action ? (
-        <Animated.View style={[enter(5), weight === 'primary' && styles.primaryWrap]}>
+        <Animated.View style={[enter(5), line(), weight === 'primary' && styles.primaryWrap]}>
           {weight === 'primary' ? (
             <Pressable
               onPress={action.onPress}
@@ -180,6 +197,7 @@ export function HomeContent(props: HomeContentProps) {
               accessibilityRole="button"
               style={({ pressed }) => [styles.ghost, pressed && styles.pressed]}
             >
+              {action.icon ? <SymbolView name={sym(action.icon.ios, action.icon.android)} size={13} weight="semibold" tintColor={Nocturne.text} /> : null}
               <Text style={styles.ghostLabel}>{action.label}</Text>
               {action.opens ? <SymbolView name={sym('chevron.right', 'chevron_right')} size={11} weight="semibold" tintColor={Nocturne.text2} /> : null}
             </Pressable>
@@ -187,7 +205,7 @@ export function HomeContent(props: HomeContentProps) {
         </Animated.View>
         ) : null}
         {alt ? (
-          <Animated.View style={enter(5)}>
+          <Animated.View style={[enter(5), line()]}>
             <Pressable onPress={alt.onPress} accessibilityRole="button" hitSlop={8} style={({ pressed }) => [styles.alt, pressed && styles.pressed]}>
               <Text style={styles.altLabel}>{alt.label}</Text>
             </Pressable>

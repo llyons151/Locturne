@@ -28,7 +28,7 @@ test('actual startup selection never enables free purchases in an ordinary iOS r
     const modules: Record<string, unknown> = {
       'expo-constants': { __esModule: true, default: { expoConfig: { extra: { revenueCat: { appleApiKey: key } } }, executionEnvironment: 'standalone' }, ExecutionEnvironment: { StoreClient: 'storeClient' } },
       'react-native': { Platform: { OS: 'ios' } },
-      'react-native-purchases': { __esModule: true, default: { configure() { configured = true; }, ENTITLEMENT_VERIFICATION_MODE: { INFORMATIONAL: 'INFORMATIONAL' } }, LOG_LEVEL: {} },
+      'react-native-purchases': { __esModule: true, default: { configure() { configured = true; }, enableAdServicesAttributionTokenCollection: async () => {}, ENTITLEMENT_VERIFICATION_MODE: { INFORMATIONAL: 'INFORMATIONAL' } }, LOG_LEVEL: {} },
       './purchases': { ...purchases, setPurchasesProvider: (provider: purchases.PurchasesProvider) => { selected = provider; } },
       './revenuecat': { ...revenuecat, createRevenueCatPurchases: () => ({ ...purchases.createClosedPurchases(), stubbed: false }) },
       './screen-time': { sharedGet() {}, sharedSet() {} },

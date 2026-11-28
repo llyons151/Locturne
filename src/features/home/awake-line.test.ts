@@ -130,6 +130,11 @@ describe('napHero', () => {
     assert.match(hero.body, /until 3:12 PM\./);
     assert.doesNotMatch(`${hero.title} ${hero.body}`, /Bedtime in|go to sleep at/);
   });
+
+  test('names what is asleep when it is known', () => {
+    assert.equal(napHero('3:12 PM', '3 picks').body, '3 picks asleep until 3:12 PM.');
+    assert.equal(napHero('3:12 PM', 'Bedtime apps').body, 'Bedtime apps asleep until 3:12 PM.');
+  });
 });
 
 describe('offHero', () => {

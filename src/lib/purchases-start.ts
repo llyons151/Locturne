@@ -64,6 +64,9 @@ export function startPurchases(): void {
     apiKey,
     entitlementVerificationMode: Purchases.ENTITLEMENT_VERIFICATION_MODE.INFORMATIONAL,
   });
+  // Apple Ads attribution: RevenueCat reads the AdServices token (no tracking prompt needed),
+  // so trials and revenue show per Apple Ads keyword once the dashboard integration is on.
+  Purchases.enableAdServicesAttributionTokenCollection().catch(() => {});
   // Sandbox only, dev builds only: every purchase comes back pending, like a teen's Ask to Buy.
   if (__DEV__ && extra?.revenueCat?.simulateAskToBuy === true) {
     Purchases.setSimulatesAskToBuyInSandbox(true).catch(() => {});

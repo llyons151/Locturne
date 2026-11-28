@@ -27,6 +27,7 @@ export const en = {
     notifications: 'Notifications',
     bedtimeHeadsUp: 'Bedtime heads-up',
     morningNudge: 'Morning nudge',
+    sounds: 'Sounds',
     help: 'Help',
     whyNoDelete: 'Why can’t I delete apps?',
     helpFeedback: 'Help & feedback',

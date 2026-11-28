@@ -21,7 +21,7 @@ import { Platform } from 'react-native';
 
 import { hadSuccessfulNight, type NightCheck } from './health.ts';
 import { readNightChecks } from './heartbeat.ts';
-import { trialEndDay } from './trial-notice.ts';
+import { REMIND_DAYS_BEFORE, trialEndDay } from './trial-notice.ts';
 import { t } from './i18n/core.ts';
 import { monthDay, weekdayName } from './i18n/format.ts';
 import { lastPaidMorning, onArmed } from './lock-controller.ts';
@@ -46,7 +46,7 @@ export const BEDTIME_WARNING = 15;
  */
 export const DAYS_AHEAD = 27;
 /** The paywall promises a reminder 2 days before the trial ends. */
-export const TRIAL_REMINDER_DAYS_BEFORE = 2;
+export const TRIAL_REMINDER_DAYS_BEFORE = REMIND_DAYS_BEFORE;
 
 export type NotificationKind = 'morning' | 'bedtime' | 'revoked' | 'trial' | 'renew';
 

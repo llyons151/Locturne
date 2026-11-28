@@ -1,0 +1,101 @@
+{
+ "title": "5 ways to get your mind off things at night",
+ "posttitle": "5 ways to get your mind off things at night",
+ "caption": "the last one is for me too 😭 what time is it for you rn? #relatablepostideas #vent #xybca #fyp #cantsleep",
+ "format": "Secret-account template, closest copy: real photo per tip, tiny text, app as tip 4 (real shield), twist about the viewer last",
+ "why": "Copies @br1nas.aep (1.6M, 10-11) as closely as the template allows: same hook topic, a real photo per boring tip, last slide about what the viewer is doing right now. Variation A: app sits in the list (tip 4), the twist is the ender.",
+ "check": [
+  "post after 11pm so the last slide is true",
+  "turn on the 'Your brand' disclosure"
+ ],
+ "native": false,
+ "size": [
+  1080,
+  1920
+ ],
+ "account": "@locturne",
+ "compare": "xybca-secret-account",
+ "job": "comments",
+ "app": "found",
+ "sound": "slow sad piano or soft ambient, low volume",
+ "slides": [
+  {
+   "layout": "pic",
+   "image": "/photos/dark-room-window.jpg",
+   "caps": [
+    {
+     "text": "5 ways to get your mind off things at night",
+     "y": 44,
+     "size": 52,
+     "style": "classic",
+     "w": 80
+    }
+   ]
+  },
+  {
+   "layout": "pic",
+   "image": "/photos/hand-phone-blanket.jpg",
+   "caps": [
+    {
+     "text": "1.listen to music",
+     "y": 72,
+     "size": 44,
+     "style": "classic",
+     "w": 80
+    }
+   ]
+  },
+  {
+   "layout": "pic",
+   "image": "/photos/journal.jpg",
+   "caps": [
+    {
+     "text": "2.write it all down",
+     "y": 72,
+     "size": 44,
+     "style": "classic",
+     "w": 80
+    }
+   ]
+  },
+  {
+   "layout": "pic",
+   "image": "/photos/lamp-nightstand-dark.jpg",
+   "caps": [
+    {
+     "text": "3.turn the big light off",
+     "y": 72,
+     "size": 44,
+     "style": "classic",
+     "w": 80
+    }
+   ]
+  },
+  {
+   "layout": "letterbox",
+   "image": "/demo/shield.png",
+   "caps": [
+    {
+     "text": "4.put your apps to sleep at 11\n(i use locturne sleep)",
+     "y": 10,
+     "size": 42,
+     "style": "classic",
+     "w": 86
+    }
+   ]
+  },
+  {
+   "layout": "pic",
+   "image": "/photos/clock-midnight-black.jpg",
+   "caps": [
+    {
+     "text": "5.stop watching slideshows about\nfeeling better at 1am",
+     "y": 72,
+     "size": 44,
+     "style": "classic",
+     "w": 80
+    }
+   ]
+  }
+ ]
+}

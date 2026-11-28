@@ -1,0 +1,88 @@
+{
+ "title": "4 ways to stop waking up tired",
+ "posttitle": "4 ways to stop waking up tired",
+ "caption": "number 4 changed my mornings fr. how many steps have you done today? #relatablepostideas #xybca #fyp #morningroutine",
+ "format": "Secret-account template, ugliest version: ONE dim photo reused on slides 1-4 (like @xybca_cc0), morning topic, app is the last tip with its real step screen",
+ "why": "Variation C: tests the single-reused-photo look from the first template post (412K) and a morning topic instead of night. App is tip 4 shown mid-walk (102 of 200 steps).",
+ "check": [
+  "post in the morning (7-9am)",
+  "turn on the 'Your brand' disclosure"
+ ],
+ "native": false,
+ "size": [
+  1080,
+  1920
+ ],
+ "account": "@locturne",
+ "compare": "xybca-secret-account",
+ "job": "comments",
+ "app": "found",
+ "sound": "slow sad piano or soft ambient, low volume",
+ "slides": [
+  {
+   "layout": "pic",
+   "image": "/photos/morning-bed-dim.jpg",
+   "caps": [
+    {
+     "text": "4 ways to stop waking up tired",
+     "y": 44,
+     "size": 52,
+     "style": "classic",
+     "w": 80
+    }
+   ]
+  },
+  {
+   "layout": "pic",
+   "image": "/photos/morning-bed-dim.jpg",
+   "caps": [
+    {
+     "text": "1.sleep before 12",
+     "y": 72,
+     "size": 44,
+     "style": "classic",
+     "w": 80
+    }
+   ]
+  },
+  {
+   "layout": "pic",
+   "image": "/photos/morning-bed-dim.jpg",
+   "caps": [
+    {
+     "text": "2.drink water before coffee",
+     "y": 72,
+     "size": 44,
+     "style": "classic",
+     "w": 80
+    }
+   ]
+  },
+  {
+   "layout": "pic",
+   "image": "/photos/morning-bed-dim.jpg",
+   "caps": [
+    {
+     "text": "3.open the curtains right away",
+     "y": 72,
+     "size": 44,
+     "style": "classic",
+     "w": 80
+    }
+   ]
+  },
+  {
+   "layout": "letterbox",
+   "image": "/demo/s3.png",
+   "caps": [
+    {
+     "text": "4.make your apps stay asleep\nuntil you walk 200 steps\n(locturne sleep, i'm at 102 rn)",
+     "y": 62,
+     "size": 42,
+     "style": "classic",
+     "w": 86
+    }
+   ]
+  }
+ ]
+}

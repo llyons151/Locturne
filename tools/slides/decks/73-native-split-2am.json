@@ -1,0 +1,100 @@
+{
+ "title": "2am me vs 7am me",
+ "format": "Split panels, outlined native text, three before/after pairs",
+ "job": "share",
+ "app": "none",
+ "why": "Split-panel contrast format: night decision on top, morning consequence below. Fast to read, nothing to sell, built for shares (\"this is you\").",
+ "compare": "split-reframe",
+ "caption": "which one are you tonight? #relatable #sleep #cantsleep #2am #fyp",
+ "sound": "dramatic trend sound",
+ "native": true,
+ "size": [
+  1080,
+  1920
+ ],
+ "account": "@locturne",
+ "check": [],
+ "slides": [
+  {
+   "layout": "split",
+   "top": {
+    "image": "/photos/hand-lit-black.jpg",
+    "caps": [
+     {
+      "text": "2am me: \"5 hours is plenty\"",
+      "y": 50,
+      "size": 52,
+      "style": "outline",
+      "w": 80
+     }
+    ]
+   },
+   "bottom": {
+    "image": "/photos/pillow-over-head.jpg",
+    "caps": [
+     {
+      "text": "7am me:",
+      "y": 20,
+      "size": 52,
+      "style": "outline",
+      "w": 80
+     }
+    ]
+   }
+  },
+  {
+   "layout": "split",
+   "top": {
+    "image": "/photos/scrolling-overhead.jpg",
+    "caps": [
+     {
+      "text": "11pm: \"just one video\"",
+      "y": 50,
+      "size": 52,
+      "style": "outline",
+      "w": 80
+     }
+    ]
+   },
+   "bottom": {
+    "image": "/photos/clock-midnight-black.jpg",
+    "caps": [
+     {
+      "text": "the video:",
+      "y": 20,
+      "size": 52,
+      "style": "outline",
+      "w": 80
+     }
+    ]
+   }
+  },
+  {
+   "layout": "split",
+   "top": {
+    "image": "/photos/clock-dark-room.jpg",
+    "caps": [
+     {
+      "text": "me setting 6 alarms",
+      "y": 50,
+      "size": 52,
+      "style": "outline",
+      "w": 80
+     }
+    ]
+   },
+   "bottom": {
+    "image": "/photos/leg-out-sheets.jpg",
+    "caps": [
+     {
+      "text": "me sleeping through all 6",
+      "y": 50,
+      "size": 52,
+      "style": "outline",
+      "w": 80
+     }
+    ]
+   }
+  }
+ ]
+}

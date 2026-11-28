@@ -72,12 +72,42 @@ async function exportDeck(name) {
   await rm(dir, { recursive: true, force: true });
   await mkdir(dir, { recursive: true });
   const files = [];
+  // native decks: the PNGs carry no text (it's typed in TikTok's own editor), plus preview/ with the text drawn
+  // so the poster can see where each line goes, and type.txt listing every line.
+  if (deck.native) await mkdir(join(dir, 'preview'), { recursive: true });
   for (let i = 0; i < deck.slides.length; i++) {
     const file = `${String(i + 1).padStart(2, '0')}.png`;
-    await shoot(`http://localhost:${PORT}/slide.html?deck=${name}&i=${i}`, join(dir, file), deck.size ?? [1080, 1350]);
+    const url = `http://localhost:${PORT}/slide.html?deck=${name}&i=${i}`;
+    await shoot(url + (deck.native ? '&bare=1' : ''), join(dir, file), deck.size ?? [1080, 1350]);
+    if (deck.native) await shoot(url, join(dir, 'preview', file), deck.size ?? [1080, 1350]);
     files.push(`/out/${name}/${file}`);
   }
+  if (deck.native) await writeFile(join(dir, 'type.txt'), typeGuide(deck));
   return files;
+}
+
+// What to type on each slide in TikTok's text tool, and how it should look.
+const STYLE = {
+  classic: 'Classic font, no background (plain white)',
+  outline: 'Classic font, tap the A button until the letters get a black outline',
+  strong: 'Classic font, tap the A button until the letters get a black outline',
+  box: 'Classic font, tap the A button once (black text on a white box)',
+  dark: 'Classic font, black text, no background',
+};
+const where = (y = 50) => (y < 36 ? 'near the top' : y > 64 ? 'low on the slide' : 'in the middle');
+const plain = (t) => String(t ?? '').replace(/\*\*|[_*]/g, '');
+function typeGuide(deck) {
+  const out = [`${deck.title}`, `Type every line below in TikTok's text tool, small (don't enlarge it much). Look at preview/ for placement.`, ''];
+  deck.slides.forEach((s, i) => {
+    out.push(`Slide ${i + 1}`);
+    const caps = [...(s.caps ?? []), ...(s.top?.caps ?? []), ...(s.bottom?.caps ?? [])];
+    for (const c of caps) out.push(`  ${STYLE[c.style ?? 'classic']}, ${where(c.y)}:`, ...plain(c.text).split('\n').map((l) => `    ${l}`));
+    for (const k of ['line', 'text']) if (typeof s[k] === 'string' && ['photo', 'screen', 'solid', 'paper'].includes(s.layout))
+      out.push(`  ${STYLE.classic}, in the middle:`, ...plain(s[k]).split('\n').map((l) => `    ${l}`));
+    if (out[out.length - 1] === `Slide ${i + 1}`) out.push('  (no text)');
+    out.push('');
+  });
+  return out.join('\n');
 }
 
 createServer(async (req, res) => {

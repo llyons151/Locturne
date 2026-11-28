@@ -13,6 +13,7 @@ import { MOON_GONE, moonScale, moonSink, moonSinkForCentre, restingMoonDisc } fr
 import { PressScale } from '@/components/press-scale';
 import { Text } from '@/components/text';
 import * as haptic from '@/lib/haptics';
+import { play, preload } from '@/lib/sound';
 import type { WakeMethod } from '@/lib/routine';
 import Svg, { Path } from 'react-native-svg';
 
@@ -41,6 +42,8 @@ import { ShareCard, type CardFacts } from './share-card';
 import { FloorRipple } from './floor-ripple';
 import { FX_FADE_MS, FX_TAPS, moonMove, nudgeScale, ShinyReveal } from './shiny-reveal';
 import { LocClip, locClipExit, locClipSize, pickLocClip } from './loc-clip';
+import { StampKicker, StampTime, stampWeek, useWeekSounds } from './payoff-stamp';
+import { dayDelayMs } from '../home/week-reveal';
 
 /** Everything the payoff shows. The route reads it from the stores, or the wake preview makes it up. */
 export type PayoffFacts = {
@@ -329,6 +332,8 @@ export function PayoffScreen({
     haptic.done();
     if (yelled.current) return;
     yelled.current = true;
+    // A new moon coming up: its own sound (lib/sound.ts).
+    if (riseMoon && riseMoon.id !== worn.id) play('sparkle', 0.8);
     const to = moonTo.current;
     // The moon's rise behind him, all the way to the top: quick off the edge, a long settle. The
     // page comes into focus partway in, as the moon nears the top.
@@ -378,6 +383,7 @@ export function PayoffScreen({
       setRevealed(true);
       setRevealPlay((n) => n + 1);
       haptic.done();
+      play('sparkle');
       for (const ms of FX_TAPS[fx] ?? []) setTimeout(() => !leaving.current && haptic.tap(), ms);
       if (sayKey !== null) {
         markShinyPresented(shinyMoon.id);
@@ -454,6 +460,9 @@ export function PayoffScreen({
     };
   }, [onYell, handBack]);
   const days = weekDays(today, won, free);
+  // The week pops in a day at a time (payoff-stamp.tsx, week-reveal.ts), with a pop for each day won.
+  const weekReveal = stampWeek(shown);
+  useWeekSounds(shown, days.map((d, i) => ({ ms: dayDelayMs(weekReveal, days, i), won: d.done, today: d.today })));
   const up = clockParts(upAt);
   // The page, faded out as a whole on the way back; the sky, the strip and Loc stay. Then the
   // strip's edge and Loc drop to Home's strip.
@@ -481,6 +490,7 @@ export function PayoffScreen({
     if (fadeIn) screen.set(withTiming(1, { duration: t.screenFadeMs, easing: Easing.inOut(Easing.quad) }));
     const bandAt = (cut ? 0 : t.screenFadeMs) + t.bandDelayMs;
     drop.set(withDelay(bandAt, withTiming(0, { duration: t.bandMs, easing: Easing.bezier(...t.band) })));
+    preload('thud', 'tick', 'pop', 'sparkle');
     const timers = [
       setTimeout(showNewMoon, bandAt),
       setTimeout(() => setYells(1), bandAt + t.yellAtMs),
@@ -651,17 +661,23 @@ export function PayoffScreen({
         <View style={styles.stack} pointerEvents="box-none" onLayout={(e) => setStackH(Math.round(e.nativeEvent.layout.height))}>
         <Animated.View style={pageStyle}>
         {/* The time, where the headline was: the moon stays bare at the top, its drag under it (user, 2026-11-02). */}
-        <In shown={shown} step={0} testID="payoff-time" style={[styles.time, moved(nudge.timeY)]} accessible accessibilityRole="header" accessibilityLabel={`Up at ${up.value} ${up.unit}, ${payoffKicker(mornings)}`}>
-          <View style={styles.timeRow}>
-            <Text style={[styles.timeValue, short && styles.timeValueShort]} maxFontSizeMultiplier={DISPLAY_MAX_SCALE}>
-              {up.value}
-            </Text>
-            <Text style={styles.timeUnit} maxFontSizeMultiplier={DISPLAY_MAX_SCALE}>
-              {up.unit}
-            </Text>
-          </View>
-          <Text style={styles.kicker}>{shinyMoon && revealed ? shinyKicker(shinyMoon, sayKey === null ? null : caughtShiny(shinyMoon.id)?.hunted) : payoffKicker(mornings)}</Text>
-        </In>
+        {/* Stamped down as the page comes in (payoff-stamp.tsx; user 2026-11-28 picked "Stamp"). */}
+        <View testID="payoff-time" style={[styles.time, moved(nudge.timeY)]} pointerEvents="none" accessible accessibilityRole="header" accessibilityLabel={`Up at ${up.value} ${up.unit}, ${payoffKicker(mornings)}`}>
+          <StampTime
+            shown={shown}
+            value={up.value}
+            unit={up.unit}
+            rowStyle={styles.timeRow}
+            valueStyle={[styles.timeValue, short && styles.timeValueShort]}
+            unitStyle={styles.timeUnit}
+          />
+          <StampKicker
+            shown={shown}
+            text={shinyMoon && revealed ? shinyKicker(shinyMoon, sayKey === null ? null : caughtShiny(shinyMoon.id)?.hunted) : payoffKicker(mornings)}
+            mornings={mornings}
+            style={styles.kicker}
+          />
+        </View>
         {/* The new moon's Apply pill, where its card used to be (user, 2026-11-02). A surprise taps open here first. */}
         {riseMoon ? (
           <In shown={shown} step={1} testID="payoff-apply" style={[styles.apply, short && styles.applyShort, moved(nudge.applyY)]}>
@@ -670,16 +686,16 @@ export function PayoffScreen({
         ) : null}
         </Animated.View>
         <In
-          shown={shown}
-          step={2}
+          shown
+          step={-1}
           testID="payoff-week"
           style={[styles.week, short && styles.weekShort, moved(nudge.weekY)]}
         >
           {/* An SE has no room for both the new moon and the label. */}
-          {short && riseMoon ? null : <Animated.Text style={[styles.weekLabel, pageStyle]}>This week</Animated.Text>}
+          {short && riseMoon ? null : <Animated.Text style={[styles.weekLabel, pageStyle, !shown && styles.unseen]}>This week</Animated.Text>}
           {/* Home's week dots, the mist ones on iPhone (week-strip.ios.tsx; user, 2026-10-28). */}
           <Animated.View ref={weekRef} style={[flyStyle, weekOutStyle]}>
-            <WeekStrip days={days} reduced={reduced} />
+            <WeekStrip days={days} reduced={reduced} reveal={weekReveal} />
           </Animated.View>
         </In>
         </View>
@@ -792,7 +808,8 @@ function In({
   ...rest
 }: PropsWithChildren<{ shown: boolean; step: number; style?: StyleProp<ViewStyle> } & Omit<React.ComponentProps<typeof View>, 'style'>>) {
   const reduced = useReducedMotion();
-  const enter = shown && !reduced;
+  // A negative step: shown at once, its pieces bring themselves in (the week, payoff-stamp.tsx).
+  const enter = shown && !reduced && step >= 0;
   return (
     <Animated.View
       {...rest}

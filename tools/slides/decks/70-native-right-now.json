@@ -1,0 +1,86 @@
+{
+ "title": "4 ways to fall asleep faster",
+ "format": "Minimal dark photo, tiny native text, boring tips then a twist about the viewer (secret-account format)",
+ "job": "comments",
+ "app": "none",
+ "why": "Copies the \"four ways to help your mental health\" slideshow (412K views, 79K likes, 19-follower account): one dark photo on slides 1-4, tiny text, generic tips, slide 5 is about what the viewer is doing right now. Ours: they are watching sleep tips in bed, late. Comment bait: \"it's 1:40 rn\".",
+ "compare": "xybca-secret-account",
+ "caption": "what time is it for you rn? #sleep #cantsleep #insomnia #relatable #fyp",
+ "sound": "slow sad piano or ambient, low volume",
+ "native": true,
+ "size": [
+  1080,
+  1920
+ ],
+ "account": "@locturne",
+ "check": [
+  "post it late (after 11pm) so the last slide is true for most viewers"
+ ],
+ "slides": [
+  {
+   "layout": "pic",
+   "image": "/photos/bed-dark-streak.jpg",
+   "caps": [
+    {
+     "text": "4 ways to fall asleep faster",
+     "y": 42,
+     "size": 62,
+     "style": "classic",
+     "w": 70
+    }
+   ]
+  },
+  {
+   "layout": "pic",
+   "image": "/photos/bed-dark-streak.jpg",
+   "caps": [
+    {
+     "text": "1.keep your room cold",
+     "y": 72,
+     "size": 46,
+     "style": "classic",
+     "w": 80
+    }
+   ]
+  },
+  {
+   "layout": "pic",
+   "image": "/photos/bed-dark-streak.jpg",
+   "caps": [
+    {
+     "text": "2.no caffeine after 2pm",
+     "y": 72,
+     "size": 46,
+     "style": "classic",
+     "w": 80
+    }
+   ]
+  },
+  {
+   "layout": "pic",
+   "image": "/photos/bed-dark-streak.jpg",
+   "caps": [
+    {
+     "text": "3.same bedtime every night",
+     "y": 72,
+     "size": 46,
+     "style": "classic",
+     "w": 80
+    }
+   ]
+  },
+  {
+   "layout": "pic",
+   "image": "/photos/clock-midnight-black.jpg",
+   "caps": [
+    {
+     "text": "4.stop watching sleep tips\nat midnight",
+     "y": 80,
+     "size": 46,
+     "style": "classic",
+     "w": 80
+    }
+   ]
+  }
+ ]
+}

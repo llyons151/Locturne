@@ -1,0 +1,47 @@
+{
+ "title": "me at 11:01pm / my phone",
+ "format": "Two-slide meme: relatable photo, then the real app screenshot as the punchline",
+ "job": "share",
+ "app": "punchline",
+ "why": "Alberto (100K downloads from slideshows): the viewer should feel they found the app via a wow screenshot. The shield screen is our most dramatic screenshot; here it is the joke, not a pitch.",
+ "compare": "alberto-found-it",
+ "caption": "it said shh to me 😭 what app would you lock first? #screentime #phoneaddiction #sleep #relatable #fyp",
+ "sound": "trending funny sound",
+ "native": true,
+ "size": [
+  1080,
+  1920
+ ],
+ "account": "@locturne",
+ "check": [
+  "shield screenshot is the real app (demo/shield.png)"
+ ],
+ "slides": [
+  {
+   "layout": "pic",
+   "image": "/photos/pov-bed-phone.jpg",
+   "caps": [
+    {
+     "text": "me at 11:01pm:\n\"i'll just check one thing\"",
+     "y": 12,
+     "size": 54,
+     "style": "outline",
+     "w": 80
+    }
+   ]
+  },
+  {
+   "layout": "letterbox",
+   "image": "/demo/shield.png",
+   "caps": [
+    {
+     "text": "my phone:",
+     "y": 8,
+     "size": 54,
+     "style": "outline",
+     "w": 80
+    }
+   ]
+  }
+ ]
+}

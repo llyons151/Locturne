@@ -1,0 +1,82 @@
+{
+ "title": "5 signs your coworker was also on their phone until 2am",
+ "format": "Notes listicle, app on one point",
+ "job": "share",
+ "app": "punchline",
+ "variantOf": "52-notes-signs",
+ "why": "Send-to-someone variant (52f partner 1.3K was the best post) moved to an adult-only relationship: the work bestie. Only people with jobs send it, so the people it reaches can pay.",
+ "compare": "amayareading-10-things",
+ "account": "@locturne",
+ "caption": "send this to them and see who replies first 👀 we both know who scrolled longer #worklife #coworkers #workbestie #corporatelife #screentime",
+ "sound": "moody, low volume",
+ "size": [
+  1080,
+  1350
+ ],
+ "check": [
+  "closer: 'we're both 5/5'. Only if true for you",
+  "point 5: shield render shows 11:42, matches 'apps go to sleep at 11:30'",
+  "slides 1 and 2 photos (desk, meeting room) are AI-made: turn ON the AI label"
+ ],
+ "slides": [
+  {
+   "layout": "hook",
+   "title": "5 signs your coworker was also on their phone until 2am",
+   "image": "/photos/gen-s/adult-desk.jpg",
+   "narrow": true,
+   "aside": "(send this to them)",
+   "asideRight": true
+  },
+  {
+   "layout": "point",
+   "heading": "the 9am standup is _two zombies_",
+   "top": "cameras off. _\"sorry, mic issues\"_",
+   "text": "the mic was fine\n\nyou were both _still in bed_",
+   "bottom": "",
+   "image": "/photos/gen-s/adult-meeting.jpg"
+  },
+  {
+   "layout": "point",
+   "heading": "you send the reels you found at 1am",
+   "top": "_at 9:04_",
+   "text": "proof you were both up\n\nnobody says _a word about it_",
+   "bottom": "",
+   "image": "/photos/pov-bed-phone.jpg",
+   "imageSide": "left"
+  },
+  {
+   "layout": "point",
+   "heading": "the coffee run is _a rescue mission_",
+   "top": "second one _before 10_",
+   "text": "you don't even ask anymore\n\nyou just _stand up_",
+   "bottom": "",
+   "image": "/photos/coffee.jpg"
+  },
+  {
+   "layout": "point",
+   "heading": "you both say _\"early night tonight\"_",
+   "top": "_every single day_",
+   "text": "and at 1:30 you're _sending each other reels_ again",
+   "bottom": "",
+   "image": "/photos/window-city-dark.jpg",
+   "imageSide": "left"
+  },
+  {
+   "layout": "point",
+   "heading": "one of you has to _crack first_",
+   "top": "so now my apps _go to sleep at 11:30_",
+   "text": "they can still send 40 reels\n\ni'll see them _at 9_",
+   "bottom": "",
+   "phone": "/photos/renders/13-shield-night.png"
+  },
+  {
+   "layout": "closer",
+   "avatar": "/photos/locturne-icon.png",
+   "question": "send this to your work bestie 👀 who's worse?",
+   "lines": [
+    "we're both 5/5",
+    "search \"locturne blocker\" on the App Store"
+   ]
+  }
+ ]
+}

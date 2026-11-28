@@ -132,10 +132,11 @@ function bedtimeWho(apps: number | null, websites: number): string {
 
 /**
  * Home's hero while a Block now runs by day: what's asleep, and until when, leads over the
- * countdown to bedtime (the night and morning heroes already say the apps are asleep).
+ * countdown to bedtime (the night and morning heroes already say the apps are asleep). The
+ * title labels the countdown for VoiceOver; `who` is what's asleep ("3 picks", "Bedtime apps").
  */
-export function napHero(until: string): { title: string; body: string } {
-  return { title: 'Your apps are asleep', body: `Block now: apps asleep until ${until}.` };
+export function napHero(until: string, who = 'Your apps'): { title: string; body: string } {
+  return { title: 'Your apps are asleep', body: `${who} asleep until ${until}.` };
 }
 
 /**

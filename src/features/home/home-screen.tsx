@@ -29,6 +29,7 @@ import {
   nightLockArmed,
   nightPickCount,
   nightPickCountAfterChange,
+  peekNap,
   selectionSize,
   shownSelection,
 } from '@/lib/screen-time';
@@ -61,6 +62,7 @@ import { askWalk, useWalkRequest } from './walk-request';
 import { useWakeAccess } from './use-wake-access';
 import { wakeAccessHero, wakeFixLabel } from './wake-access-words';
 import { useHomeMock } from '../dev/state-lab/app-states';
+import { useNapLookHeld } from '../nap/nap-hold';
 import { MockBar, MockSwipe } from '../dev/state-lab/mock-bar';
 import { pretendMethod, pretendNightEnd, useWakePreview } from '../dev/wake-lab/wake-preview';
 import { weekDays } from './week';
@@ -130,6 +132,12 @@ export type HomeFacts = {
   /** Bedtime apps and typed-in websites, or null while a list change is still to land. */
   apps: number | null;
   websites: number | null;
+  /**
+   * The running Block now: when it started, which list it put to sleep, and how many picks a
+   * picked-apps one has (a whole category is one pick). Null with none running; left out, Home
+   * still says the apps are asleep but draws no track.
+   */
+  nap?: { start: Date; list: 'night' | 'block'; picks: number } | null;
   /** Dev only (app-states lab): the wake-up's permission refused, as `useWakeAccessRefused` reads it for real. */
   wakeRefused?: boolean;
   /** Scan a code picked, no code saved yet: the morning walks until one is (`methodInUse`). */
@@ -137,6 +145,13 @@ export type HomeFacts = {
   /** Put before Loc's moment keys, so a made-up state never uses up a real night's line. */
   sayKey: string;
 };
+
+/** The running Block now as Home shows it (`HomeFacts.nap`). */
+function readNap(now: Date): HomeFacts['nap'] {
+  const nap = isScreenTimeAvailable() ? peekNap(now) : null;
+  if (!nap) return null;
+  return { start: new Date(nap.start), list: nap.list, picks: nap.list === 'block' ? selectionSize('block') : 0 };
+}
 
 /** Home's facts as the stores have them now. */
 function readHomeFacts(now: Date, { lock, routine, proof }: ReturnType<typeof useHomeState>, health: Health): HomeFacts {
@@ -195,6 +210,7 @@ function readHomeFacts(now: Date, { lock, routine, proof }: ReturnType<typeof us
     alwaysSleeps: !isScreenTimeAvailable() || selectionSize('always') > 0,
     apps: listChanges ? null : shownSelection('night').size === 0 ? 0 : bedtimeAppCount('night'),
     websites: listChanges ? null : getSites('night').length,
+    nap: readNap(now),
     sayKey: '',
   };
   // You → Rehearse a night (dev and preview builds): its copy of the bedtime apps is really asleep,
@@ -242,6 +258,7 @@ export function HomeScreen() {
   usePretendPayoff(!mock);
   useArmedMoonSim(visit, !mock);
   const facts = mock ? mock.facts(now, real.routine) : readHomeFacts(now, real, realHealth);
+  const napHeld = useNapLookHeld();
   const { lock, routine, proof, health, pause, method, won, free, mornings, streak, sleepsAt, bedtimeApps } = facts;
   const unprotected = health.protection === 'off' || health.protection === 'notSetUp';
   // Nothing is asleep on a night that isn't held (never bought, stood down, arming failed,
@@ -318,7 +335,9 @@ export function HomeScreen() {
   // A Block now running by day, on a night off or on a night an emergency paused is what's
   // asleep, so it leads over the countdown to bedtime and the paused night's "Awake tonight"
   // (a status that needs attention still comes first).
-  const napping = !attention && lock.blockNowUntil && lock.blockNowUntil > now ? lock.blockNowUntil : null;
+  // Held back while the Sleep sheet that started it is still open: Home changes once it goes
+  // down, not under it (nap-hold.ts, user 2026-11-28).
+  const napping = !attention && !napHeld && lock.blockNowUntil && lock.blockNowUntil > now ? lock.blockNowUntil : null;
   // The wake-up's permission refused (Motion & Fitness for steps, the camera, location): the
   // morning could never wake the apps, so by day and by night Home says so rather than look
   // set up (user 2026-11-08). The morning itself already shows its own Settings line.
@@ -341,6 +360,21 @@ export function HomeScreen() {
     (phase === 'day' || phase === 'off') &&
     (mock ? true : getScanEditRefusal(now) === null);
   // The trial's last days change nothing here (user 2026-11-11): the notification reminds, Settings manages.
+  // A Block now by day (or on a night off) wears its own look, under anything that needs fixing:
+  // the time until the apps wake over a filling track, what's asleep, and a way to add more.
+  const napDay = (phase === 'day' || phase === 'off') && !!napping && !unprotected && !wakeRefused && !codeMissing;
+  const napMinutes = napping ? Math.ceil((napping.getTime() - now.getTime()) / 60_000) : 0;
+  const napStart = facts.nap?.start;
+  const napProgress = napping && napStart ? (now.getTime() - napStart.getTime()) / (napping.getTime() - napStart.getTime()) : undefined;
+  const napWho = !facts.nap
+    ? 'Your apps'
+    : facts.nap.list === 'night'
+      ? 'Bedtime apps'
+      : facts.nap.picks === 1
+        ? '1 pick'
+        : facts.nap.picks
+          ? `${facts.nap.picks} picks`
+          : 'Your picks';
   const hero = unprotected
     ? { title: health.title, body: health.detail }
     : wakeRefused
@@ -349,8 +383,8 @@ export function HomeScreen() {
       ? { title: 'Code not set up.', body: method === 'downtime' ? 'Until it is, your mornings are Step away.' : `Until it is, ${routine.stepGoal} steps wakes your apps.` }
     : pause && lock.phase === 'night' && !napping && facts.pauseWords
       ? pausedHero(facts.pauseWords)
-      : (phase === 'day' || phase === 'off') && napping
-        ? napHero(clockAt(napping))
+      : napDay && napping
+        ? napHero(clockAt(napping), napWho)
         : phase === 'off'
         ? offHero(alwaysSleeps && !stoodDown)
         : phase === 'day'
@@ -427,6 +461,9 @@ export function HomeScreen() {
       ? { label: 'Set up your code', onPress: () => router.push('/code') }
     : attention && health.needsSubscription
       ? { label: 'See plans', onPress: () => router.push('/onboarding?resume=paywall') }
+    : napDay
+      // The Sleep sheet, straight into Apple's picker for the running nap (nap-screen.tsx).
+      ? { label: 'Add apps', icon: { ios: 'plus', android: 'add' }, onPress: () => router.push('/sleep?add=1') }
       : walkSettings
           ? walkSettings
         : walk
@@ -456,6 +493,8 @@ export function HomeScreen() {
     ? 'problem'
     : phase === 'morning'
       ? 'morning'
+      : napDay
+        ? 'nap'
       : asleep
         ? 'night'
         : wonAt && !napping
@@ -470,7 +509,9 @@ export function HomeScreen() {
   // number over a track filling toward it, and the wake time moves into the line under it
   // ("Asleep until 7:00 am", a lone "in 26m", then the line, read as scraps: user, 2026-10-15).
   const wakeSoon = look === 'night' && minutes !== null && minutes <= 60;
-  const face: HomeMeter | undefined = wakeSoon
+  const face: HomeMeter | undefined = look === 'nap'
+    ? { kicker: 'Apps wake in', value: duration(napMinutes), countsDown: true, progress: napProgress }
+    : wakeSoon
     ? { kicker: 'Wake-up in', value: duration(minutes ?? 0), progress: 1 - (minutes ?? 0) / 60, countsDown: true }
     : look === 'day' || look === 'evening'
       ? {
@@ -547,7 +588,7 @@ export function HomeScreen() {
         // The wake-up's access off (or its code not set up) leaves the streak and screen time true: they stay (user 2026-11-21).
         keepTop={look === 'problem' && (wakeRefused || codeMissing) && !unprotected}
         catchingUp={catchingUp}
-        heroKey={walk?.kind === 'counting' ? (walk.steps ?? 0) : here?.meter ? Number.parseFloat(here.meter.value) || 0 : (minutes ?? 0)}
+        heroKey={walk?.kind === 'counting' ? (walk.steps ?? 0) : here?.meter ? Number.parseFloat(here.meter.value) || 0 : look === 'nap' ? napMinutes : (minutes ?? 0)}
         meter={walk?.kind === 'counting' ? walkMeter(walk) : (here?.meter ?? face)}
         icon={walk ? WALK_ICON : here?.icon}
         searching={!walk && here?.searching}

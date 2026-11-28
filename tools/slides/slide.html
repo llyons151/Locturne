@@ -46,6 +46,30 @@
   .demo img.render { width: 360px; }
   .screen img.render { width: 660px; position: relative; }
 
+
+  /* chat: an iMessage thread screenshot (dark mode). msgs: [{me, text} | {me, image} | {time} | {status}] */
+  .chat { padding: 0; background: #000; color: #fff; font-family: -apple-system, 'SF Pro Text', Inter, sans-serif; }
+  .chat .bar { flex: none; height: 150px; display: flex; justify-content: space-between; align-items: flex-end; padding: 0 80px 18px 96px;
+    font-size: 44px; font-weight: 600; }
+  .chat .bar .ic { font-size: 34px; letter-spacing: 6px; }
+  .chat .head { flex: none; display: flex; flex-direction: column; align-items: center; padding: 18px 0 30px; border-bottom: 1px solid #1e1e1e;
+    background: #0d0d0d; position: relative; }
+  .chat .head .back { position: absolute; left: 40px; top: 52px; color: #0a84ff; font-size: 70px; line-height: 1; }
+  .chat .head .av { width: 130px; height: 130px; border-radius: 50%; background: linear-gradient(#a2a6b1, #7d818c); display: flex;
+    align-items: center; justify-content: center; font-size: 56px; font-weight: 500; color: #fff; }
+  .chat .head .nm { margin-top: 12px; font-size: 32px; }
+  .chat .msgs { display: flex; flex-direction: column; padding: 30px 34px; gap: 8px; }
+  .chat .b { max-width: 74%; padding: 20px 32px; border-radius: 44px; font-size: 44px; line-height: 1.26; }
+  .chat .b.me { align-self: flex-end; background: #0a84ff; }
+  .chat .b.them { align-self: flex-start; background: #262629; }
+  .chat .b.gap { margin-top: 26px; }
+  .chat .im { max-width: 48%; border-radius: 40px; overflow: hidden; }
+  .chat .im.me { align-self: flex-end; } .chat .im.them { align-self: flex-start; }
+  .chat .im img { width: 100%; height: auto; }
+  .chat .tm { align-self: center; color: #8e8e93; font-size: 30px; margin: 30px 0 14px; }
+  .chat .tm b { font-weight: 600; }
+  .chat .st { align-self: flex-end; color: #8e8e93; font-size: 28px; margin: 4px 14px 0 0; }
+
   /* checklist: heading + counter, two photos, ten ticked-off-able items */
   .check { padding-top: 140px; }
   .check .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 36px; }
@@ -229,6 +253,12 @@ const LAYOUTS = {
     <span>${esc(s.handle)}</span></div></div><div class="body">${paras(s.text)}</div>
     ${s.when ? `<div class="when">${esc(s.when)}</div>` : ''}</div>`,
   full: (s) => `<div class="page full ${s.caps?.length ? 'capped' : ''}">${/\/renders\//.test(s.image ?? '') ? pic(s.image, 'render') : pic(s.image, 'cover')}${caps(s.caps)}</div>`,
+  chat: (s) => `<div class="page chat"><div class="bar"><span>${esc(s.clock ?? '9:41')}</span><span class="ic">▂▄▆ ◔ ▭</span></div>
+    <div class="head"><div class="back">‹</div><div class="av">${esc(s.initials ?? '')}</div><div class="nm">${esc(s.name ?? '')} ›</div></div>
+    <div class="msgs">${(s.msgs ?? []).map((m, i, a) => m.time ? `<div class="tm">${md(m.time)}</div>`
+      : m.status ? `<div class="st">${esc(m.status)}</div>`
+      : m.image ? `<div class="im ${m.me ? 'me' : 'them'}"><img src="${esc(m.image)}"></div>`
+      : `<div class="b ${m.me ? 'me' : 'them'} ${i && !a[i - 1].time && !a[i - 1].status && !!a[i - 1].me !== !!m.me ? 'gap' : ''}">${md(m.text)}</div>`).join('')}</div>${caps(s.caps)}</div>`,
   screen: (s) => `<div class="page screen">${s.bg ? `<img class="bg" src="${esc(s.bg)}">` : ''}<div class="line">${md(s.line).replace(/\n/g, '<br>')}</div>${phone(s.phone)}</div>`,
 };
 
@@ -243,6 +273,9 @@ const q = new URLSearchParams(location.search);
 // ?nocaps=1 hides text drawn straight on photos, so contrast.py can diff it against the normal render.
 if (q.get('nocaps')) document.head.insertAdjacentHTML('beforeend',
   '<style>.cap.classic, .cap.dark, .photo-text .line, .screen .line { visibility: hidden !important; }</style>');
+// ?bare=1 drops every line of text, for decks typed natively in TikTok's editor (deck.native, REEL_TEARDOWN_100K_SLIDESHOWS.md).
+if (q.get('bare')) document.head.insertAdjacentHTML('beforeend',
+  '<style>.cap, .photo-text .line, .screen .line, .meme .t, .solid .t, .solid .emoji, .paper .t { visibility: hidden !important; }</style>');
 // ?flat=1 swaps every photo for flat mid-grey, so the glyphs differ clearly from the background whatever their colour.
 if (q.get('flat')) document.head.insertAdjacentHTML('beforeend',
   '<style>img { visibility: hidden !important; } html, body, #root, .page { background: #808080 !important; }</style>');

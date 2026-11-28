@@ -19,6 +19,7 @@ export const ja: Translation = {
     notifications: '通知',
     bedtimeHeadsUp: '就寝前のお知らせ',
     morningNudge: '朝のひと押し',
+    sounds: 'サウンド',
     help: 'ヘルプ',
     whyNoDelete: 'アプリを削除できないのはなぜ？',
     helpFeedback: 'ヘルプとフィードバック',

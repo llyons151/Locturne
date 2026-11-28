@@ -28,6 +28,10 @@ for d in plan['days']:
         os.makedirs(folder)
         r = json.load(urllib.request.urlopen(urllib.request.Request(f'http://localhost:5183/api/export/{name}', method='POST'), timeout=600))
         for i, f in enumerate(r['files']): shutil.copy(os.path.join(HERE, f.lstrip('/')), os.path.join(folder, f'{i + 1:02d}.png'))
+        if deck.get('native'):  # text-free slides: copy the typing guide and the with-text previews
+            src = os.path.join(HERE, 'out', name)
+            shutil.copy(os.path.join(src, 'type.txt'), folder)
+            shutil.copytree(os.path.join(src, 'preview'), os.path.join(folder, 'preview'))
         open(os.path.join(folder, 'caption.txt'), 'w').write(deck.get('caption', '') + '\n')
         promo = deck.get('job') == 'promo' or deck.get('app') not in (None, 'none')
         post = [f"account: {label}", f"deck: {name} ({deck.get('format', '')})", f"sound: {deck.get('sound', 'pick a trending sound in the app')} (add it by hand in TikTok)",

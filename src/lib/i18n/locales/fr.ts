@@ -19,6 +19,7 @@ export const fr: Translation = {
     notifications: 'Notifications',
     bedtimeHeadsUp: 'Alerte avant le coucher',
     morningNudge: 'Petit coup de coude du matin',
+    sounds: 'Sons',
     help: 'Aide',
     whyNoDelete: 'Pourquoi je ne peux pas supprimer d’apps ?',
     helpFeedback: 'Aide et avis',

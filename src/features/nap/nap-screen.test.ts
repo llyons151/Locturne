@@ -8,7 +8,8 @@ test('a running nap offers no way to wake him early: Done is its only button', (
   // No early wake from the nap sheet (user, 2026-10-16): never nudge anyone out of a nap.
   const source = readFileSync(new URL('./nap-screen.tsx', import.meta.url), 'utf8');
   assert.doesNotMatch(source, /Wake him early|'\/exits'|wakeNow|endNap\(/);
-  assert.match(source, /\{nap \? \(\s*<View style=\{styles\.actions\}>[\s\S]*?<SheetButton label="Done" onPress=\{closeSleepSheet\} \/>\s*<\/View>/);
+  // Done takes the hold button's place once started (user 2026-11-28), and only closes the sheet.
+  assert.match(source, /closeSleepSheet\(\);\s*\}\}\s*disabled=\{!nap\}\s*accessibilityRole="button"\s*accessibilityLabel="Done"/);
 });
 
 const require = createRequire(import.meta.url);
@@ -27,12 +28,20 @@ test('an active nap reports revoked protection and recovers its status when acce
       return [state[at], (value: any) => { state[at] = typeof value === 'function' ? value(state[at]) : value; }];
     },
     useCallback: (cb: any) => cb, useEffect() {},
+    useRef(initial: any) {
+      const at = index++;
+      if (!(at in state)) state[at] = { current: initial };
+      return state[at];
+    },
   };
   const mocks: Record<string, any> = {
-    react, 'expo-router': { router: {}, useFocusEffect() {} }, 'expo-symbols': { SymbolView: 'Symbol' },
+    react, 'expo-router': { router: {}, useFocusEffect() {}, useLocalSearchParams: () => ({}) }, 'expo-symbols': { SymbolView: 'Symbol' },
     '@/components/text': { Text: 'text', TextInput: 'input' },
     'react-native': { StyleSheet: { create: (s: any) => s }, ScrollView: 'ScrollView', View: 'View', Text: 'Text' },
-    'react-native-reanimated': { __esModule: true, default: { View: 'Animated' }, FadeIn: { duration() {} } },
+    'react-native-reanimated': {
+      __esModule: true, default: { View: 'Animated', Text: 'AnimatedText' }, FadeIn: { duration() {} }, Easing: { linear: (t: number) => t },
+      useSharedValue: (v: any) => ({ value: v, set() {}, get: () => v }), useAnimatedStyle: () => ({}), useReducedMotion: () => false, withTiming: (v: any) => v,
+    },
     'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) },
     '@/hooks/use-protection': { useProtection: () => [protection, () => {}] },
     '@/components/buttons': { PrimaryButton: 'Button', TextButton: 'Button' },
@@ -47,7 +56,10 @@ test('an active nap reports revoked protection and recovers its status when acce
     '@/lib/text': { formatPreset: () => '3:00 PM' },
     '@/theme': { Type: {}, Space: {}, Gap: {}, Nocturne: {}, VoiceSize: {}, italicOverhang: () => ({}) },
     './use-sideways': { useSideways: () => false },
+    '@/lib/sound': { play() {} },
     './nap-line': { shownLine: (line: string) => line }, './nap-clock': { NapClock: 'NapClock' },
+    './nap-row': { NapRow: 'NapRow' }, './nap-countdown': { NapCountdown: 'NapCountdown' }, './nap-hold': { holdNapLook() {} },
+    './nap-motion': { NAP_SWAP_MS: 1000, span: () => 0 },
     './sleep-sheet': { closeSleepSheet() {}, SHEET_PADDING: 18 },
     '../moons/moon-theme': { DEFAULT_MOON: { id: 'moonlight' }, useMoon: () => ({ id: 'moonlight', orb: ['#040A1F', '#123C8C', '#5E9BEA', '#E9F3FF'] }) },
   };
@@ -56,25 +68,32 @@ test('an active nap reports revoked protection and recovers its status when acce
     plugins: [['@babel/plugin-transform-react-jsx', { runtime: 'classic' }], '@babel/plugin-transform-modules-commonjs'],
   }).code;
   const exports: any = {};
-  runInNewContext(code, { exports, require: (id: string) => mocks[id] ?? {}, React: react });
+  runInNewContext(code, { exports, require: (id: string) => mocks[id] ?? {}, React: react, __DEV__: false });
   const render = () => { index = 0; return exports.NapScreen(); };
   const nodes = (tree: any): any[] => !tree || typeof tree !== 'object' ? [] : Array.isArray(tree)
     ? tree.flatMap(nodes) : [tree, ...nodes(tree.children)];
   const texts = (tree: any): string => typeof tree === 'string' ? tree : !tree || typeof tree !== 'object' ? ''
     : Array.isArray(tree) ? tree.map(texts).join(' ') : texts(tree.children);
   await nodes(render()).find((n) => n.props?.label === 'Hold to tuck him in').props.onComplete();
-  // The status lives in the ring since the 2026-11-07 redesign: "until 3:00 PM", or "Protection is off".
-  assert.match(texts(render()), /until 3:00 PM[\s\S]*asleep · calls still get through/);
+  // Since the 2026-11-28 redesign the status is the line under the bar ("Apps asleep until 3:00 PM"),
+  // and the row says what's asleep, or that protection is off.
+  const row = (tree: any) => nodes(tree).find((n) => n.type === 'NapRow').props;
+  const running = render();
+  assert.match(texts(running), /Apps asleep until 3:00 PM/);
+  assert.equal(row(running).asleepTitle, 'Bedtime apps');
+  assert.equal(row(running).asleepDetail, 'Asleep now');
   protection = 'off';
   const revoked = render();
-  assert.match(texts(revoked), /Protection is off/);
-  assert.doesNotMatch(texts(revoked), /until 3:00 PM|calls still get through/);
+  assert.match(texts(revoked), /protection is off/);
+  assert.equal(row(revoked).asleepDetail, 'Protection is off');
+  assert.doesNotMatch(texts(revoked), /until 3:00 PM/);
   assert.ok(nodes(revoked).some((n) => n.props?.label === 'Continue'));
   const spoken = nodes(revoked).find((n) => n.props?.accessibilityLabel?.includes('minute')).props.accessibilityLabel;
   assert.match(spoken, /protection is off/);
   assert.doesNotMatch(spoken, /Apps asleep/);
   protection = 'on';
-  assert.match(texts(render()), /until 3:00 PM[\s\S]*asleep · calls still get through/);
+  assert.match(texts(render()), /Apps asleep until 3:00 PM/);
+  assert.equal(row(render()).asleepDetail, 'Asleep now');
 });
 
 const compile = (file: string) => babel.transformSync(readFileSync(new URL(file, import.meta.url), 'utf8'), {
@@ -93,25 +112,34 @@ test('VoiceOver hears the nap length and when the apps wake on the ruler', () =>
       return [state[at], (value: any) => { state[at] = typeof value === 'function' ? value(state[at]) : value; }];
     },
     useCallback: (cb: any) => cb, useEffect() {},
+    useRef(initial: any) {
+      const at = index++;
+      if (!(at in state)) state[at] = { current: initial };
+      return state[at];
+    },
   };
   const mocks: Record<string, any> = {
-    react, 'expo-router': { router: {}, useFocusEffect() {} }, 'expo-symbols': { SymbolView: 'Symbol' },
+    react, 'expo-router': { router: {}, useFocusEffect() {}, useLocalSearchParams: () => ({}) }, 'expo-symbols': { SymbolView: 'Symbol' },
     '@/components/text': { Text: 'text' },
     'react-native': { StyleSheet: { create: (s: any) => s }, View: 'View' },
-    'react-native-reanimated': { __esModule: true, default: { View: 'Animated' }, FadeIn: { duration() {} } },
+    'react-native-reanimated': {
+      __esModule: true, default: { View: 'Animated', Text: 'AnimatedText' }, FadeIn: { duration() {} }, Easing: { linear: (t: number) => t },
+      useSharedValue: (v: any) => ({ value: v, set() {}, get: () => v }), useAnimatedStyle: () => ({}), useReducedMotion: () => false, withTiming: (v: any) => v,
+    },
     '@/hooks/use-protection': { useProtection: () => ['on', () => {}] },
     '@/components/grouped-list': { sym: (s: string) => s },
     '@/lib/screen-time': { isScreenTimeAvailable: () => true, getAccess: () => 'approved' },
     '@/lib/text': { formatPreset: (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}` },
     '@/theme': { Type: {}, Space: {}, Nocturne: {}, VoiceSize: {}, italicOverhang: () => ({}) },
-    '@/lib/haptics': { tap() {} },
+    '@/lib/haptics': { tap() {}, done() {} },
+    '@/lib/sound': { play() {} },
     './length-ruler': { LengthRuler: 'LengthRuler' },
     './use-sideways': { useSideways: () => false },
     './nap-line': { shownLine: (line: string) => line },
     '../moons/moon-theme': { DEFAULT_MOON: { id: 'moonlight' }, useMoon: () => ({ id: 'moonlight', orb: ['#040A1F', '#123C8C', '#5E9BEA', '#E9F3FF'] }) },
   };
   const exports: any = {};
-  runInNewContext(compile('./nap-screen.tsx'), { exports, require: (id: string) => mocks[id] ?? {}, React: react });
+  runInNewContext(compile('./nap-screen.tsx'), { exports, require: (id: string) => mocks[id] ?? {}, React: react, __DEV__: false });
   const nodes = (tree: any): any[] => !tree || typeof tree !== 'object' ? [] : Array.isArray(tree)
     ? tree.flatMap(nodes) : [tree, ...nodes(tree.children)];
   const render = () => { index = 0; return nodes(exports.NapScreen()).find((n) => n.type === 'LengthRuler'); };
@@ -144,7 +172,7 @@ test('the ruler is an adjustable control with that value, and two quick swipes m
   };
   const react = { createElement: (type: any, props: any, ...children: any[]) => ({ type, props, children }) };
   const exports: any = {};
-  runInNewContext(compile('./length-ruler.tsx'), { exports, require: (id: string) => mocks[id] ?? {}, React: react });
+  runInNewContext(compile('./length-ruler.tsx'), { exports, require: (id: string) => mocks[id] ?? {}, React: react, __DEV__: false });
   const view = exports.LengthRuler({ value: 30, onChange() {}, valueText: '30 min, apps asleep until 3:12' });
   assert.equal(view.props.accessibilityRole, 'adjustable');
   assert.equal(view.props.accessibilityValue.text, '30 min, apps asleep until 3:12');

@@ -1,0 +1,74 @@
+{
+ "title": "my phone won't let me open tiktok after 11 anymore",
+ "format": "Found-it moment: POV hook, ONE real screenshot with a personal reaction, a life line, a question. No feature list.",
+ "job": "promo",
+ "app": "method",
+ "why": "Alberto's converting format: \"look what my phone does now\", built on real screenshots with a wow moment, so people ask \"what app\". Box captions typed natively. Revised 11-26: user's takeaway is \"must not look like an ad\", so one screenshot only, no feature lines, the app is never named or explained.",
+ "compare": "alberto-found-it",
+ "caption": "which app would you lock first? 😭 #sleep #screentime #phoneaddiction #sleepschedule #fyp",
+ "sound": "soft lo-fi, low volume",
+ "native": true,
+ "size": [
+  1080,
+  1920
+ ],
+ "account": "@locturne",
+ "check": [
+  "shield screenshot is the real app",
+  "\"tiktok at 11:40\" and \"2 weeks\" are true for you (edit if not)"
+ ],
+ "slides": [
+  {
+   "layout": "pic",
+   "image": "/photos/hand-lit-black.jpg",
+   "caps": [
+    {
+     "text": "my phone won't let me open\ntiktok after 11 anymore",
+     "y": 45,
+     "size": 56,
+     "style": "box",
+     "w": 80
+    }
+   ]
+  },
+  {
+   "layout": "letterbox",
+   "image": "/demo/shield.png",
+   "caps": [
+    {
+     "text": "tried at 11:40 last night and got this 😭",
+     "y": 10,
+     "size": 50,
+     "style": "box",
+     "w": 80
+    }
+   ]
+  },
+  {
+   "layout": "pic",
+   "image": "/photos/morning-bed-dim.jpg",
+   "caps": [
+    {
+     "text": "2 weeks in and i'm weirdly\nnot tired anymore??",
+     "y": 45,
+     "size": 54,
+     "style": "box",
+     "w": 80
+    }
+   ]
+  },
+  {
+   "layout": "pic",
+   "image": "/photos/moon-crescent-trees.jpg",
+   "caps": [
+    {
+     "text": "which app would you lock first?",
+     "y": 45,
+     "size": 56,
+     "style": "box",
+     "w": 80
+    }
+   ]
+  }
+ ]
+}

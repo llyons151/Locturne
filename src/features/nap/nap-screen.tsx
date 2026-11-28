@@ -4,21 +4,20 @@
 // onboarding before a routine exists, and showed the defaults after), so it stays out here.
 
 import { SymbolView } from 'expo-symbols';
-import { useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/text';
-import Animated, { FadeIn } from 'react-native-reanimated';
-import Svg, { Circle } from 'react-native-svg';
+import Animated, { Easing, FadeIn, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { useProtection } from '@/hooks/use-protection';
 import { isPickerSettling, settlePicker } from '@/features/apps/picker-settle';
-import { sym, type Symbol } from '@/components/grouped-list';
+import { sym } from '@/components/grouped-list';
 import { ScreenTimePicker } from '@/components/screen-time-picker';
-import { Split, SplitHalf } from '@/components/split-choice';
 import { TextButton } from '@/components/buttons';
 import { askAccessAgain } from '@/lib/ask-access';
 import * as haptic from '@/lib/haptics';
+import { play } from '@/lib/sound';
 import { onLockChange, syncLock } from '@/lib/lock-controller';
 import {
   getAccess,
@@ -39,9 +38,9 @@ import {
 } from '@/lib/screen-time';
 import { formatPreset, noOrphan } from '@/lib/text';
 import {
+  APP_FONT,
   DisplayFont,
   Nocturne,
-  NUMBER_FONT,
   Space,
   Type,
 } from '@/theme';
@@ -50,6 +49,10 @@ import { HoldButton } from '../../../modules/hold-button';
 import { LengthRuler } from './length-ruler';
 import { closeNapAdd, openNapAdd } from './nap-add';
 import { NapClock } from './nap-clock';
+import { NapCountdown } from './nap-countdown';
+import { holdNapLook } from './nap-hold';
+import { NAP_SWAP_MS, span } from './nap-motion';
+import { NapRow } from './nap-row';
 import { shownLine, type NapLine } from './nap-line';
 import { closeSleepSheet, SHEET_PADDING } from './sleep-sheet';
 import { DEFAULT_MOON, useMoon } from '../moons/moon-theme';
@@ -97,7 +100,8 @@ const countPicks = (n: number) => (n === 1 ? '1 pick' : `${n} picks`);
 /** Loc's lines (VOICE.md line bank). */
 const LINES: Record<NapLine, string> = {
   idle: 'Finally. Some quiet.',
-  napping: 'Tucked in. Do not perceive me.',
+  // Says what happened, plainly, the moment it does (user 2026-11-28).
+  napping: 'Your apps are sleeping.',
   ended: "I'm up. Don't talk to me yet.",
   woken: 'Fine. *Fine.*',
 };
@@ -166,6 +170,26 @@ export function NapScreen() {
   const [focused, setFocused] = useState(false);
   /** Apple's picker is open to add apps to the running nap: the list it writes (`openNapAdd`). */
   const [adding, setAdding] = useState<SelectionId | null>(null);
+  // Bumped as each nap starts, so the hold button under Done comes back unfilled afterwards.
+  const [holdKey, setHoldKey] = useState(0);
+  // Opened from Home's Add apps: Apple's picker for the running nap, once it's found.
+  const params = useLocalSearchParams<{ add?: string; demo?: string }>();
+  const wantsAdd = useRef(params.add === '1');
+  // Dev only, in a browser (/sleep?awake=1&demo=1): a made-up nap, to watch the sheet change
+  // without Screen Time. Nothing is blocked.
+  const pretend = __DEV__ && params.demo === '1' && !isScreenTimeAvailable();
+  const reduced = useReducedMotion();
+  // The change from picking to running, and back (nap-motion.ts). Jumps when the sheet opens
+  // onto a nap already running; plays when one starts or ends with the sheet up.
+  const swap = useSharedValue(0);
+  const jump = useRef(true);
+  useEffect(() => {
+    const to = nap ? 1 : 0;
+    swap.set(jump.current ? to : withTiming(to, { duration: reduced ? 200 : NAP_SWAP_MS, easing: Easing.linear }));
+    jump.current = false;
+  }, [nap, reduced, swap]);
+  // Home changes to the nap only once this sheet has gone down (nap-hold.ts).
+  useEffect(() => () => holdNapLook(false), []);
   // Turning the phone on its side mid-nap shows the moon clock. Only listens while it could.
   const side = useSideways(nap !== null && focused && protection === 'on');
 
@@ -178,6 +202,7 @@ export function NapScreen() {
       setFocused(true);
       if (isScreenTimeAvailable()) {
         const found = getNap();
+        jump.current = true;
         setNap(found);
         // One running already reads as this sheet's own, so ending it some other way reads as ended.
         if (found) setLine('napping');
@@ -199,6 +224,7 @@ export function NapScreen() {
       setNow(t);
       if (nap && t >= nap.end) {
         haptic.done();
+        play('chime', 0.7);
         // Tidies up if iOS hasn't yet, and puts the shields' words back.
         if (isScreenTimeAvailable()) syncLock();
         setNap(null);
@@ -225,6 +251,14 @@ export function NapScreen() {
   };
 
   const start = async () => {
+    if (pretend) {
+      setNow(Date.now());
+      setNap({ start: Date.now(), end: Date.now() + length * 60_000, list });
+      setLine('napping');
+      setHoldKey((k) => k + 1);
+      holdNapLook(true);
+      return;
+    }
     if (isPickerSettling(list)) return refuse("Your app picks are still saving. Try again in a moment.");
     // Only Continue brings up Apple's prompt (App Review 5.1.1(iv), 2026-11-16).
     if (accessOff) return refuse(CONTINUE_FIRST);
@@ -247,6 +281,10 @@ export function NapScreen() {
       setNow(Date.now());
       setNap(started);
       setLine('napping');
+      setHoldKey((k) => k + 1);
+      holdNapLook(true);
+      // The apps going to sleep (lib/sound.ts): the latch and the shh.
+      play('lock');
     } catch (error) {
       refuse(error instanceof NapClockChangeError ? error.message : "iOS wouldn't start Block now. Try again in a moment.");
     } finally {
@@ -259,7 +297,7 @@ export function NapScreen() {
   const shown = shownLine(line, nap !== null);
   const left = nap ? (nap.end - now) / 1000 : 0;
   const done = nap ? 1 - left / ((nap.end - nap.start) / 1000) : 0;
-  const napProtected = protection === 'on';
+  const napProtected = protection === 'on' || pretend;
   const napStatus = nap && napProtected
     ? `Apps asleep until ${timeOf(nap.end)}`
     : 'Screen Time protection is off.';
@@ -310,6 +348,35 @@ export function NapScreen() {
       if (parts.length) refuse(parts.join(' '));
     });
   };
+  useEffect(() => {
+    if (!wantsAdd.current || !nap) return;
+    wantsAdd.current = false;
+    addApps();
+    // Once, when the running nap is first found.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nap]);
+
+  const lengthOut = useAnimatedStyle(() => {
+    const p = span(swap.value, 0, 260);
+    return { opacity: 1 - p, transform: [{ translateY: 10 * p }] };
+  });
+  const clockIn = useAnimatedStyle(() => {
+    const p = span(swap.value, 120, 380);
+    return { opacity: p, transform: [{ translateY: -10 * (1 - p) }] };
+  });
+  const ticksOut = useAnimatedStyle(() => ({ opacity: 1 - span(swap.value, 0, 260) }));
+  // The bar draws out from the middle, where the ruler's mark was.
+  const barIn = useAnimatedStyle(() => {
+    const p = span(swap.value, 140, 660);
+    return { opacity: Math.min(1, p * 4), transform: [{ scaleX: p }] };
+  });
+  const holdOut = useAnimatedStyle(() => ({ opacity: 1 - span(swap.value, 260, 680) }));
+  const doneIn = useAnimatedStyle(() => {
+    const p = span(swap.value, 480, 780);
+    return { opacity: p, transform: [{ translateY: 5 * (1 - p) }] };
+  });
+  const asleepList = nap?.list ?? list;
+
   // A nap running while access is off: ask again, and the shields come back (`restoreBlocks`).
   const turnAccessOn = async () => {
     haptic.tap();
@@ -321,117 +388,121 @@ export function NapScreen() {
     <View style={styles.sheet}>
       {/* Laid out like the user's reference (TIDE's focus card, 2026-10-08): his line as the
           title, the time over a ruler, the choice, and one white hold button. In the app's
-          colours on liquid glass. */}
+          colours on liquid glass. Started, the same pieces turn into the running nap in place
+          (user 2026-11-28), so the sheet keeps its size: the length becomes the time left, the
+          ruler a progress bar, the choice what's asleep with an Add button, and the hold Done. */}
       <Animated.View key={shown} entering={FadeIn.duration(300)}>
         <Voice text={nap && !napProtected ? "I can’t confirm they’re asleep." : LINES[shown]} />
       </Animated.View>
 
-      {nap ? (
-        /* The time left inside a ring that fills as the session runs, its end time under it
-           (user's pick, 2026-11-07: "A · Ring", so "until 6:06 pm" is said once). */
+      <View style={styles.length}>
         <View
-          style={styles.timer}
-          accessible
-          accessibilityLabel={`${spokenLeft(left)} left. ${napStatus}.`}
+          style={styles.valueSlot}
+          accessible={!!nap}
+          accessibilityLabel={nap ? `${spokenLeft(left)} left. ${napStatus}.` : undefined}
+          accessibilityElementsHidden={!nap}
+          importantForAccessibility={nap ? 'yes' : 'no-hide-descendants'}
         >
-          <Svg width={RING} height={RING} style={styles.ring}>
-            <Circle cx={RING / 2} cy={RING / 2} r={RING_R} stroke={LINE} strokeWidth={RING_STROKE} fill="none" />
-            <Circle
-              cx={RING / 2}
-              cy={RING / 2}
-              r={RING_R}
-              stroke={Nocturne.cta}
-              strokeWidth={RING_STROKE}
-              strokeLinecap="round"
-              fill="none"
-              strokeDasharray={RING_C}
-              strokeDashoffset={RING_C * (1 - Math.min(1, Math.max(0, done)))}
+          <Animated.View style={[styles.valueLayer, lengthOut]}>
+            <Text style={styles.lengthValue} maxFontSizeMultiplier={1.2}>
+              {lengthLabel(length)}
+            </Text>
+          </Animated.View>
+          {/* The time left, each digit rolling down as it goes (nap-countdown.ios.tsx). */}
+          <Animated.View style={[styles.valueLayer, clockIn]}>
+            <NapCountdown text={clock(nap ? left : length * 60)} seconds={Math.ceil(nap ? left : length * 60)} />
+          </Animated.View>
+        </View>
+        <View style={styles.rulerSlot}>
+          <Animated.View
+            style={ticksOut}
+            pointerEvents={nap ? 'none' : 'auto'}
+            accessibilityElementsHidden={!!nap}
+            importantForAccessibility={nap ? 'no-hide-descendants' : 'auto'}
+          >
+            <LengthRuler
+              value={length}
+              onChange={changeLength}
+              valueText={`${lengthLabel(length)}, apps asleep until ${timeOf(now + length * 60_000)}`}
             />
-          </Svg>
-          <Text style={styles.countdown} maxFontSizeMultiplier={1.1}>
-            {clock(left)}
-          </Text>
-          <Text style={styles.ringUntil} numberOfLines={1} maxFontSizeMultiplier={1.2}>
-            {napProtected ? `until ${timeOf(nap.end)}` : 'Protection is off'}
-          </Text>
+          </Animated.View>
+          {/* As long as the Add button's edges below it, so the two line up. */}
+          <Animated.View pointerEvents="none" style={[styles.bar, barIn]}>
+            <View style={[styles.barFill, { width: `${Math.min(1, Math.max(0, done)) * 100}%` }]} />
+          </Animated.View>
         </View>
-      ) : (
-        <View style={styles.length}>
-          <Text style={styles.lengthValue} maxFontSizeMultiplier={1.2} importantForAccessibility="no" accessibilityElementsHidden>
-            {lengthLabel(length)}
-          </Text>
-          <LengthRuler
-            value={length}
-            onChange={changeLength}
-            valueText={`${lengthLabel(length)}, apps asleep until ${timeOf(now + length * 60_000)}`}
-          />
-        </View>
-      )}
+      </View>
 
-      {nap ? null : (
-        <View style={styles.until} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-          <SymbolView name={sym('moon.zzz.fill', 'bedtime')} size={13} tintColor={INK2} />
-          <Text style={styles.untilText} numberOfLines={1}>
-            {until}
-          </Text>
-        </View>
-      )}
-
-      {nap && !napProtected ? (
-        // Continue, since it goes straight to Apple's prompt (App Review 5.1.1(iv), 2026-11-16).
-        <TextButton label="Continue" onPress={turnAccessOn} />
-      ) : nap ? (
-        <Text style={styles.ringNote} numberOfLines={2}>
-          {`${nap.list === 'night' ? 'Bedtime apps' : 'Your picked apps'} asleep · calls still get through`}
+      <View style={styles.until} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+        <SymbolView name={sym('moon.zzz.fill', 'bedtime')} size={13} tintColor={INK2} />
+        <Text style={styles.untilText} numberOfLines={1}>
+          {until}
         </Text>
-      ) : (
-        /* TIDE's split row (user's reference, 2026-10-08): one pill, two halves, each an icon,
-           a title and a short grey line. The chosen half sits on a lighter pane, like a segmented control. */
-        <Split>
-          <SplitHalf
-            icon={sym('moon.zzz.fill', 'bedtime')}
-            title="Bedtime apps"
-            detail="Your bedtime list"
-            selected={list === 'night'}
-            onPress={() => choose('night')}
-          />
-          <SplitHalf
-            icon={sym('square.grid.2x2.fill', 'apps')}
-            title="Pick apps"
-            detail={list === 'block' ? (picks ? countPicks(picks) : 'None yet') : 'Just this session'}
-            selected={list === 'block'}
-            onPress={() => (list === 'block' ? pickApps() : choose('block'))}
-          />
-        </Split>
-      )}
+      </View>
 
-      {nap ? (
-        <View style={styles.actions}>
-          {/* No way to wake him early from here (user, October 16, 2026): never nudge anyone out of a nap. */}
-          <SheetButton label="Done" onPress={closeSleepSheet} />
-        </View>
-      ) : (
-        /* Held, not tapped (user's ask): the fill sweeps across and he's tucked in at the end.
-           Swiping the sheet down is the cancel. */
-        <HoldButton
-          label="Hold to tuck him in"
-          symbol="moon.zzz.fill"
-          duration={1200}
-          disabled={starting}
-          color={Nocturne.cta}
-          // Glassy night sky, like the sky behind the moon, over the whole pill (user, October 12, 2026),
-          // in the worn moon's colours.
-          fillTopColor={fill.top}
-          fillColor={fill.bottom}
-          textColor={Nocturne.onCta}
-          filledTextColor={Nocturne.text}
-          onComplete={start}
-          style={styles.hold}
-        />
-      )}
-      {/* Under the main button, like every secondary link. Only adds: see nap-add.ts. */}
-      {nap && napProtected ? <TextButton label="Add apps" onPress={addApps} /> : null}
-      {/* Access off before a block: the one way to Apple's prompt, so it says Continue (App Review 5.1.1(iv)). */}
+      {/* TIDE's split row (user's reference, 2026-10-08), which turns into what's asleep and an
+          Add button once started (nap-row.tsx). Taking apps off waits for the end (nap-add.ts). */}
+      <NapRow
+        t={swap}
+        napping={nap !== null}
+        list={asleepList}
+        picksDetail={list === 'block' ? (picks ? countPicks(picks) : 'None yet') : 'Just this session'}
+        asleepTitle={asleepList === 'night' ? 'Bedtime apps' : 'Your picks'}
+        asleepDetail={
+          nap && !napProtected ? 'Protection is off' : asleepList === 'night' ? 'Asleep now' : `${picks ? countPicks(picks) : 'Your picks'} asleep`
+        }
+        onChoose={choose}
+        onPickAgain={pickApps}
+        onAdd={addApps}
+      />
+
+      {/* Held, not tapped (user's ask): the fill sweeps across and he's tucked in at the end.
+          Swiping the sheet down is the cancel. Started, its fill lifts off a white Done.
+          No way to wake him early from here (user, October 16, 2026): never nudge anyone out of a nap. */}
+      <View style={styles.holdSlot}>
+        <Pressable
+          onPress={() => {
+            haptic.tap();
+            closeSleepSheet();
+          }}
+          disabled={!nap}
+          accessibilityRole="button"
+          accessibilityLabel="Done"
+          accessibilityElementsHidden={!nap}
+          importantForAccessibility={nap ? 'yes' : 'no-hide-descendants'}
+          style={({ pressed }) => [styles.doneButton, pressed && styles.pressed]}
+        >
+          <Animated.Text style={[APP_FONT, styles.buttonLabel, doneIn]} numberOfLines={1}>
+            Done
+          </Animated.Text>
+        </Pressable>
+        <Animated.View
+          style={[StyleSheet.absoluteFill, holdOut]}
+          pointerEvents={nap ? 'none' : 'auto'}
+          accessibilityElementsHidden={!!nap}
+          importantForAccessibility={nap ? 'no-hide-descendants' : 'auto'}
+        >
+          <HoldButton
+            key={holdKey}
+            label="Hold to tuck him in"
+            symbol="moon.zzz.fill"
+            duration={1200}
+            disabled={starting || !!nap}
+            color={Nocturne.cta}
+            // Glassy night sky, like the sky behind the moon, over the whole pill (user, October 12, 2026),
+            // in the worn moon's colours.
+            fillTopColor={fill.top}
+            fillColor={fill.bottom}
+            textColor={Nocturne.onCta}
+            filledTextColor={Nocturne.text}
+            onComplete={start}
+            style={styles.hold}
+          />
+        </Animated.View>
+      </View>
+      {/* A nap running while access is off, or access off before one: the one way to Apple's
+          prompt, so it says Continue (App Review 5.1.1(iv), 2026-11-16). */}
+      {nap && !napProtected ? <TextButton label="Continue" onPress={turnAccessOn} /> : null}
       {!nap && accessOff ? <TextButton label="Continue" onPress={turnAccessOn} /> : null}
       {/* Never imply protection is on when it isn't (GAME_PLAN, "Reliability"). */}
       {notice && <Text style={styles.notice}>{notice}</Text>}
@@ -463,38 +534,6 @@ export function NapScreen() {
   );
 }
 
-/** The reference's pair of buttons, in the app's style: the white main pill, and a glass one. */
-function SheetButton({
-  label,
-  onPress,
-  outline,
-  icon,
-  disabled,
-}: {
-  label: string;
-  onPress: () => void;
-  outline?: boolean;
-  icon?: Symbol;
-  disabled?: boolean;
-}) {
-  return (
-    <Pressable
-      onPress={() => {
-        haptic.tap();
-        onPress();
-      }}
-      disabled={disabled}
-      accessibilityRole="button"
-      style={({ pressed }) => [styles.button, outline && styles.buttonOutline, (pressed || disabled) && styles.pressed]}
-    >
-      {icon ? <SymbolView name={icon} size={17} weight="semibold" tintColor={Nocturne.onCta} /> : null}
-      <Text style={[styles.buttonLabel, outline && styles.buttonLabelOutline]} numberOfLines={1}>
-        {label}
-      </Text>
-    </Pressable>
-  );
-}
-
 /** His line in the display font. `*word*` is set in italic for emphasis. */
 function Voice({ text }: { text: string }) {
   const parts = noOrphan(text).split('*');
@@ -509,14 +548,6 @@ function Voice({ text }: { text: string }) {
 const INK = Nocturne.text;
 const INK2 = Nocturne.text2;
 const LINE = 'rgba(255, 255, 255, 0.12)';
-/** A pane of glass inside the glass: a faint white fill. */
-const GLASS = 'rgba(255, 255, 255, 0.07)';
-
-/** The running session's ring: its box, radius, stroke and circumference. */
-const RING = 220;
-const RING_STROKE = 8;
-const RING_R = (RING - RING_STROKE) / 2;
-const RING_C = 2 * Math.PI * RING_R;
 
 const styles = StyleSheet.create({
   // Sized to its contents inside the card (sleep-sheet.tsx). The side padding matches the
@@ -533,36 +564,24 @@ const styles = StyleSheet.create({
     marginTop: Space.xs,
   },
   emphasis: { fontStyle: 'italic' },
-  body: { ...Type.secondary, color: INK2, textAlign: 'center' },
 
   length: { alignItems: 'center', gap: Space.m, marginTop: Space.s },
+  // The length and the time left share one line, one over the other.
+  valueSlot: { alignSelf: 'stretch', height: 46 },
+  valueLayer: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   lengthValue: { color: INK, fontSize: 40, lineHeight: 46, fontWeight: '500', fontVariant: ['tabular-nums'] },
+  // The ruler's row, which the progress bar takes over. The bar's ends sit 4 pt in, where the
+  // row's Add button ends (user 2026-11-28: "the exact same length").
+  rulerSlot: { alignSelf: 'stretch', height: 36 },
+  bar: { position: 'absolute', left: 4, right: 4, top: 15, height: 6, borderRadius: 3, backgroundColor: LINE, overflow: 'hidden' },
+  barFill: { height: '100%', borderRadius: 3, backgroundColor: Nocturne.cta },
   until: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: -Space.m },
   untilText: { ...Type.caption, fontWeight: '500', color: INK2 },
 
-
-  actions: { flexDirection: 'row', gap: Space.m },
-  button: {
-    flex: 1,
-    minHeight: 56,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: Space.s,
-    paddingHorizontal: Space.l,
-    borderRadius: 28,
-    backgroundColor: Nocturne.cta,
-  },
-  buttonOutline: { backgroundColor: GLASS, borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.22)' },
+  // The hold button over a white Done: the same 56 pt either way.
+  holdSlot: { height: 56, marginTop: Space.xs },
+  hold: { height: 56 },
+  doneButton: { flex: 1, borderRadius: 28, alignItems: 'center', justifyContent: 'center', backgroundColor: Nocturne.cta },
   buttonLabel: { color: Nocturne.onCta, fontSize: 17, fontWeight: '600' },
-  buttonLabelOutline: { color: INK },
-  hold: { height: 56, marginTop: Space.xs },
   notice: { ...Type.caption, color: INK2, textAlign: 'center' },
-
-  timer: { width: RING, height: RING, alignSelf: 'center', alignItems: 'center', justifyContent: 'center', gap: 4 },
-  // The ring starts at 12 o'clock and runs clockwise.
-  ring: { position: 'absolute', transform: [{ rotate: '-90deg' }] },
-  countdown: { ...NUMBER_FONT, color: INK, fontSize: 44, lineHeight: 50, fontVariant: ['tabular-nums'] },
-  ringUntil: { ...Type.caption, fontWeight: '500', color: INK2 },
-  ringNote: { ...Type.caption, color: INK2, textAlign: 'center' },
 });

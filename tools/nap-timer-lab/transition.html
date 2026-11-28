@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sleep transition</title>
+<style>
+  :root {
+    --bg: #050a17; --bg-top: #16254f;
+    --text: #f2f8fc; --text2: #a8bad3; --text3: #8699b8;
+    --cta: #f2f8fc; --on-cta: #0b1428;
+    --fill-top: #4467b8; --fill-bottom: #16254f;
+    --line: rgba(255, 255, 255, 0.12); --glass: rgba(255, 255, 255, 0.07); --pane: rgba(255, 255, 255, 0.14);
+    --ease: cubic-bezier(0.65, 0, 0.35, 1);
+    --out: cubic-bezier(0.22, 1, 0.36, 1);
+    --k: 1; /* slow motion multiplier */
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: #0d0f14; color: var(--text);
+    font-family: -apple-system, 'SF Pro Text', Inter, system-ui, sans-serif;
+    display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 24px 16px 40px;
+  }
+  h1 { font-size: 17px; font-weight: 600; margin: 0; }
+  p.hint { margin: -8px 0 0; color: var(--text3); font-size: 13px; text-align: center; max-width: 520px; }
+  .bar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .bar button { font: inherit; font-size: 14px; color: var(--text); background: #1c2130; border: 1px solid #2c3346; border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+  .bar button.on { background: var(--text); color: #0b1428; }
+
+  .phone {
+    position: relative; width: 390px; height: 844px; border-radius: 54px; overflow: hidden; flex: none;
+    background: linear-gradient(180deg, var(--bg-top), var(--bg) 70%);
+    box-shadow: 0 0 0 10px #1a1c22, 0 30px 60px rgba(0, 0, 0, 0.5);
+  }
+  .home-hint { position: absolute; top: 120px; left: 0; right: 0; text-align: center; color: var(--text3); font-size: 15px; }
+  .home-hint b { display: block; font-size: 64px; color: var(--text); font-weight: 700; letter-spacing: -1px; }
+  .scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.3); }
+  .sheet {
+    position: absolute; left: 8px; right: 8px; bottom: 8px; border-radius: 46px;
+    background: rgba(22, 28, 44, 0.66); backdrop-filter: blur(36px) saturate(180%);
+    border: 0.5px solid rgba(255, 255, 255, 0.16); padding: 0 18px 18px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  }
+  .grabber { width: 40px; height: 5px; border-radius: 3px; margin: 8px auto 0; background: rgba(255, 255, 255, 0.28); }
+  .content { display: flex; flex-direction: column; gap: 24px; padding-top: 12px; }
+
+  /* Everything moves with transitions; the delays make the order. */
+  .t { transition-timing-function: var(--ease); }
+
+  .voice { position: relative; height: 24px; margin-top: 4px; font-weight: 700; font-size: 19px; line-height: 24px; text-align: center; }
+  .voice span { position: absolute; inset: 0; transition: opacity calc(240ms * var(--k)) var(--ease), filter calc(240ms * var(--k)) var(--ease); }
+  .voice .after { opacity: 0; filter: blur(4px); }
+  .asleep .voice .before { opacity: 0; filter: blur(4px); }
+  .asleep .voice .after { opacity: 1; filter: none; transition-delay: calc(160ms * var(--k)); }
+
+  .length { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 8px; }
+  .value { position: relative; align-self: stretch; height: 46px; font-size: 40px; line-height: 46px; font-variant-numeric: tabular-nums; }
+  .value > div { position: absolute; inset: 0; display: flex; justify-content: center; transition: opacity calc(260ms * var(--k)) var(--ease), transform calc(260ms * var(--k)) var(--ease), filter calc(260ms * var(--k)) var(--ease); }
+  .value .label { font-weight: 500; }
+  .value .clock { font-weight: 700; opacity: 0; transform: translateY(-10px); filter: blur(3px); }
+  .asleep .value .label { opacity: 0; transform: translateY(10px); filter: blur(3px); }
+  .asleep .value .clock { opacity: 1; transform: none; filter: none; transition-delay: calc(120ms * var(--k)); }
+
+  .dig { position: relative; display: inline-block; width: 0.6em; height: 46px; overflow: hidden; text-align: center; }
+  .dig.sep { width: 0.3em; }
+  .dig i { position: absolute; left: 0; right: 0; top: 0; font-style: normal; }
+  .dig i.in { animation: rollIn calc(500ms * var(--k)) var(--ease) both; }
+  .dig i.out { animation: rollOut calc(500ms * var(--k)) var(--ease) both; }
+  @keyframes rollIn { from { transform: translateY(-60%); opacity: 0; filter: blur(2px); } to { transform: none; opacity: 1; filter: none; } }
+  @keyframes rollOut { from { transform: none; opacity: 1; } to { transform: translateY(60%); opacity: 0; filter: blur(2px); } }
+
+  .ruler { position: relative; align-self: stretch; height: 36px; overflow: hidden; cursor: ew-resize; touch-action: none; }
+  .ticks, .mark { transition: opacity calc(260ms * var(--k)) var(--ease); }
+  .ticks { position: absolute; inset: 0; }
+  .tick { position: absolute; top: 13.5px; width: 1.5px; height: 9px; border-radius: 1px; background: var(--text); }
+  .mark { position: absolute; top: 8px; left: calc(50% - 1.5px); width: 3px; height: 20px; border-radius: 1.5px; background: var(--text); }
+  .asleep .ticks, .asleep .mark { opacity: 0; }
+  /* The bar draws in from the middle, where the ruler's mark was. */
+  .progress { position: absolute; left: 4px; right: 4px; top: 15px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden;
+    transform: scaleX(0); opacity: 0; transition: transform calc(520ms * var(--k)) var(--ease), opacity calc(200ms * var(--k)) var(--ease); }
+  .progress b { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--cta); width: 0; }
+  .asleep .progress { transform: none; opacity: 1; transition-delay: calc(140ms * var(--k)); }
+
+  .until { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: -12px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--text2); }
+
+  /* The row. One pane: the picked half's highlight, which slides and shrinks into the Add button. */
+  .row { position: relative; height: 60px; border-radius: 30px; background: var(--glass); }
+  .pane { position: absolute; top: 4px; height: 52px; border-radius: 26px; background: var(--pane);
+    left: 4px; width: calc(50% - 6px);
+    transition: left calc(560ms * var(--k)) var(--ease), width calc(560ms * var(--k)) var(--ease); }
+  .row.b .pane { left: calc(50% + 2px); }
+  .asleep .row .pane { left: calc(100% - 96px); width: 92px; transition-delay: calc(140ms * var(--k)); }
+  .halves { position: absolute; inset: 4px; display: flex; gap: 4px; transition: opacity calc(160ms * var(--k)) var(--ease), filter calc(160ms * var(--k)) var(--ease); }
+  .half { flex: 1; display: flex; gap: 10px; align-items: center; padding: 0 12px; cursor: pointer; white-space: nowrap; }
+  .ic { width: 22px; text-align: center; font-size: 15px; }
+  .tt { font-size: 15px; font-weight: 600; }
+  .dd { font-size: 12px; color: var(--text2); }
+  .asleep .halves { opacity: 0; filter: blur(3px); pointer-events: none; }
+  .status, .addlbl { position: absolute; top: 4px; height: 52px; display: flex; align-items: center; opacity: 0; transform: translateY(5px);
+    transition: opacity calc(300ms * var(--k)) var(--out), transform calc(300ms * var(--k)) var(--out); pointer-events: none; white-space: nowrap; }
+  .status { left: 16px; gap: 10px; }
+  .addlbl { right: 4px; width: 92px; justify-content: center; gap: 5px; font-size: 15px; font-weight: 600; }
+  .addlbl .plus { font-size: 19px; line-height: 1; }
+  .asleep .status { opacity: 1; transform: none; transition-delay: calc(560ms * var(--k)); }
+  .asleep .addlbl { opacity: 1; transform: none; transition-delay: calc(640ms * var(--k)); pointer-events: auto; cursor: pointer; }
+
+  /* The hold button: its fill lifts away and Done comes up in its place. */
+  .hold { position: relative; height: 56px; margin-top: 4px; border-radius: 28px; background: var(--cta); overflow: hidden; color: var(--on-cta);
+    font-size: 17px; font-weight: 600; user-select: none; cursor: pointer; }
+  .hold .fill { position: absolute; inset: 0; background: linear-gradient(180deg, var(--fill-top), var(--fill-bottom)); clip-path: inset(0 100% 0 0); }
+  .hold .lbl { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .hold .lbl.white { color: var(--text); clip-path: inset(0 100% 0 0); }
+  .hold .done { opacity: 0; transform: translateY(5px); }
+  .asleep .hold .fill, .asleep .hold .lbl.white { opacity: 0; transition: opacity calc(420ms * var(--k)) var(--ease) calc(260ms * var(--k)); }
+  .asleep .hold .lbl.dark { opacity: 0; }
+  .asleep .hold .done { opacity: 1; transform: none; transition: opacity calc(300ms * var(--k)) var(--out) calc(480ms * var(--k)), transform calc(300ms * var(--k)) var(--out) calc(480ms * var(--k)); }
+  /* Snap back with no animation on reset. */
+  .instant, .instant * { transition: none !important; }
+
+  .layout { display: flex; gap: 40px; align-items: flex-start; flex-wrap: wrap; justify-content: center; }
+  .steps { width: 300px; font-size: 14px; line-height: 1.5; color: var(--text2); }
+  .steps h2 { font-size: 14px; color: var(--text); margin: 0 0 8px; }
+  .steps ol { margin: 0; padding-left: 18px; }
+  .steps li { margin-bottom: 8px; }
+  .steps b { color: var(--text); font-weight: 600; }
+</style>
+</head>
+<body>
+  <h1>Tuck in: before → after</h1>
+  <p class="hint">Hold the button on the phone (or press Play). Drag the ruler to change the length, and tap the halves to pick.</p>
+  <div class="bar">
+    <button id="play">Play</button>
+    <button id="reset">Reset</button>
+    <button data-k="1" class="on">Real speed</button>
+    <button data-k="3">3× slower</button>
+    <button data-l="a" class="on">Bedtime apps</button>
+    <button data-l="b">Pick apps</button>
+  </div>
+
+  <div class="layout">
+    <div class="phone" id="phone">
+      <div class="home-hint">Tonight<b>11:30</b>bedtime</div>
+      <div class="scrim"></div>
+      <div class="sheet">
+        <div class="grabber"></div>
+        <div class="content">
+          <div class="voice"><span class="before">Finally. Some quiet.</span><span class="after">Your apps are sleeping.</span></div>
+          <div class="length">
+            <div class="value"><div class="label"></div><div class="clock"></div></div>
+            <div class="ruler"><div class="ticks"></div><div class="mark"></div><div class="progress"><b></b></div></div>
+          </div>
+          <div class="until">☾ <span class="untilText"></span></div>
+          <div class="row" id="row">
+            <div class="pane"></div>
+            <div class="halves">
+              <div class="half" data-h="a"><div class="ic">☾</div><div><div class="tt">Bedtime apps</div><div class="dd">Your bedtime list</div></div></div>
+              <div class="half" data-h="b"><div class="ic">▦</div><div><div class="tt">Pick apps</div><div class="dd pickD">Just this session</div></div></div>
+            </div>
+            <div class="status"><div class="ic sIc">☾</div><div><div class="tt sT">Bedtime apps</div><div class="dd sD">Asleep now</div></div></div>
+            <div class="addlbl"><span class="plus">+</span>Add</div>
+          </div>
+          <div class="hold" id="hold">
+            <div class="lbl dark">☾ Hold to tuck him in</div>
+            <div class="fill"></div>
+            <div class="lbl white">☾ Hold to tuck him in</div>
+            <div class="lbl done">Done</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="steps">
+      <h2>What happens, in order (real speed)</h2>
+      <ol>
+        <li><b>0 ms</b> · the hold finishes. Loc's line blurs out and "Your apps are sleeping." blurs in.</li>
+        <li><b>0–380 ms</b> · "1 hr 20 min" drops and fades; the countdown drops in from above in the same spot, then rolls each second.</li>
+        <li><b>0–660 ms</b> · the ruler's ticks fade and the progress bar draws out from the middle, where the ruler's mark was.</li>
+        <li><b>0–160 ms</b> · the two halves' words fade out, leaving just the highlighted pane.</li>
+        <li><b>140–700 ms</b> · that pane slides right and shrinks into the Add button. Nothing pops: it's the same piece of glass.</li>
+        <li><b>560–940 ms</b> · what's asleep ("Your picks · 3 picks asleep") rises in on the left, then "+ Add" in the pane.</li>
+        <li><b>260–780 ms</b> · the button's blue fill lifts away to white and Done rises in.</li>
+      </ol>
+    </div>
+  </div>
+
+<script>
+const GAP = 12, MIN = 15, MAX = 240, STEP = 5;
+const $ = (s) => document.querySelector(s);
+const phone = $('#phone'), row = $('#row'), ruler = $('.ruler');
+const pad = (n) => String(n).padStart(2, '0');
+const lengthLabel = (m) => { const h = Math.floor(m / 60), r = m % 60; return !h ? `${r} min` : r ? `${h} hr ${r} min` : `${h} hr`; };
+const clock = (s) => { s = Math.max(0, Math.ceil(s)); const h = Math.floor(s / 3600); return h ? `${h}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}` : `${Math.floor(s / 60)}:${pad(s % 60)}`; };
+const timeOf = (ms) => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).toLowerCase();
+
+const st = { length: 80, offset: ((80 - MIN) / STEP) * GAP, list: 'a', nap: null, timer: 0 };
+const count = (MAX - MIN) / STEP + 1;
+const ticks = [];
+for (let i = 0; i < count; i++) { const t = document.createElement('div'); t.className = 'tick'; $('.ticks').appendChild(t); ticks.push(t); }
+
+function layoutTicks() {
+  const half = ruler.clientWidth / 2;
+  ticks.forEach((t, i) => {
+    const at = i * GAP; t.style.left = half - st.offset + at - 0.75 + 'px';
+    const d = Math.abs(at - st.offset) / half;
+    t.style.opacity = d < 0.12 ? d / 0.12 * 0.55 : d < 0.75 ? 0.55 - (d - 0.12) / 0.63 * 0.25 : d < 1 ? 0.3 - (d - 0.75) / 0.25 * 0.3 : 0;
+  });
+}
+function setLength(m) { st.length = m; $('.label').textContent = lengthLabel(m); if (!st.nap) $('.untilText').textContent = `Apps asleep until ${timeOf(Date.now() + m * 60000)}`; }
+function setList(l) {
+  st.list = l; row.classList.toggle('b', l === 'b');
+  $('.pickD').textContent = l === 'b' ? '3 picks' : 'Just this session';
+  $('.sIc').textContent = l === 'a' ? '☾' : '▦';
+  $('.sT').textContent = l === 'a' ? 'Bedtime apps' : 'Your picks';
+  $('.sD').textContent = l === 'a' ? 'Asleep now' : '3 picks asleep';
+  document.querySelectorAll('[data-l]').forEach((x) => x.classList.toggle('on', x.dataset.l === l));
+}
+document.querySelectorAll('.half').forEach((h) => h.onclick = () => { if (!st.nap) setList(h.dataset.h); });
+
+let drag = null;
+ruler.addEventListener('pointerdown', (e) => { if (st.nap) return; drag = { x: e.clientX, o: st.offset }; ruler.setPointerCapture(e.pointerId); });
+ruler.addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  st.offset = Math.max(0, Math.min((count - 1) * GAP, drag.o - (e.clientX - drag.x)));
+  setLength(MIN + Math.round(st.offset / GAP) * STEP); layoutTicks();
+});
+ruler.addEventListener('pointerup', () => { if (!drag) return; drag = null; st.offset = Math.round(st.offset / GAP) * GAP; layoutTicks(); });
+
+const clockEl = $('.clock'); let shown = '';
+function renderClock(text) {
+  if (text.length !== shown.length) {
+    clockEl.innerHTML = '';
+    [...text].forEach((c) => { const s = document.createElement('span'); s.className = 'dig' + (c === ':' ? ' sep' : ''); s.innerHTML = `<i>${c}</i>`; clockEl.appendChild(s); });
+  } else {
+    [...text].forEach((c, i) => {
+      if (c === shown[i]) return;
+      const s = clockEl.children[i];
+      s.querySelectorAll('i.out').forEach((n) => n.remove());
+      const cur = s.querySelector('i'); if (cur) cur.className = 'out';
+      const n = document.createElement('i'); n.className = 'in'; n.textContent = c; s.appendChild(n);
+      setTimeout(() => cur && cur.remove(), 600 * k());
+    });
+  }
+  shown = text;
+}
+const k = () => Number(getComputedStyle(document.documentElement).getPropertyValue('--k')) || 1;
+
+function tick() {
+  if (!st.nap) return;
+  const left = (st.nap.end - Date.now()) / 1000;
+  renderClock(clock(left));
+  $('.progress b').style.width = Math.min(1, 1 - left / (st.length * 60)) * 100 + '%';
+  st.timer = setTimeout(tick, 250);
+}
+
+function start() {
+  st.nap = { end: Date.now() + st.length * 60000 + 999 };
+  shown = ''; renderClock(clock(st.length * 60));
+  $('.untilText').textContent = `Apps asleep until ${timeOf(st.nap.end)}`;
+  phone.classList.add('asleep');
+  // Hold the full time for a beat so the first roll comes after the swap.
+  st.timer = setTimeout(tick, 900 * k());
+}
+function reset() {
+  clearTimeout(st.timer); st.nap = null;
+  phone.classList.add('instant'); phone.classList.remove('asleep'); sweep(0);
+  setLength(st.length); layoutTicks();
+  requestAnimationFrame(() => requestAnimationFrame(() => phone.classList.remove('instant')));
+}
+
+const sweep = (p) => { const v = `inset(0 ${100 - p * 100}% 0 0)`; $('.hold .fill').style.clipPath = v; $('.hold .white').style.clipPath = v; };
+let h = null;
+function holdFor(ms, done) {
+  const t0 = performance.now();
+  const step = (t) => { const p = Math.min(1, (t - t0) / ms); sweep(p); if (p < 1) h = requestAnimationFrame(step); else { h = null; done(); } };
+  h = requestAnimationFrame(step);
+}
+const hold = $('#hold');
+hold.addEventListener('pointerdown', () => { if (st.nap) { reset(); return; } holdFor(1200, start); });
+const release = () => { if (h) { cancelAnimationFrame(h); h = null; sweep(0); } };
+hold.addEventListener('pointerup', release); hold.addEventListener('pointerleave', release);
+
+$('#play').onclick = () => { reset(); setTimeout(() => holdFor(1200 * Math.min(k(), 2), start), 400); };
+$('#reset').onclick = reset;
+document.querySelectorAll('[data-k]').forEach((b) => b.onclick = () => {
+  document.documentElement.style.setProperty('--k', b.dataset.k);
+  document.querySelectorAll('[data-k]').forEach((x) => x.classList.toggle('on', x === b));
+});
+document.querySelectorAll('[data-l]').forEach((b) => b.onclick = () => { reset(); setList(b.dataset.l); });
+
+setLength(st.length); setList('a'); layoutTicks();
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+{
+ "title": "pov: you said \"one more video\" 47 minutes ago",
+ "format": "One-slide POV on a dark photo, small native text",
+ "job": "share",
+ "app": "none",
+ "why": "One-slide relatable: one universal habit, specific number, nothing to swipe. Cheapest possible test of the account's reach.",
+ "compare": "one-slide-relatable",
+ "caption": "be honest, how long has it been? #relatable #doomscrolling #sleep #fyp",
+ "sound": "trending sad/funny sound",
+ "native": true,
+ "size": [
+  1080,
+  1920
+ ],
+ "account": "@locturne",
+ "check": [],
+ "slides": [
+  {
+   "layout": "pic",
+   "image": "/photos/scrolling-overhead.jpg",
+   "caps": [
+    {
+     "text": "pov: you said \"one more video\"\n47 minutes ago",
+     "y": 82,
+     "size": 54,
+     "style": "classic",
+     "w": 80
+    }
+   ]
+  }
+ ]
+}

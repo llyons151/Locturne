@@ -1,0 +1,133 @@
+{
+ "title": "my best friend stopped answering my 1am texts",
+ "format": "iMessage thread screenshots: friend explains why she's offline, sends a screenshot, 'what app is this', she names it. App found through a friend, not pitched.",
+ "job": "promo",
+ "app": "found",
+ "why": "Untested format (11-27). Alberto's rule: the viewer should feel they found the app. A friend's screenshot + 'what app is this' is the found-it moment, and the name comes from her, not the account.",
+ "compare": "chat-screenshot",
+ "caption": "she was right tho 😭 #bestfriend #sleepschedule #screentime #fyp",
+ "sound": "soft lo-fi, low volume",
+ "size": [
+  1080,
+  1920
+ ],
+ "account": "@locturne",
+ "check": [
+  "staged chat: turn on the 'Your brand' disclosure",
+  "shield screenshot is the real app"
+ ],
+ "slides": [
+  {
+   "layout": "pic",
+   "image": "/photos/hand-phone-blanket.jpg",
+   "caps": [
+    {
+     "text": "my best friend stopped\nanswering my 1am texts\nand i finally found out why 😭",
+     "y": 42,
+     "size": 54,
+     "style": "box",
+     "w": 84
+    }
+   ]
+  },
+  {
+   "layout": "chat",
+   "clock": "1:14",
+   "name": "Maya",
+   "initials": "M",
+   "msgs": [
+    {
+     "time": "**Today** 1:12 AM"
+    },
+    {
+     "me": true,
+     "text": "are u up"
+    },
+    {
+     "me": true,
+     "text": "i need to tell u something"
+    },
+    {
+     "me": true,
+     "text": "hello??"
+    },
+    {
+     "me": true,
+     "text": "ok rude"
+    },
+    {
+     "status": "Delivered"
+    }
+   ]
+  },
+  {
+   "layout": "chat",
+   "clock": "7:46",
+   "name": "Maya",
+   "initials": "M",
+   "msgs": [
+    {
+     "time": "**Today** 7:41 AM"
+    },
+    {
+     "text": "omg sorry"
+    },
+    {
+     "text": "my apps literally go to sleep at 11 now, i couldn't open anything"
+    },
+    {
+     "me": true,
+     "text": "what does that even mean"
+    },
+    {
+     "text": "this pops up when i try"
+    },
+    {
+     "image": "/demo/shield.png"
+    }
+   ]
+  },
+  {
+   "layout": "chat",
+   "clock": "7:49",
+   "name": "Maya",
+   "initials": "M",
+   "msgs": [
+    {
+     "me": true,
+     "text": "WAIT what app is this 😭"
+    },
+    {
+     "text": "locturne sleep"
+    },
+    {
+     "text": "and they don't wake up till i walk 200 steps in the morning so i actually get out of bed now"
+    },
+    {
+     "me": true,
+     "text": "ok that's actually insane"
+    },
+    {
+     "me": true,
+     "text": "downloading it"
+    },
+    {
+     "status": "Read 7:50 AM"
+    }
+   ]
+  },
+  {
+   "layout": "pic",
+   "image": "/photos/lamp-nightstand-dark.jpg",
+   "caps": [
+    {
+     "text": "it's 11:30 now and i'm the one\nleaving her on delivered 💀",
+     "y": 45,
+     "size": 56,
+     "style": "box",
+     "w": 84
+    }
+   ]
+  }
+ ]
+}

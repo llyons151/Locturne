@@ -125,6 +125,7 @@ function home({
       listChangeLandsAt: () => (change ? { at: change.at, waitsForOpen: false, sleepsFirst: false } : null),
       selectionSizeAfterChange: () => (change ? change.size : night),
       shownSelection: () => ({ id: 'night', size: night }),
+      peekNap: () => null,
     },
     '@/lib/websites': { getSites: () => [] },
     '@/lib/shield-copy': { clockLabel },
@@ -157,6 +158,7 @@ function home({
     },
     '../dev/wake-lab/wake-preview': { pretendMethod: () => null, pretendNightEnd: () => null, useWakePreview: () => ({ won: null }) },
     '../dev/state-lab/app-states': { useHomeMock: () => null },
+    '../nap/nap-hold': { useNapLookHeld: () => false },
     '../dev/state-lab/mock-bar': { MockBar: 'MockBar', MockSwipe: 'MockSwipe' },
     './use-home-state': { useHomeState: () => ({ lock, routine: { method, morningStart: 7 * 60, stepGoal: 200 }, proof }) },
     './week': { weekDays: () => [] },
@@ -199,9 +201,14 @@ describe('Home on a night that’s switched off', () => {
   const now = new Date(2026, 9, 9, 22, 30);
 
   test('a Block now running leads, not "Nothing sleeps tonight"', () => {
-    const { hero } = home({ now, phase: 'off', blockNowUntil: new Date(2026, 9, 9, 23, 30) });
-    assert.equal(hero.title, 'Your apps are asleep');
-    assert.match(hero.body, /Block now: apps asleep until 11:30 pm/);
+    const props = home({ now, phase: 'off', blockNowUntil: new Date(2026, 9, 9, 23, 30) });
+    assert.equal(props.hero.title, 'Your apps are asleep');
+    assert.match(props.hero.body, /Your apps asleep until 11:30 pm\./);
+    // Its own look (user 2026-11-28): the time until they wake, the top dimmed, a way to add apps.
+    assert.equal(props.look, 'nap');
+    assert.equal(props.meter?.kicker, 'Apps wake in');
+    assert.equal(props.meter?.value, '60 min');
+    assert.equal(props.action?.label, 'Add apps');
   });
 
   test('apps on the always list still sleep, and Home says so', () => {
@@ -273,7 +280,7 @@ describe('Home on a night an emergency unlock paused', () => {
   test('a Block now started after the unlock leads, not "Awake tonight"', () => {
     const { hero } = home({ now, phase: 'night', pause, blockNowUntil: new Date(2026, 9, 10, 0, 45) });
     assert.equal(hero.title, 'Your apps are asleep');
-    assert.match(hero.body, /Block now: apps asleep until 12:45 am/);
+    assert.match(hero.body, /Your apps asleep until 12:45 am\./);
   });
 
   test('with no Block now, it says the apps are awake tonight', () => {

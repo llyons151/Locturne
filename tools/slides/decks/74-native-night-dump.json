@@ -1,0 +1,73 @@
+{
+ "title": "my night routine now that i don't scroll till 2am",
+ "format": "Aesthetic photo dump, small native text, app as one ordinary step",
+ "job": "identity",
+ "app": "confession",
+ "why": "Pinterest-style routine dump (identity/save job). The app shows up as one quiet step among normal ones, the \"found it\" feel Alberto describes, never a pitch.",
+ "compare": "photo-dump-routine",
+ "caption": "took me way too long to fix this. what time do you actually fall asleep? #nightroutine #sleep #screentime #thatgirl #fyp",
+ "sound": "soft acoustic / cozy",
+ "native": true,
+ "size": [
+  1080,
+  1920
+ ],
+ "account": "@locturne",
+ "check": [
+  "every step must be your real routine: swap any that aren't (reading, times)"
+ ],
+ "slides": [
+  {
+   "layout": "pic",
+   "image": "/photos/lamp-nightstand-dark.jpg",
+   "caps": [
+    {
+     "text": "my night routine now that\ni don't scroll till 2am",
+     "y": 72,
+     "size": 52,
+     "style": "classic",
+     "w": 80
+    }
+   ]
+  },
+  {
+   "layout": "pic",
+   "image": "/photos/book-on-bed.jpg",
+   "caps": [
+    {
+     "text": "read until i'm bored",
+     "y": 78,
+     "size": 46,
+     "style": "classic",
+     "w": 80
+    }
+   ]
+  },
+  {
+   "layout": "letterbox",
+   "image": "/demo/shield.png",
+   "caps": [
+    {
+     "text": "11pm my apps go to sleep.\neven if i try, they say no",
+     "y": 9,
+     "size": 46,
+     "style": "classic",
+     "w": 80
+    }
+   ]
+  },
+  {
+   "layout": "pic",
+   "image": "/photos/moon-cloud-trees.jpg",
+   "caps": [
+    {
+     "text": "asleep before 12 most nights now",
+     "y": 78,
+     "size": 46,
+     "style": "classic",
+     "w": 80
+    }
+   ]
+  }
+ ]
+}

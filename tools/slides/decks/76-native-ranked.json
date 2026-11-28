@@ -1,0 +1,86 @@
+{
+ "title": "i tried 4 ways to stop scrolling in bed. ranked",
+ "format": "Ranked list on dark photos, outlined text, app ranked best on the last slide",
+ "job": "save",
+ "app": "punchline",
+ "why": "Ranking format: honest scores, each a real failure people recognise, best one last with a real screenshot so people ask what it is.",
+ "compare": "ranked-list",
+ "caption": "what did i miss? 👀 #sleep #screentime #phoneaddiction #doomscrolling #fyp",
+ "sound": "low-key trending sound",
+ "native": true,
+ "size": [
+  1080,
+  1920
+ ],
+ "account": "@locturne",
+ "check": [
+  "you actually tried each one (edit any you didn't)"
+ ],
+ "slides": [
+  {
+   "layout": "pic",
+   "image": "/photos/phone-on-duvet.jpg",
+   "caps": [
+    {
+     "text": "i tried 4 ways to stop\nscrolling in bed. ranked:",
+     "y": 45,
+     "size": 58,
+     "style": "outline",
+     "w": 80
+    }
+   ]
+  },
+  {
+   "layout": "pic",
+   "image": "/photos/phone-blue-dark.jpg",
+   "caps": [
+    {
+     "text": "screen time limits: 2/10\ntapped \"ignore limit\" every night",
+     "y": 72,
+     "size": 48,
+     "style": "outline",
+     "w": 80
+    }
+   ]
+  },
+  {
+   "layout": "pic",
+   "image": "/photos/bed-dark-streak.jpg",
+   "caps": [
+    {
+     "text": "grayscale: 3/10\nstill scrolled. just in grey",
+     "y": 72,
+     "size": 48,
+     "style": "outline",
+     "w": 80
+    }
+   ]
+  },
+  {
+   "layout": "pic",
+   "image": "/photos/dark-room-window.jpg",
+   "caps": [
+    {
+     "text": "phone in another room: 6/10\nwent and got it at 1am",
+     "y": 72,
+     "size": 48,
+     "style": "outline",
+     "w": 80
+    }
+   ]
+  },
+  {
+   "layout": "letterbox",
+   "image": "/demo/shield.png",
+   "caps": [
+    {
+     "text": "the one that actually worked: 9/10\n(phone just says no now)",
+     "y": 10,
+     "size": 48,
+     "style": "outline",
+     "w": 80
+    }
+   ]
+  }
+ ]
+}

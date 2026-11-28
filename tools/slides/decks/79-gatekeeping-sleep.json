@@ -1,0 +1,99 @@
+{
+ "title": "things i'm done gatekeeping that actually fixed my sleep",
+ "format": "Gatekeeping haul: one find per slide on a photo, boxed caption; the app is item 4 of 4 with its real screenshot, then 'why 1-3 stuck'.",
+ "job": "save",
+ "app": "found",
+ "why": "Untested format (11-27). Haul/gatekeeping lists get saved and the app sits among ordinary finds, so it reads as a tip, not an ad. Name given plainly as one of the finds.",
+ "compare": "gatekeeping-haul",
+ "caption": "save this before you're up at 2am again #sleep #sleeptok #nightroutine #fyp",
+ "sound": "soft lo-fi, low volume",
+ "size": [
+  1080,
+  1920
+ ],
+ "account": "@locturne",
+ "check": [
+  "items 1-3 and 'before my alarm' should be true for you",
+  "turn on the 'Your brand' disclosure"
+ ],
+ "slides": [
+  {
+   "layout": "pic",
+   "image": "/photos/light-on-bed.jpg",
+   "caps": [
+    {
+     "text": "things i'm done gatekeeping\nthat actually fixed my sleep",
+     "y": 42,
+     "size": 60,
+     "style": "box",
+     "w": 84
+    }
+   ]
+  },
+  {
+   "layout": "pic",
+   "image": "/photos/tea.jpg",
+   "caps": [
+    {
+     "text": "1. warm tea at 9pm\n\nnow my brain knows it means bed",
+     "y": 40,
+     "size": 46,
+     "style": "box",
+     "w": 94
+    }
+   ]
+  },
+  {
+   "layout": "pic",
+   "image": "/photos/book-on-bed.jpg",
+   "caps": [
+    {
+     "text": "2. a real book in bed\n\nboring enough that i'm out in 20",
+     "y": 40,
+     "size": 46,
+     "style": "box",
+     "w": 94
+    }
+   ]
+  },
+  {
+   "layout": "pic",
+   "image": "/photos/clock-dark-room.jpg",
+   "caps": [
+    {
+     "text": "3. a $12 alarm clock\n\nso my phone charges across the room",
+     "y": 40,
+     "size": 46,
+     "style": "box",
+     "w": 94
+    }
+   ]
+  },
+  {
+   "layout": "letterbox",
+   "image": "/demo/shield.png",
+   "caps": [
+    {
+     "text": "4. an app that puts my apps to sleep\n\nit's called locturne sleep\n\ntiktok literally won't open after 11 😭",
+     "y": 10,
+     "size": 46,
+     "style": "box",
+     "w": 94
+    }
+   ]
+  },
+  {
+   "layout": "pic",
+   "image": "/photos/blinds-sunrise.jpg",
+   "caps": [
+    {
+     "text": "4 is why 1–3 actually stuck\n\nfirst week in years i woke up\nbefore my alarm",
+     "y": 42,
+     "size": 46,
+     "style": "box",
+     "w": 94
+    }
+   ]
+  }
+ ]
+}

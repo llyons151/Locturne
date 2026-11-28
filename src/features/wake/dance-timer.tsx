@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
@@ -14,6 +14,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { DanceRingView, isDanceRingViewAvailable } from 'dance-ring';
 
 import { Text } from '@/components/text';
+import { play } from '@/lib/sound';
 import { Nocturne, NUMBER_FONT } from '@/theme';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
@@ -32,7 +33,18 @@ const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds
  * count rolling back up with it, rather than snapping to the start.
  */
 export function DanceTimer(props: { runMs: number; goal: number; met: boolean; size: number }) {
+  useFinalTicks(props);
   return isDanceRingViewAvailable ? <NativeRing {...props} /> : <DrawnRing {...props} />;
+}
+
+/** The last three seconds tick out loud (lib/sound.ts), so the end is heard on a video too. */
+function useFinalTicks({ runMs, goal, met }: { runMs: number; goal: number; met: boolean }) {
+  const left = met ? 0 : Math.max(0, Math.ceil(goal - runMs / 1000));
+  const was = useRef(left);
+  useEffect(() => {
+    if (left < was.current && left > 0 && left <= 3) play('tick', 0.8);
+    was.current = left;
+  }, [left]);
 }
 
 /** On iPhone, SwiftUI's ring (modules/dance-ring): round ends, the digits rolling. */

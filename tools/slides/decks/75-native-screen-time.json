@@ -1,0 +1,29 @@
+{
+ "title": "tell me your screen time without telling me your screen time",
+ "format": "Plain colour text slides, comment game, \"i'll go first\"",
+ "job": "comments",
+ "app": "none",
+ "why": "Classic comment game: the slide is a prompt everyone can answer in one line. Solid colour background, text typed natively.",
+ "compare": "comment-game",
+ "caption": "what's yours? go 👇 #screentime #phoneaddiction #relatable #fyp",
+ "sound": "trending sound",
+ "native": true,
+ "size": [
+  1080,
+  1920
+ ],
+ "account": "@locturne",
+ "check": [],
+ "slides": [
+  {
+   "layout": "solid",
+   "bg": "#1d1b2e",
+   "text": "tell me your screen time without telling me your screen time"
+  },
+  {
+   "layout": "solid",
+   "bg": "#1d1b2e",
+   "text": "i'll go first:\nmy \"wind down\" is 3 hours long"
+  }
+ ]
+}

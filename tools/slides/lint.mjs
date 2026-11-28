@@ -24,7 +24,7 @@ export function slideText(s) {
   return out.join(' ').replace(/[_*]/g, '').replace(/\s+/g, ' ').trim();
 }
 const words = (t) => (t.match(/[\p{L}\p{N}'’]+/gu) ?? []).length;
-const showsApp = (s) => !!s.phone || (typeof s.image === 'string' && s.image.includes('/renders/')) || APP_WORDS.test(slideText(s));
+const showsApp = (s) => !!s.phone || (typeof s.image === 'string' && /\/renders\/|^\/demo\/(shield|asleep|s\d|pay)|^\/shots\//.test(s.image)) || APP_WORDS.test(slideText(s));
 const images = (s) => [s.image, s.bg, s.avatar, s.phone, ...(s.images ?? []), s.top?.image, s.bottom?.image].filter((x) => typeof x === 'string');
 
 // credits: photos/credits.json; anything in /photos/ root that isn't credited (and isn't the founder's own) may be AI.

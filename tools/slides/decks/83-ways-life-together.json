@@ -1,0 +1,101 @@
+{
+ "title": "5 ways to get your life together before 2027",
+ "posttitle": "5 ways to get your life together before 2027",
+ "caption": "saving this won't do it for you 😭 which one are you starting? #relatablepostideas #xybca #fyp #selfimprovement",
+ "format": "Secret-account template on a big self-improvement topic: real photos, app as tip 4 (asleep screen), twist calls out the saver",
+ "why": "Variation D: biggest audience topic (getting your life together, new-year timing). Twist is about the viewer saving it, which also drives saves.",
+ "check": [
+  "any time of day",
+  "turn on the 'Your brand' disclosure"
+ ],
+ "native": false,
+ "size": [
+  1080,
+  1920
+ ],
+ "account": "@locturne",
+ "compare": "xybca-secret-account",
+ "job": "comments",
+ "app": "found",
+ "sound": "slow sad piano or soft ambient, low volume",
+ "slides": [
+  {
+   "layout": "pic",
+   "image": "/photos/dawn-street.jpg",
+   "caps": [
+    {
+     "text": "5 ways to get your life together before 2027",
+     "y": 44,
+     "size": 52,
+     "style": "classic",
+     "w": 80
+    }
+   ]
+  },
+  {
+   "layout": "pic",
+   "image": "/photos/morning-bed-dim.jpg",
+   "caps": [
+    {
+     "text": "1.make your bed",
+     "y": 72,
+     "size": 44,
+     "style": "classic",
+     "w": 80
+    }
+   ]
+  },
+  {
+   "layout": "pic",
+   "image": "/photos/water.jpg",
+   "caps": [
+    {
+     "text": "2.drink more water",
+     "y": 72,
+     "size": 44,
+     "style": "classic",
+     "w": 80
+    }
+   ]
+  },
+  {
+   "layout": "pic",
+   "image": "/photos/dawn-path.jpg",
+   "caps": [
+    {
+     "text": "3.go on walks",
+     "y": 72,
+     "size": 44,
+     "style": "classic",
+     "w": 80
+    }
+   ]
+  },
+  {
+   "layout": "letterbox",
+   "image": "/demo/asleep.png",
+   "caps": [
+    {
+     "text": "4.put your phone to bed at 11\n(locturne sleep does it for me)",
+     "y": 24,
+     "size": 42,
+     "style": "classic",
+     "w": 86
+    }
+   ]
+  },
+  {
+   "layout": "pic",
+   "image": "/photos/phone-blue-dark.jpg",
+   "caps": [
+    {
+     "text": "5.stop saving these and actually do one",
+     "y": 72,
+     "size": 44,
+     "style": "classic",
+     "w": 80
+    }
+   ]
+  }
+ ]
+}

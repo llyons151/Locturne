@@ -1,0 +1,101 @@
+{
+ "title": "5 signs you need to go to bed rn",
+ "posttitle": "5 signs you need to go to bed rn",
+ "caption": "be honest, which number are you on? #relatablepostideas #vent #xybca #fyp #sleep",
+ "format": "Secret-account template as 'signs': every slide is about the viewer right now; twist slide 4, app as the proof on 5",
+ "why": "Variation B: same tiny-text real-photo look, but each line is about the viewer (comment bait 'number 4 rn'). The app comes last as proof, like the original's profile screenshot.",
+ "check": [
+  "post after 11pm",
+  "turn on the 'Your brand' disclosure"
+ ],
+ "native": false,
+ "size": [
+  1080,
+  1920
+ ],
+ "account": "@locturne",
+ "compare": "xybca-secret-account",
+ "job": "comments",
+ "app": "found",
+ "sound": "slow sad piano or soft ambient, low volume",
+ "slides": [
+  {
+   "layout": "pic",
+   "image": "/photos/hand-lit-black.jpg",
+   "caps": [
+    {
+     "text": "5 signs you need to go to bed rn",
+     "y": 44,
+     "size": 52,
+     "style": "classic",
+     "w": 80
+    }
+   ]
+  },
+  {
+   "layout": "pic",
+   "image": "/photos/lamp-nightstand-dark.jpg",
+   "caps": [
+    {
+     "text": "1.you've read the same line 3 times",
+     "y": 72,
+     "size": 44,
+     "style": "classic",
+     "w": 80
+    }
+   ]
+  },
+  {
+   "layout": "pic",
+   "image": "/photos/window-city-dark.jpg",
+   "caps": [
+    {
+     "text": "2.everything feels kinda sad",
+     "y": 72,
+     "size": 44,
+     "style": "classic",
+     "w": 80
+    }
+   ]
+  },
+  {
+   "layout": "pic",
+   "image": "/photos/hand-phone-blanket.jpg",
+   "caps": [
+    {
+     "text": "3.you're about to text your ex",
+     "y": 72,
+     "size": 44,
+     "style": "classic",
+     "w": 80
+    }
+   ]
+  },
+  {
+   "layout": "pic",
+   "image": "/photos/clock-127.jpg",
+   "caps": [
+    {
+     "text": "4.you're reading this",
+     "y": 72,
+     "size": 44,
+     "style": "classic",
+     "w": 80
+    }
+   ]
+  },
+  {
+   "layout": "letterbox",
+   "image": "/demo/shield.png",
+   "caps": [
+    {
+     "text": "5.your phone literally told you to\n(mine does that now, it's locturne sleep)",
+     "y": 10,
+     "size": 42,
+     "style": "classic",
+     "w": 86
+    }
+   ]
+  }
+ ]
+}

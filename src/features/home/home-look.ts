@@ -10,9 +10,11 @@ import type { HomeAction } from './home-content';
  *   instead is the quiet link under it.
  * - `done`: the morning just won, "Up at 7:06 am".
  * - `problem`: something to fix takes over: the top goes and the fix is the primary button.
- * - `plain`: the headline and line (naps, passes, nights off).
+ * - `nap`: a Block now by day (user's pick, 2026-11-28, "A · Countdown"): the time until the apps
+ *   wake is the big number over a track filling toward it, the top dims as at night, and the button adds apps.
+ * - `plain`: the headline and line (passes, nights off).
  */
-export type HomeLook = 'day' | 'evening' | 'night' | 'morning' | 'done' | 'problem' | 'plain';
+export type HomeLook = 'day' | 'evening' | 'night' | 'morning' | 'done' | 'problem' | 'nap' | 'plain';
 
 /** How the action is drawn: the white primary button or the quiet glass pill. */
 export function actionWeight(look: HomeLook, action: HomeAction | null): 'primary' | 'pill' {
@@ -27,5 +29,5 @@ export function actionWeight(look: HomeLook, action: HomeAction | null): 'primar
  * off: the streak and screen time still stand, user 2026-11-21).
  */
 export function topLevel(look: HomeLook, keepTop = false): number {
-  return look === 'problem' ? (keepTop ? 1 : 0) : look === 'night' ? 0.35 : 1;
+  return look === 'problem' ? (keepTop ? 1 : 0) : look === 'night' || look === 'nap' ? 0.35 : 1;
 }
