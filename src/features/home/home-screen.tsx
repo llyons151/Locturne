@@ -43,7 +43,7 @@ import type { HomeLook } from './home-look';
 import { LocCue } from './loc';
 import { duePayoffKey, openPayoff, openPretendPayoff } from '../wake/open-payoff';
 import type { LocMoment } from './loc-lines';
-import { bigClock, duration, useMinute } from './night-meter';
+import { bigClock, duration, useMinuteClock } from './night-meter';
 import { useReviewPrompt } from './review-prompt';
 import { useLocMind } from './use-loc-mind';
 import { useVisit } from './use-visit';
@@ -63,6 +63,7 @@ import { useWakeAccess } from './use-wake-access';
 import { wakeAccessHero, wakeFixLabel } from './wake-access-words';
 import { useHomeMock } from '../dev/state-lab/app-states';
 import { useNapLookHeld } from '../nap/nap-hold';
+import { blockWonInMs, openBlockWon } from '../nap/block-won';
 import { MockBar, MockSwipe } from '../dev/state-lab/mock-bar';
 import { pretendMethod, pretendNightEnd, useWakePreview } from '../dev/wake-lab/wake-preview';
 import { weekDays } from './week';
@@ -238,7 +239,7 @@ export function HomeScreen() {
   // The real lock and proof, even under a made-up state: Apple's review sheet is no place for a mock.
   useReviewPrompt(real.lock, real.proof);
   useMoonSink();
-  const now = useMinute();
+  const [now, readClock] = useMinuteClock();
   const catchingUp = useCatchingUp();
   // Bumped each time Home opens, the app returns to the foreground or the day rolls over, so
   // today's screen time redraws.
@@ -338,6 +339,8 @@ export function HomeScreen() {
   // Held back while the Sleep sheet that started it is still open: Home changes once it goes
   // down, not under it (nap-hold.ts, user 2026-11-28).
   const napping = !attention && !napHeld && lock.blockNowUntil && lock.blockNowUntil > now ? lock.blockNowUntil : null;
+  // A block run its whole length: its victory over Home, once (features/nap/block-won.ts).
+  useBlockWon(lock.blockNowUntil ?? null, mock ? (mock.quiet ? 'demo' : null) : 'real', readClock, visit);
   // The wake-up's permission refused (Motion & Fitness for steps, the camera, location): the
   // morning could never wake the apps, so by day and by night Home says so rather than look
   // set up (user 2026-11-08). The morning itself already shows its own Settings line.
@@ -605,7 +608,7 @@ export function HomeScreen() {
       {dance?.camera}
       {pullups?.camera}
       {bench?.camera}
-      {mock ? <MockBar label={mock.label} top={insets.top + Space.l + 148} /> : null}
+      {mock && !mock.quiet ? <MockBar label={mock.label} top={insets.top + Space.l + 148} /> : null}
     </View>
   );
   // Dev only: a made-up state's list is a swipe up away.
@@ -663,6 +666,37 @@ function usePayoff(proof: MorningProof | null, live: boolean) {
     const due = duePayoffKey();
     if (due) openPayoff(due);
   }, [live, focused, key]);
+}
+
+/**
+ * The Block now victory (/block-won): opens over Home once a block that ran its whole length is
+ * over. If Home is on top when it ends, at that moment, the sleeping Home handing straight over;
+ * otherwise the next time Home is. `demo`: the made-up block of /block-won?demo=1.
+ */
+function useBlockWon(until: Date | null, kind: 'real' | 'demo' | null, readClock: () => void, visit: number) {
+  const focused = useIsFocused();
+  const end = until?.getTime() ?? 0;
+  useEffect(() => {
+    if (!focused || !kind) return;
+    const open = () => {
+      // Home's clock to now, so it's awake under the victory, not a minute behind: once the
+      // victory has covered it (`blockWonInMs`), or Home would visibly jump to awake first.
+      setTimeout(readClock, blockWonInMs() + 150);
+      if (kind === 'demo') router.push({ pathname: '/block-won', params: { demo: '1', over: '1' } });
+      else openBlockWon();
+    };
+    const left = end - Date.now();
+    if (left <= 0) {
+      if (kind === 'real') openBlockWon();
+      return;
+    }
+    // Timers stop while the app is in the background; coming back to Home re-runs this.
+    const t = setTimeout(open, left + 60);
+    // Only the opening is cancelled: the victory going up unfocuses Home, and Home still has to wake under it.
+    return () => clearTimeout(t);
+    // readClock is a fresh function each render; the clock it sets is the same.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focused, kind, end, visit]);
 }
 
 /**

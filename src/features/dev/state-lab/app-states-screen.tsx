@@ -60,7 +60,7 @@ export function AppStatesScreen() {
       </Card>
 
       {GROUPS.map((group) => {
-        const states = APP_STATES.filter((s) => s.group === group);
+        const states = APP_STATES.filter((s) => s.group === group && !s.hidden);
         return (
           <Card key={group} icon={ICONS[group]} title={group}>
             {states.map((s, i) => (

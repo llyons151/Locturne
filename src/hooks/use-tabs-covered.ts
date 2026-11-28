@@ -7,7 +7,7 @@ import { useEffect, useSyncExternalStore } from 'react';
  * a page you can't see through; with the moons page's cards on top that read as lag (user 2026-11-19).
  * The morning payoff is one too: it draws its own sky and moon over Home, so Home's ran twice over under it.
  */
-const COVERING = new Set(['moon-page', 'settings', 'morning-won']);
+const COVERING = new Set(['moon-page', 'settings', 'morning-won', 'block-won']);
 
 // Covers that aren't routes (the nap clock's Modal), counted, as two could overlap for a frame.
 let covers = 0;

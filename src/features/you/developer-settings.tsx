@@ -24,6 +24,7 @@ import { endTestLock, getTestLock, isScreenTimeAvailable, startTestLock } from '
 import { DisplayFont, Gap, Nocturne, Space, Type } from '@/theme';
 
 import { MOON_RENDER_STYLES, setMoonRender, useMoonRender } from '@/features/dev/moon-render/moon-render';
+import { BlockWonSection } from '@/features/dev/block-won/block-won-section';
 import { RehearsalSection } from '@/features/dev/rehearsal/rehearsal-section';
 import { backToRealApp, SHOT_GROUPS } from '@/features/dev/screenshots/screenshot-pages';
 import { LAB_METHODS } from '@/features/dev/wake-lab/wake-lab';
@@ -232,6 +233,9 @@ export function DeveloperSettings() {
         </Text>
         <View style={styles.side} />
       </View>
+
+      {/* The Block now victory on a made-up block, with all its knobs (features/dev/block-won). */}
+      <BlockWonSection Group={Group} icon={icon} />
 
       {/* Every screen the App Store set needs, made up and opened in one tap (features/dev/screenshots). */}
       <Fold title="Screenshot pages">

@@ -51,6 +51,11 @@ export const ahead = (from: number, to: number) => (to - from + 1440) % 1440;
 
 /** Re-renders each minute, on the minute, so the meter and "in 4h 12m" stay true. */
 export function useMinute() {
+  return useMinuteClock()[0];
+}
+
+/** `useMinute`, with a way to read the clock again now (a block ending between minutes). */
+export function useMinuteClock(): [Date, () => void] {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const id = setTimeout(() => setNow(new Date()), 60_000 - (Date.now() % 60_000) + 50);
@@ -61,7 +66,7 @@ export function useMinute() {
     const sub = AppState.addEventListener('change', (state) => state === 'active' && setNow(new Date()));
     return () => sub.remove();
   }, []);
-  return now;
+  return [now, () => setNow(new Date())];
 }
 
 export function NightMeter({ meter, accessibilityLabel }: { meter: Meter; accessibilityLabel: string }) {

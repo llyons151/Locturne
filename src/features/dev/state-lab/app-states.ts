@@ -6,6 +6,7 @@ import { dateKey } from '@/lib/lock-state';
 import type { ProofKind } from '@/lib/morning-proof';
 import type { Routine, WakeMethod } from '@/lib/routine';
 
+import { demoBlock } from '../../nap/block-won';
 import { fakeTheMorning, setWakePreview, useWakePreview, type WakePreview } from '../wake-lab/wake-preview';
 
 /**
@@ -37,6 +38,10 @@ export type AppState = {
   morning?: { method: WakeMethod; fakes?: Partial<WakePreview> };
   /** The made-up facts, from a plain day (`plainDay`). */
   facts: (day: HomeFacts, now: Date) => HomeFacts;
+  /** No FAKE bar on Home: a demo that should look like the app (the Block now victory). */
+  quiet?: boolean;
+  /** Left out of the list: only a demo picks it. */
+  hidden?: boolean;
 };
 
 const HOUR = 3_600_000;
@@ -566,6 +571,19 @@ export const APP_STATES: AppState[] = [
     facts: nap,
   },
   {
+    id: 'nap-ending',
+    group: 'Nap',
+    label: 'Nap ending',
+    note: 'The Block now victory demo (/block-won?demo=1): a block about to end, then Home awake.',
+    quiet: true,
+    hidden: true,
+    facts: (d) => {
+      const b = demoBlock();
+      if (!b) return d;
+      return { ...d, lock: { ...d.lock, blockNowUntil: new Date(b.end) }, nap: { start: new Date(b.start), list: b.list, picks: b.picks } };
+    },
+  },
+  {
     id: 'nap-night-off',
     group: 'Nap',
     label: 'Nap on a night off',
@@ -852,8 +870,9 @@ export function pickAppState(id: string | null) {
 
 /** The next or previous state in the list, wrapping round. */
 export function stepAppState(by: 1 | -1) {
-  const i = APP_STATES.findIndex((s) => s.id === picked?.id);
-  pickAppState(APP_STATES[(i + by + APP_STATES.length) % APP_STATES.length].id);
+  const shown = APP_STATES.filter((s) => !s.hidden);
+  const i = shown.findIndex((s) => s.id === picked?.id);
+  pickAppState(shown[(i + by + shown.length) % shown.length].id);
 }
 
 export const usePickedAppState = () => stateOf(useSyncExternalStore(subscribe, getPicked, getPicked)?.id) ?? null;
@@ -864,13 +883,14 @@ const labsOn = __DEV__ || process.env.EXPO_PUBLIC_DEV_LABS === '1';
  * For Home: the picked state's label and facts, or null when Home is real. A pretend morning
  * finished (the wake preview's "done") reads as got up with that method.
  */
-export function useHomeMock(): { label: string; facts: (now: Date, routine: Routine) => HomeFacts } | null {
+export function useHomeMock(): { quiet: boolean; label: string; facts: (now: Date, routine: Routine) => HomeFacts } | null {
   const pick = useSyncExternalStore(subscribe, getPicked, getPicked);
   const done = useWakePreview().phase === 'woke';
   const state = stateOf(pick?.id);
   if (!labsOn || !pick || !state) return null;
   const finished = !!state.morning && done;
   return {
+    quiet: !!state.quiet,
     label: finished ? `${state.label}, done` : state.label,
     facts: (now, routine) => {
       const day = { ...plainDay(now, routine), sayKey: `mock:${pick.id}:${pick.at}:` };

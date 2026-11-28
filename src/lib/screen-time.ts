@@ -1023,6 +1023,11 @@ export type ActiveNap = { start: number; end: number; list: 'night' | 'block' };
 
 const NAP_KEY = 'locturne.nap';
 const NAP_ACTIVITY = 'locturne-nap';
+/**
+ * The last nap started, kept past its end so Home can play its victory (features/nap/block-won.ts)
+ * once it has run its whole length. Ended early (a pass, an emergency, a lapse): forgotten, no victory.
+ */
+export const NAP_RUN_KEY = 'locturne.napRun';
 /** iOS refuses DeviceActivity windows under 15 minutes (`intervalTooShort`): the shortest nap. */
 export const NAP_SHORTEST = 15;
 let napStarting = false;
@@ -1121,6 +1126,7 @@ export async function startNap(list: ActiveNap['list'], minutes: number): Promis
     // Publish the replacement before shielding: a delayed end from the previous
     // activity must see this session's deadline and leave its apps alone.
     userDefaultsSet(NAP_KEY, nap);
+    sharedSet(NAP_RUN_KEY, nap);
     shield(list);
     applyWebsiteFilter();
     applyAppRemoval();
@@ -1140,6 +1146,7 @@ export function endNap(): void {
   stopMonitoring([NAP_ACTIVITY]);
   cleanUpAfterActivity(NAP_ACTIVITY);
   userDefaultsRemove(NAP_KEY);
+  sharedRemove(NAP_RUN_KEY);
   if (nap) {
     unshield(nap.list);
     reapplyStandingBlocks();

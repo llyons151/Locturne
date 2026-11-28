@@ -232,6 +232,18 @@ export default function RootLayout() {
               contentStyle: { backgroundColor: 'transparent' },
             })}
           />
+          {/* The Block now victory: dissolves in over the sleeping Home as the block ends;
+              Done dissolves it back to the awake Home. */}
+          <Stack.Screen
+            name="block-won"
+            // No router animation: the screen plays its own way in and out (block-won-screen.tsx).
+            options={{
+              presentation: 'transparentModal',
+              animation: 'none',
+              gestureEnabled: false,
+              contentStyle: { backgroundColor: 'transparent' },
+            }}
+          />
           {/* Cancelling: full-screen, no swipe away mid-step; every step has its own way out. */}
           <Stack.Screen name="cancel" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
           <Stack.Screen name="(dev)/wake-lab" options={{ presentation: 'fullScreenModal' }} />
