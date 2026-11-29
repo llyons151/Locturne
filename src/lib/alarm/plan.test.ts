@@ -81,9 +81,9 @@ test('the ring time is that morning start', () => {
 });
 
 test('every ring carries the chosen sound; a new sound replaces the rings already set', () => {
-  const prefs: AlarmPrefs = { on: true, again: true, sound: 'birdsong' };
+  const prefs: AlarmPrefs = { on: true, again: true, sound: 'siren' };
   const rings = planRings(base({ prefs }));
-  assert.ok(rings.every((r) => r.sound === 'locturne-alarm-birdsong.caf'));
+  assert.ok(rings.every((r) => r.sound === 'locturne-alarm-siren.caf'));
   const set = planRings(base()).map((r, i) => ({ ...r, id: `old${i}` }));
   const { cancel, add, keep } = reconcile(set, rings);
   assert.equal(keep.length, 0);
@@ -92,7 +92,7 @@ test('every ring carries the chosen sound; a new sound replaces the rings alread
 });
 
 test('an unknown sound (an older save) rings with the default', () => {
-  assert.equal(alarmSound(undefined).id, 'bells');
-  assert.equal(alarmSound('gone').file, 'locturne-alarm.caf');
+  assert.equal(alarmSound(undefined).id, 'firebell');
+  assert.equal(alarmSound('gone').file, 'locturne-alarm-firebell.caf');
   assert.equal(new Set(ALARM_SOUNDS.map((s) => s.file)).size, ALARM_SOUNDS.length);
 });

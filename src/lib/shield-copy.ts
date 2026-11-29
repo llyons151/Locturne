@@ -31,6 +31,8 @@ export type ShieldText = {
   icon?: string;
   /** The title when iOS gives the shield no app name to put in `title` (ShieldConfigurationExtension.swift). */
   titleNoApp?: string;
+  /** A daytime shield: Instagram and YouTube get a second button into Feeds (lib/feeds/entry.ts). */
+  feeds?: boolean;
 };
 
 /** Filled in by the shield extension with the blocked app's or site's name. */
@@ -178,6 +180,8 @@ export function shieldCopy(
         subtitle: t('shield.limitSubtitle'),
         button: t('shield.fine'),
         ring: { from: 0, until: 1440 },
+        // Daytime: Instagram and YouTube get "Open without Reels/Shorts" (lib/feeds/entry.ts).
+        feeds: true,
       };
     case 'always':
       // Also read when the night apps fall asleep at bedtime with the app closed, until the
@@ -187,6 +191,8 @@ export function shieldCopy(
         ...asleepTitle(),
         subtitle: t('shield.alwaysSubtitle'),
         button: t('shield.fine'),
+        // Feeds' own screen still says "asleep" if these words are up at bedtime (see above).
+        feeds: true,
       };
   }
 }

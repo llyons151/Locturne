@@ -27,6 +27,8 @@ import {
 import { armTonight, type ArmResult } from '@/lib/arm';
 import { armIfPaid } from '@/hooks/use-app-start';
 import { settleSubscription } from '@/lib/lock-controller';
+import { setAlarmOn, setAlarmSound } from '@/lib/alarm/controller';
+import { stopAlarmPreview } from '@/lib/alarm/preview';
 import { askForNotifications, getNotificationPermission, rescheduleNotifications, type NotificationPermission } from '@/lib/notifications';
 import { isPurchasePending, markPurchasePending, takePendingApproval } from '@/lib/pending-purchase';
 import { methodInUse } from '@/lib/scan-code';
@@ -114,9 +116,7 @@ const QUIZ_ONLY: StepId[] = [
   'night-feel',
   'worst-time',
   'nights-per-week',
-  'time-back',
   'found',
-  'age',
   'reveal',
   'build',
   'founder',
@@ -148,10 +148,9 @@ const PREVIEW_ANSWERS: Partial<Answers> = {
   morningMinutes: 20,
   nightsPerWeek: 7,
   scrollDays: [0, 1, 2, 3, 4, 5, 6],
-  age: 21,
-  timeBack: 'study',
   found: 'tiktok',
   method: 'dance',
+  alarm: 'firebell',
   apps: ['TikTok', 'Instagram', 'YouTube'],
 };
 
@@ -905,6 +904,45 @@ export function OnboardingFlow({
     }
     then();
   };
+  // The web preview's stand-in prompt shows once, like iOS's.
+  const [alarmAsked, setAlarmAsked] = useState(false);
+  /**
+   * The alarm page's button (user 2026-11-29): a sound saves it and switches the alarm on, which
+   * brings up iOS's alarm prompt (AlarmKit, or notifications before iOS 26). "Keep my own" leaves it
+   * off. A refusal still goes on: the Routine's alarm row says how to turn it on later.
+   */
+  const askAlarm = async (then: () => void) => {
+    if (asking) return;
+    stopAlarmPreview();
+    const pick = answers.alarm;
+    if (!pick) return;
+    if (!screenTimeHere) {
+      if (pick === 'none' || alarmAsked) return then();
+      simulate('iOS asks to let Locturne set alarms here. “Don’t Allow” is always an option.', () => {
+        setAlarmAsked(true);
+        then();
+      });
+      return;
+    }
+    setAsking(true);
+    try {
+      if (pick === 'none') await setAlarmOn(false);
+      else {
+        await setAlarmSound(pick);
+        const result = await setAlarmOn(true);
+        track('alarm_access', { result, sound: pick });
+      }
+    } catch {
+      // The Routine's alarm row can switch it on later.
+    } finally {
+      setAsking(false);
+    }
+    then();
+  };
+  // Leaving the alarm page any way (Back too) stops a sound still playing.
+  useEffect(() => {
+    if (step !== 'alarm') stopAlarmPreview();
+  }, [step]);
   /** iOS's prompts, then `then` with their answers. With every night off there are no mornings, so no Motion. */
   const ask = async (then: (got: { notifications: NotificationPermission | null; motion: MotionAccess | null }) => void, withMotion: boolean) => {
     if (asking) return;
@@ -1094,6 +1132,7 @@ export function OnboardingFlow({
     asksApple: screenTimeHere && getAccess() !== 'approved',
     askScreenTime,
     askMotion,
+    askAlarm,
     retryScreenTime,
     setUpLater,
     live: screenTimeHere ? { selectionId: 'night', count: picks, revision: pickRevision } : null,

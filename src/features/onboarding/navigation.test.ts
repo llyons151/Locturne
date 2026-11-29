@@ -68,7 +68,6 @@ describe('forward', () => {
     assert.ok(STEPS.indexOf('wake') < STEPS.indexOf('night-minutes'));
     assert.ok(STEPS.indexOf('found') < STEPS.indexOf('plans'), 'attribution is asked before the paywall');
     assert.ok(STEPS.indexOf('found') < STEPS.indexOf('reveal'), 'attribution is a quiz question, not a screen before the price');
-    assert.ok(STEPS.indexOf('age') === STEPS.indexOf('reveal') - 1, 'age comes right before the reveal, its only reader');
   });
 
   test('`?step=` accepts real steps and `declined` only', () => {
@@ -97,15 +96,14 @@ describe('back', () => {
 
   test('from the reveal goes back to the last question', () => {
     const nav = reach('reveal');
-    assert.equal(currentStep(navigate(nav, back)), 'age');
+    assert.equal(currentStep(navigate(nav, back)), 'found');
   });
 
-  test('what they would do with the time comes right after the running total', () => {
-    assert.equal(nextStep('nights-per-week'), 'time-back');
-    assert.equal(nextStep('time-back'), 'found');
+  test('attribution comes right after the running total, then the reveal', () => {
+    assert.equal(nextStep('nights-per-week'), 'found');
+    assert.equal(nextStep('found'), 'reveal');
     assert.equal(nextStep('reveal'), 'build');
     assert.equal(nextStep('build'), 'method');
-    assert.equal(nextStep('found'), 'age');
     assert.equal(nextStep('commit'), 'founder');
     assert.equal(nextStep('founder'), 'offer');
   });
@@ -292,9 +290,9 @@ describe('the pain branches (ONBOARDING_BRANCHES §5.1)', () => {
 
 test('restored on hello: the quiz is skipped, the setup isn’t', () => {
   // `QUIZ_ONLY` in onboarding-flow.tsx.
-  const quiz = ['pain', 'morning-minutes', 'night-minutes', 'night-feel', 'worst-time', 'nights-per-week', 'time-back', 'found', 'age', 'reveal', 'build', 'founder', 'offer', 'plans'] as const;
+  const quiz = ['pain', 'morning-minutes', 'night-minutes', 'night-feel', 'worst-time', 'nights-per-week', 'found', 'reveal', 'build', 'founder', 'offer', 'plans'] as const;
   const skip = [...quiz];
   const path = ['bedtime'];
   while (path.at(-1) !== 'commit') path.push(nextStep(path.at(-1) as never, skip));
-  assert.deepEqual(path, ['bedtime', 'wake', 'method', 'tomorrow', 'apps', 'commit']);
+  assert.deepEqual(path, ['bedtime', 'wake', 'method', 'alarm', 'tomorrow', 'apps', 'commit']);
 });

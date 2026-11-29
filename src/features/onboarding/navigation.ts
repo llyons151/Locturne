@@ -28,19 +28,19 @@ export const STEPS = [
   // `overall`'s: when it gets them worst, which picks the end of the night it leads with.
   'worst-time',
   'nights-per-week',
-  // Straight after the running total ("6 hours lost a week"): what they'd do with them back.
-  'time-back',
+  // `time-back` and `age` cut 2026-11-29 (docs/ONBOARDING_FUNNEL_2026-11-29.md): each quiz screen
+  // cost a person or two and neither set anything up. The reveal counts an adult life without an age.
   // Attribution inside the quiz, so non-buyers answer it too and nothing passive sits between
   // the deal and the price (docs/PAYWALL_PRIMING.md, 2026-10-26).
   'found',
-  // Only for the reveal's lifetime number: one box per day of their life on the phone in bed
-  // (user 2026-10-26). Cut 2026-10-05, back for that.
-  'age',
   'reveal',
   // The chapter break: the questions are done, now they build it (user's reference, 2026-10-26).
   // Straight after the bad news, so "now let's fix it" lands while it stings (user 2026-10-26).
   'build',
   'method',
+  // The alarm (user 2026-11-29): Locturne rings at the morning start, a sound or none. Its button
+  // brings up iOS's alarm prompt. Before the demo, so the morning shown is the one they just set.
+  'alarm',
   // See it: the demo shows tomorrow morning. The 20-step walk after it was cut (2026-10-26).
   // Its Set it up opens the code setup or the place map first, for a scan or place morning.
   'tomorrow',
@@ -92,9 +92,9 @@ export function stepsFor(pain: Pain | undefined): StepId[] {
   return ['hello', 'pain', ...quiz, ...STEPS.slice(from)];
 }
 
-/** The quiz questions asked on the risen moon: everything after the times, through `age`. */
+/** The quiz questions asked on the risen moon: everything after the times, through `found`. */
 export function moonQuizFor(pain: Pain | undefined): StepId[] {
-  return [...BRANCH_QUIZ[pain ?? 'all'].slice(2), 'time-back', 'found', 'age'];
+  return [...BRANCH_QUIZ[pain ?? 'all'].slice(2), 'found'];
 }
 
 /**

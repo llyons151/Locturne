@@ -42,14 +42,26 @@ func locturneShieldIcon(config: [String: Any], ring: (left: Int, done: Double)?,
   return ring.flatMap { locturneRingIcon(moon: picture, done: $0.done) } ?? picture
 }
 
+/// The drawn icon's format, kept light: the shield extension has only a few MB, and a 540px
+/// wide-colour image (scale 3, extended range on P3 iPhones) could push it over, which shows
+/// iOS's own white shield instead (preview build 2026-11-29). 270px in sRGB is ~0.3 MB and still
+/// sharper than the 384px moon picture the shield used before.
+#if os(iOS)
+func locturneIconFormat() -> UIGraphicsImageRendererFormat {
+  let format = UIGraphicsImageRendererFormat()
+  format.scale = 1.5
+  format.opaque = false
+  format.preferredRange = .standard
+  return format
+}
+#endif
+
 /// The morning's method symbol in a dark disc, inside a ring of steps filled to `done` when there
 /// is one (a step morning), or the disc alone.
 func locturneMethodIcon(symbol: UIImage?, done: Double?) -> UIImage? {
   #if os(iOS)
     let side: CGFloat = 180
-    let format = UIGraphicsImageRendererFormat()
-    format.scale = 3
-    format.opaque = false
+    let format = locturneIconFormat()
     return UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format).image { context in
       let cg = context.cgContext
       let line: CGFloat = 7
@@ -90,9 +102,7 @@ func locturneMethodIcon(symbol: UIImage?, done: Double?) -> UIImage? {
 func locturneRingIcon(moon: UIImage?, done: Double) -> UIImage? {
   #if os(iOS)
     let side: CGFloat = 180
-    let format = UIGraphicsImageRendererFormat()
-    format.scale = 3
-    format.opaque = false
+    let format = locturneIconFormat()
     return UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format).image { context in
       let cg = context.cgContext
       let line: CGFloat = 7

@@ -114,7 +114,8 @@ function MethodCard({ option, selected, onPress }: { option: MethodOption; selec
   );
 }
 
-const styles = StyleSheet.create({
+/** The grid's look, shared with the alarm's sounds (alarm-sheet.tsx). */
+export const gridStyles = StyleSheet.create({
   // Sized to its contents inside the card, padded like the Sleep sheet.
   sheet: { paddingHorizontal: SHEET_PADDING, paddingTop: Space.m, gap: Space.l },
   head: { gap: Space.xs, alignItems: 'center' },
@@ -152,3 +153,5 @@ const styles = StyleSheet.create({
   buttonLabel: { color: Nocturne.onCta, fontSize: 17, fontWeight: '600' },
   pressed: { opacity: 0.7 },
 });
+
+const styles = gridStyles;

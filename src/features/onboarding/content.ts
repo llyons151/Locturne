@@ -20,6 +20,7 @@ import {
   DEFAULT_BENCH_GOAL,
   type WakeMethod,
 } from '@/lib/routine';
+import { ALARM_SOUNDS, type AlarmSoundId } from '@/lib/alarm/sounds';
 import { minutesLabel } from '@/lib/wake/downtime';
 import { getMorningPlace } from '@/lib/place-spot';
 import { getScanCode } from '@/lib/scan-code';
@@ -68,6 +69,8 @@ export type Answers = {
   apps: string[];
   /** How they prove they're up (`method`). A skip leaves 200 steps. */
   method?: WakeMethod;
+  /** `alarm`: the sound Locturne rings with at the morning start, or `none` (they keep their own). */
+  alarm?: AlarmSoundId | 'none';
   plan: 'annual' | 'monthly';
   /** Works nights: the schedule is a block window, not a sleep window. */
   shift?: boolean;
@@ -265,6 +268,16 @@ export const FOUND: Choice<string>[] = [
  * The quiz's buttons are the person's reply to him, not "Continue" (Gentler Streak, Focus
  * Friend, Duolingo's "I'm committed"). Shown once an answer is picked.
  */
+/**
+ * `alarm`'s choices (a tap plays it). Skip keeps their own alarm. Five, the most the page fits on
+ * an SE: two loud, three absurd (docs/reports/Viral absurd alarm sounds.md); the Routine has all of them.
+ */
+const ONBOARDING_ALARMS: AlarmSoundId[] = ['firebell', 'dracula', 'wakey', 'diva', 'siren'];
+export const ALARM_CHOICES: Choice<AlarmSoundId>[] = ALARM_SOUNDS.filter((s) => ONBOARDING_ALARMS.includes(s.id)).map((s) => ({
+  label: s.label,
+  value: s.id,
+}));
+
 export const REPLY_BUTTON: Partial<Record<StepId, string>> = {
   pain: 'That’s the one.',
   'night-feel': 'That’s me.',
@@ -275,7 +288,6 @@ export const REPLY_BUTTON: Partial<Record<StepId, string>> = {
   'night-minutes': 'Roughly.',
   'nights-per-week': 'That’s the lot.',
   'morning-minutes': 'Sounds right.',
-  'time-back': 'That’s the plan.',
   method: 'That’s my morning.',
 };
 

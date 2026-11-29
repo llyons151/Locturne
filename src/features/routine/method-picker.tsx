@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { sym } from '@/components/grouped-list';
+import { Card } from '@/components/grouped-list';
 import { Text } from '@/components/text';
 import * as haptic from '@/lib/haptics';
 import { Nocturne, Space, Type } from '@/theme';
@@ -10,44 +10,78 @@ import { Nocturne, Space, Type } from '@/theme';
 import { type MethodPickerProps } from './method-picker-types';
 
 /**
- * How you get up: the way picked as one row in the Routine card, opening the grid of ways in the
- * Sleep sheet's floating card (/wake-method), the same on iPhone as everywhere (user 2026-11-03).
- * The grid saves for itself, and the screen reloads on focus as the sheet closes, so `onPicked`
- * isn't needed here.
+ * How you get up, as the left of two tiles on the Routine tab, the alarm on the right (user
+ * 2026-11-29, mockup 10; before, a full-width card that pushed the page past the screen). The tile
+ * opens the grid of ways in the Sleep sheet's floating card (/wake-method); the line under the name
+ * is the way's one setting ("200 steps ›", "Set up code ›"), which opens that setting instead.
+ * The grid saves for itself, and the screen reloads on focus as the sheet closes.
  */
-export function MethodPicker({ options, selected, detail, separator }: MethodPickerProps) {
+export function MethodTile({ options, selected, detail, setup }: MethodPickerProps) {
   const current = options.find((o) => o.value === selected) ?? options[0];
+  const open = () => {
+    haptic.tap();
+    router.push('/wake-method');
+  };
+  // Two tap areas, not one inside the other (a button can't hold a button on the web): the whole
+  // tile opens the ways, from a layer behind the words, and the setting's link sits on top of it.
   return (
-    <Pressable
-      onPress={() => {
-        haptic.tap();
-        router.push('/wake-method');
-      }}
-      accessibilityRole="button"
-      accessibilityLabel={`How you get up: ${current.title}`}
-      accessibilityHint="Opens the ways to get up."
-      style={({ pressed }) => [styles.method, separator && styles.separator, pressed && styles.pressed]}
-    >
-      <View style={styles.tile}>
-        <SymbolView name={current.icon} size={19} tintColor={Nocturne.text} />
-      </View>
-      <View style={styles.text}>
-        <Text style={styles.title}>{current.title}</Text>
-        <Text style={styles.detail}>{detail}</Text>
-      </View>
-      <Text style={styles.change}>Change</Text>
-      <SymbolView name={sym('chevron.right', 'chevron_right')} size={13} weight="semibold" tintColor={Nocturne.text3} />
-    </Pressable>
+    <View style={tileStyles.slot}>
+      <Card style={tileStyles.card}>
+        <Pressable
+          onPress={open}
+          accessibilityRole="button"
+          accessibilityLabel={`How you get up: ${current.title}`}
+          accessibilityHint="Opens the ways to get up."
+          style={({ pressed }) => [StyleSheet.absoluteFill, pressed && styles.pressedLayer]}
+        />
+        <View style={tileStyles.pad} pointerEvents="box-none">
+          <View style={tileStyles.icon} pointerEvents="none">
+            <SymbolView name={current.icon} size={19} tintColor={Nocturne.text} />
+          </View>
+          <View style={tileStyles.words} pointerEvents="box-none">
+            <Text style={tileStyles.title} numberOfLines={1} pointerEvents="none">
+              {current.title}
+            </Text>
+            {setup ? (
+              <Pressable
+                onPress={() => {
+                  haptic.tap();
+                  setup.onPress();
+                }}
+                hitSlop={10}
+                accessibilityRole="button"
+                accessibilityLabel={setup.label}
+                accessibilityHint={setup.hint}
+                style={({ pressed }) => [styles.link, pressed && tileStyles.pressed]}
+              >
+                <Text style={tileStyles.detail} numberOfLines={1}>{`${setup.label} ›`}</Text>
+              </Pressable>
+            ) : (
+              <Text style={tileStyles.detail} numberOfLines={1} pointerEvents="none">
+                {detail}
+              </Text>
+            )}
+          </View>
+        </View>
+      </Card>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  // The way picked, as one row-sized button: its icon on a frosted tile, then "Change".
-  method: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 72, paddingVertical: Space.m, paddingHorizontal: Space.l },
-  // A hairline above the setup row under it (Steps, Push-ups, your code or place).
-  separator: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: Nocturne.edge },
+  // Pressing the tile dims it, as a pressed row does.
+  pressedLayer: { backgroundColor: 'rgba(255, 255, 255, 0.05)' },
+  link: { alignSelf: 'flex-start' },
+});
+
+/** Shared with the alarm's tile (alarm-tile.tsx), so the two match edge for edge. */
+export const tileStyles = StyleSheet.create({
+  slot: { flex: 1 },
+  card: { flex: 1, marginBottom: 0 },
+  pad: { flex: 1, padding: Space.l, gap: Space.m },
   pressed: { opacity: 0.6 },
-  tile: {
+  // The way's icon on a frosted square, as before.
+  icon: {
     width: 40,
     height: 40,
     borderRadius: 12,
@@ -56,8 +90,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  text: { flex: 1, gap: 2 },
-  title: { color: Nocturne.text, fontSize: 17, fontWeight: '600' },
+  words: { gap: 2 },
+  title: { color: Nocturne.text, fontSize: 17, fontWeight: '700' },
   detail: { ...Type.secondary, color: Nocturne.text2 },
-  change: { color: Nocturne.text2, fontSize: 15 },
 });

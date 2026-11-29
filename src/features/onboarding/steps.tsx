@@ -3,7 +3,7 @@
 // which changes outside React: the React Compiler would cache it (#130), so it stays out here.
 
 import type { ReactNode } from 'react';
-import { Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { Easing, Keyframe, LayoutAnimationConfig, useReducedMotion } from 'react-native-reanimated';
 import { Text } from '@/components/text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -20,19 +20,19 @@ import { type NotificationPermission } from '@/lib/notifications';
 import { type Offers, type PurchaseTarget } from '@/lib/purchases';
 import { getScanEditRefusal, type ScanCode } from '@/lib/scan';
 import { methodInUse } from '@/lib/scan-code';
+import { previewAlarmSound, stopAlarmPreview } from '@/lib/alarm/preview';
 import { MAX_NIGHT, MIN_NIGHT, nightTooLong, nightTooShort, type WakeMethod } from '@/lib/routine';
 import type { Night } from '@/lib/lock-state';
 import { DisplayFont, Gap, Nocturne, Space, Type, VoiceSize } from '@/theme';
 
 import {
-  AGE,
   WORST_TIME,
   BUILD,
   feelingOffer,
   FOUND,
   FOUNDER,
   LIGHT_OFFER_HEADLINE,
-  SKIPPED_TIME_BACK,
+  ALARM_CHOICES,
   methodChoices,
   morningGoals,
   methodCopy,
@@ -43,8 +43,6 @@ import {
   OFFER_HEADLINES,
   PAIN,
   REPLY_BUTTON,
-  timeBackChoices,
-  timeBackQuestion,
   type Answers,
   type ExitOffer,
   type StepId,
@@ -55,7 +53,6 @@ import {
   formatHoursFromMinutes,
   formatWhen,
   leadFor,
-  weeklyAmount,
   weeklyParts,
   type Estimate,
 } from './estimate';
@@ -67,7 +64,7 @@ import { RevealScreen } from './screens/reveal-screen';
 import { SCAN_CODE_HEADLINE, ScanCodeShown, ScanCodeSwitch, ScanCodeWords } from './screens/scan-code';
 import { RollingCount } from './rolling-count';
 import { TomorrowDemo, type NightPrelude } from './screens/tomorrow-demo';
-import { Body, Eyebrow, HoldButton, Options, page, Ready, Reply, Title, Voice } from './ui';
+import { Body, Eyebrow, Options, page, Ready, Reply, Title, Voice } from './ui';
 import { wakeDayFor } from './wake-day';
 import { WelcomeGate, WelcomeWords } from './welcome-hero';
 
@@ -132,6 +129,8 @@ export type StepContext = {
   askScreenTime: (then: () => void) => void;
   /** iOS's Motion & Fitness prompt if it hasn't been answered, then `then` (the method page). */
   askMotion: (then: () => void) => void;
+  /** Saves the alarm pick; a sound brings up iOS's alarm prompt first. Then `then` (the alarm page). */
+  askAlarm: (then: () => void) => void;
   /** Try again after a refusal: asks once more, then carries on with what the button was doing. */
   retryScreenTime: () => void;
   /** Moves on without access or apps: `armed` asks for both after the purchase. */
@@ -225,10 +224,8 @@ export function renderStep(ctx: StepContext): StepView {
     secondary: <TextButton label="Skip for now" onPress={next} />,
   });
   const nightMinutes = answers.nightMinutes ?? 0;
-  // Which end of the night this visit leads with (docs/ONBOARDING_BRANCHES.md), and the number
-  // it leads with: theirs, or both ends when theirs is too small.
+  // Which end of the night this visit leads with (docs/ONBOARDING_BRANCHES.md).
   const pain = answers.pain ?? 'all';
-  const lead = leadFor(numbers, answers.pain, answers.worstTime);
   const phoneDown = formatWhen(numbers.phoneDown);
   // The morning branch asks the alarm first, so bedtime is still the default on `wake`.
   const bedtimeAsked = pain !== 'morning' || editing;
@@ -504,28 +501,6 @@ export function renderStep(ctx: StepContext): StepView {
       };
     }
 
-    case 'age':
-      return {
-        ...moonQuestion(
-          'How old are you?',
-          <Options options={AGE} value={answers.age} onChoose={(value) => set('age', value)} tone="moon" dense />,
-        ),
-        ...replyButton(answers.age !== undefined),
-      };
-
-    case 'time-back':
-      return {
-        ...moonQuestion(
-          numbers.skipped
-            ? SKIPPED_TIME_BACK
-            : numbers.lightUser
-              ? 'Say you got those minutes back. What would you do with them?'
-              : timeBackQuestion(weeklyAmount(lead.minutes)),
-          <Options options={timeBackChoices(answers.pain)} value={answers.timeBack} onChoose={(value) => set('timeBack', value)} tone="moon" dense />,
-        ),
-        ...replyButton(answers.timeBack !== undefined),
-      };
-
     case 'reveal':
       return {
         body: <RevealScreen numbers={numbers} answers={answers} onPayoff={ctx.onPayoff} />,
@@ -539,6 +514,47 @@ export function renderStep(ctx: StepContext): StepView {
           </Ready>
         ),
       };
+
+    case 'alarm': {
+      // A tap plays the sound, like the Clock app's list (Routine → Alarm → Sound does the same).
+      const pick = answers.alarm;
+      const choose = (value: (typeof ALARM_CHOICES)[number]['value']) => {
+        set('alarm', value);
+        // A taste, not the whole preview (user 2026-11-29).
+        previewAlarmSound(value, 1500);
+      };
+      return {
+        body: (
+          <View style={page.top}>
+            <Title>Want me as your alarm?</Title>
+            <Body style={styles.sub}>{`I ring at ${formatWhen(answers.wake)}, even on Silent.`}</Body>
+            <View style={styles.methodOptions}>
+              <Options options={ALARM_CHOICES} value={pick === 'none' ? undefined : pick} onChoose={choose} tone="moon" dense />
+            </View>
+          </View>
+        ),
+        footer: (
+          <PrimaryButton
+            // A sound brings up iOS's alarm prompt next: Continue (App Review 5.1.1(iv)).
+            label={editing ? 'Save' : !pick || pick === 'none' ? 'Next' : 'Continue'}
+            disabled={!pick || pick === 'none'}
+            busy={ctx.asking ? ASKING_APPLE : undefined}
+            onPress={() => ctx.askAlarm(next)}
+          />
+        ),
+        // Their own alarm, or not sure yet: no alarm, and the Routine turns it on any time.
+        secondary: editing ? undefined : (
+          <TextButton
+            label="Skip"
+            onPress={() => {
+              set('alarm', 'none');
+              stopAlarmPreview();
+              next();
+            }}
+          />
+        ),
+      };
+    }
 
     case 'tomorrow': {
       // A place still to set up gets its map next (user, 2026-10-26). A scan code doesn't any more:
@@ -655,7 +671,7 @@ export function renderStep(ctx: StepContext): StepView {
     }
 
     case 'commit':
-      // The summary and the deal on one page (D4): the schedule stays editable right up to the hold.
+      // The summary and the deal on one page (D4): the schedule stays editable right up to I'm in.
       return {
         // Top to bottom (user 2026-10-27): the eyebrow and title, then the card builds itself once
         // the title is in (ScheduleCard's `enterAt`), then the line under it.
@@ -688,10 +704,9 @@ export function renderStep(ctx: StepContext): StepView {
           </View>
         ),
         // Already subscribed (restored on the first screen): no paywall, straight to arming.
-        footer: <HoldButton label="Hold to agree" doneLabel="Fine. Deal." onComplete={ctx.entitled ? ctx.finishSetup : next} />,
-        // TEMP (2026-10-26): the hold doesn't work in the browser preview. Web only; remove later.
-        secondary:
-          Platform.OS === 'web' ? <TextButton label="Skip (web only)" onPress={ctx.entitled ? ctx.finishSetup : next} /> : undefined,
+        // A plain tap, not a hold (user 2026-11-29): the hold was the biggest leak before the paywall,
+        // 9 of 45 stopped here (docs/ONBOARDING_FUNNEL_2026-11-29.md).
+        footer: <PrimaryButton label="I’m in" onPress={ctx.entitled ? ctx.finishSetup : next} />,
       };
 
     case 'offer': {

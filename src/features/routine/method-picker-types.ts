@@ -2,15 +2,16 @@ import { type WakeMethod } from '@/lib/routine';
 
 import { type MethodOption } from './method-options';
 
+/** The picked way's one setting, as a link under its name: "200 steps", "Set up code". */
+export type MethodSetup = { label: string; hint: string; onPress: () => void };
+
 export type MethodPickerProps = {
   /** Every way to get up, in order. */
   options: MethodOption[];
   /** The way picked. */
   selected: WakeMethod;
-  /** The line under its name ("Not set up yet…" when it walks for now). */
+  /** The line under its name when it has no setting ("From 7 am"). */
   detail: string;
-  /** A hairline under the button, when a setup row follows it in the card. */
-  separator: boolean;
-  /** After a pick is saved: the screen reloads the routine. */
-  onPicked: () => void;
+  /** Its setting, which replaces `detail` and opens on its own when tapped. */
+  setup: MethodSetup | null;
 };

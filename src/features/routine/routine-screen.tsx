@@ -56,9 +56,10 @@ import {
 
 import { methodOffered } from './method-offered';
 import { methodOptions } from './method-options';
-import { MethodPicker } from './method-picker';
+import { MethodTile } from './method-picker';
+import { type MethodSetup } from './method-picker-types';
 import { NightDial } from './night-dial';
-import { AlarmRows } from './alarm-rows';
+import { AlarmTile, alarmHomeNow, useAlarmPrefs } from './alarm-tile';
 import { fromWeekday, nightsToWeekdays, weekdaysToNights } from './nights';
 import { applyRoutineEdit, ASLEEP_HINT, routineEditRefusal, sleepsAtOnce } from './apply-edit';
 import { pendingLine } from './pending-line';
@@ -179,6 +180,8 @@ export function RoutineScreen() {
   // TESTING (user, October 10, 2026): Loc in the dark plays on every visit while it's tried out.
   const [visit, setVisit] = useState(0);
   const [titleWidth, setTitleWidth] = useState(0);
+  // The alarm's tile, read again on the way back from its sheet (alarm-tile.tsx).
+  const alarmPrefs = useAlarmPrefs();
   useFocusEffect(useCallback(() => setVisit((n) => n + 1), []));
   // Home keeps the boundary timer alive while this tab is open: reload when it settles edits.
   // Not while another tab is picked: the focus reload above catches it up on the way back.
@@ -249,9 +252,6 @@ export function RoutineScreen() {
     downtime: { steps: downtimeStepsOf(saved), minutes: downtimeMinutesOf(saved) },
   }).filter((o) => methodOffered(o.value, saved.method));
   const current = options.find((o) => o.value === saved.method) ?? options[0];
-  // A scan with no code, or a place with none picked, wakes with steps until it's set up (as
-  // Home's "Tomorrow" says), so the picked row says so rather than looking like it's in force.
-  const fallsBack = methodInUse(saved.method) !== saved.method;
   // Push-ups picked: how many. Like every routine edit, a change waits for bedtime while armed.
   const offerReps = saved.method === 'pushups';
   // Dance picked: how many seconds straight, the same wheel.
@@ -269,7 +269,27 @@ export function RoutineScreen() {
   const offerPlaceSetup = saved.method === 'place' && !getPlaceEditRefusal();
   // Make your bed picked: photo it made, or again, only while it's allowed (not from bed).
   const offerBedSetup = saved.method === 'bed' && !getBedEditRefusal();
-  const setupRow = offerCodeSetup || offerPlaceSetup || offerBedSetup || offerReps || offerDance || offerPullups || offerBench || offerDowntime || offerSteps;
+  const go = (path: Parameters<typeof router.push>[0], label: string, hint = 'Opens it') => ({ label, hint, onPress: () => router.push(path) });
+  const setup: MethodSetup | null = offerCodeSetup
+    ? go('/code', getScanCode() ? 'Change code' : 'Set up code')
+    : offerPlaceSetup
+      ? go('/place-pick', place ? 'Change place' : 'Pick a place')
+      : offerBedSetup
+        ? go('/bed-setup', getBedPhoto() ? 'Change photo' : 'Set up photo')
+        : offerReps
+          ? go('/pushups', `${reps} push-ups`, 'Changes how many')
+          : offerDance
+            ? go('/dance', `${danceGoalOf(saved)} seconds`, 'Changes how long')
+            : offerPullups
+              ? go('/pullups', `${pullupGoalOf(saved)} pull-ups`, 'Changes how many')
+              : offerBench
+                ? go('/bench', `${benchGoalOf(saved)} reps`, 'Changes how many')
+                : offerDowntime
+                  ? go('/downtime', `${minutesLabel(downtimeMinutesOf(saved))} off`, 'Changes the timer')
+                  : offerSteps
+                    ? go('/steps', `${saved.stepGoal} steps`, 'Changes how many')
+                    : null;
+  const alarmShown = alarmHomeNow() !== 'none';
   const now = new Date();
   // While the apps are asleep the routine is locked (`routineEditRefusal`).
   const asleep = routineEditRefusal(now) !== null;
@@ -355,65 +375,13 @@ export function RoutineScreen() {
         How you get up
       </Text>
 
-      {/* The heading sits above the card. One button shows the way picked and opens the grid of
-          them (method-sheet.tsx; user 2026-11-03, in place of the long list). */}
-      <Animated.View style={[styles.methods, fade, asleep && styles.locked]} pointerEvents={asleep ? 'none' : 'auto'}>
-      <Card>
-        <MethodPicker
-          options={options}
-          selected={saved.method}
-          // One line: "…steps for now" wrapped to two and the page outgrew the screen, so at rest the
-          // card's foot sat under the panel's edge, as if cut off (user, 2026-11-10).
-          detail={fallsBack ? `Not set up yet, so ${saved.stepGoal} steps` : current.detail}
-          separator={setupRow}
-          onPicked={() => setLoaded(load())}
-        />
-        {offerCodeSetup ? (
-          <ValueRow
-            title={getScanCode() ? 'Change your code' : 'Set up your code'}
-            value=""
-            onPress={() => router.push('/code')}
-            last
-          />
-        ) : null}
-        {offerPlaceSetup ? (
-          <ValueRow
-            title={place ? 'Change your place' : 'Pick your place'}
-            value=""
-            onPress={() => router.push('/place-pick')}
-            last
-          />
-        ) : null}
-        {offerBedSetup ? (
-          <ValueRow title={getBedPhoto() ? 'Change your bed photo' : 'Set up your bed photo'} value="" onPress={() => router.push('/bed-setup')} last />
-        ) : null}
-        {offerReps ? (
-          // A wheel in the floating sheet: any count, not a short menu (user's ask, 2026-10-10).
-          <ValueRow title="Push-ups" value={`${reps}`} onPress={() => router.push('/pushups')} last />
-        ) : null}
-        {offerDance ? (
-          <ValueRow title="Seconds straight" value={`${danceGoalOf(saved)}`} onPress={() => router.push('/dance')} last />
-        ) : null}
-        {offerPullups ? <ValueRow title="Pull-ups" value={`${pullupGoalOf(saved)}`} onPress={() => router.push('/pullups')} last /> : null}
-        {offerBench ? <ValueRow title="Bench press" value={`${benchGoalOf(saved)}`} onPress={() => router.push('/bench')} last /> : null}
-        {offerDowntime ? (
-          <>
-            {/* The steps first are fixed (wake/downtime.ts), so only the timer is a setting. */}
-            <ValueRow title="Apps asleep for" value={minutesLabel(downtimeMinutesOf(saved))} onPress={() => router.push('/downtime')} last />
-          </>
-        ) : null}
-        {offerSteps && !offerCodeSetup && !offerPlaceSetup && !offerBedSetup ? (
-          // The same wheel, in fifties (user 2026-10-28).
-          <ValueRow title="Steps" value={`${saved.stepGoal}`} onPress={() => router.push('/steps')} last />
-        ) : null}
-      </Card>
+      {/* How you get up on the left, the alarm on the right (user 2026-11-29, mockup 10): side by
+          side, so the section no longer pushes the page past the screen. The left opens the grid of
+          ways (method-sheet.tsx); the line under its name opens the way's one setting. */}
+      <Animated.View style={[styles.tiles, fade, asleep && styles.locked]} pointerEvents={asleep ? 'none' : 'auto'}>
+        <MethodTile options={options} selected={saved.method} detail={current.detail} setup={setup} />
+        {alarmShown ? <AlarmTile prefs={alarmPrefs} morningStart={saved.morningStart} locked={asleep} /> : null}
       </Animated.View>
-
-      {/* The morning alarm, rung at the morning start: on/off, its sound, ring again (alarm-rows.tsx). */}
-      <View style={styles.alarm}>
-        <AlarmRows morningStart={saved.morningStart} locked={asleep} />
-      </View>
-
     </ScrollView>
   );
 }
@@ -422,8 +390,8 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: Gap.gutter, flexGrow: 1 },
   spare: { flexGrow: 1 },
   // Cancels the card's own bottom margin, so only the gutter is left under it.
-  methods: { marginBottom: -Space.l },
-  alarm: { marginTop: Gap.section },
+  // The two tiles, side by side and the same height.
+  tiles: { flexDirection: 'row', alignItems: 'stretch', gap: Space.m, marginBottom: Space.l },
   night: { marginBottom: Space.l, gap: Space.m },
   // Eight Sleep's "Repeat on" card (user's reference, 2026-10-13): a small label over the row.
   daysCard: { borderRadius: 22 },

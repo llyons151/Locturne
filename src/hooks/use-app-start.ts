@@ -9,6 +9,7 @@ import { openDuePayoff } from '@/features/wake/open-payoff';
 import { track } from '@/lib/analytics';
 import { startAlarms, takeImUpRoute } from '@/lib/alarm/controller';
 import { armTonight } from '@/lib/arm';
+import { feedSiteFromTap, isFeedTap } from '@/lib/feeds/entry';
 import { revealApp } from '@/lib/launch-splash';
 import { paidSettleCount, settleSubscription } from '@/lib/lock-controller';
 import { onProofChange } from '@/lib/morning-proof';
@@ -211,6 +212,12 @@ export function useAppStart(): void {
   useEffect(
     () =>
       onNotificationTap((identifier) => {
+        // The block screen's "Open without Reels": the site in Feeds (lib/feeds/entry.ts).
+        if (isFeedTap(identifier)) {
+          const site = feedSiteFromTap(identifier);
+          router.navigate(site ? `/feeds?site=${site}` : '/feeds');
+          return;
+        }
         // Not while a wake or scan screen is already open: `/wake` becomes `/scan` for a scan
         // routine, so navigating would stack another copy (and drop a walk's `?method=steps`).
         // A code setup screen left open is replaced: from bed it can't do anything.

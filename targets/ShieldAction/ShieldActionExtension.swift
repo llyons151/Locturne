@@ -200,6 +200,12 @@ func handleAction(
         locturneMorningCheck(config: configForSelectedAction, completion: completionHandler)
         return
       }
+      // The daytime shield's "Open without Reels": a notification that opens the site in Feeds.
+      if configForSelectedAction["type"] as? String == LOCTURNE_OPEN_FEED {
+        locturneOpenFeed(config: configForSelectedAction, applicationToken: applicationToken)
+        completionHandler(.close)
+        return
+      }
       // A rehearsal's "I'm up": the same check against the rehearsal's own morning.
       if configForSelectedAction["type"] as? String == LOCTURNE_REHEARSAL_CHECK {
         locturneRehearsalCheck(config: configForSelectedAction, completion: completionHandler)

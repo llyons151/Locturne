@@ -9,20 +9,28 @@ import type { AlarmSoundId } from './sounds';
  * as a sound you asked to hear, then hands the audio session back to them.
  */
 const FILES: Record<AlarmSoundId, number> = {
-  bells: require('../../../assets/sounds/alarm_bells.m4a'),
-  sunrise: require('../../../assets/sounds/alarm_sunrise.m4a'),
-  birdsong: require('../../../assets/sounds/alarm_birdsong.m4a'),
+  firebell: require('../../../assets/sounds/alarm_firebell.m4a'),
+  siren: require('../../../assets/sounds/alarm_siren.m4a'),
+  caralarm: require('../../../assets/sounds/alarm_caralarm.m4a'),
   loc: require('../../../assets/sounds/alarm_loc.m4a'),
-  beeper: require('../../../assets/sounds/alarm_beeper.m4a'),
+  panic: require('../../../assets/sounds/alarm_panic.m4a'),
+  dracula: require('../../../assets/sounds/alarm_dracula.m4a'),
+  wakey: require('../../../assets/sounds/alarm_wakey.m4a'),
+  diva: require('../../../assets/sounds/alarm_diva.m4a'),
+  barnyard: require('../../../assets/sounds/alarm_barnyard.m4a'),
 };
 
-/** Roughly even loudness: the files are peak-normalised, and the beeper's peaks are all body. */
-const VOLUME: Record<AlarmSoundId, number> = { bells: 1, sunrise: 0.9, birdsong: 0.8, loc: 1, beeper: 0.55 };
+/** All at full: the point is loud (user 2026-11-29). */
+const VOLUME: Record<AlarmSoundId, number> = { firebell: 1, siren: 1, caralarm: 1, loc: 1, panic: 1, dracula: 1, wakey: 1, diva: 1, barnyard: 1 };
 
 let current: AudioPlayer | null = null;
 
-export function previewAlarmSound(id: AlarmSoundId) {
+let stopTimer: ReturnType<typeof setTimeout> | null = null;
+
+/** Plays the sound's preview; with `forMs`, cut off after that long (onboarding: a taste, 1.5 s). */
+export function previewAlarmSound(id: AlarmSoundId, forMs?: number) {
   stopAlarmPreview();
+  if (forMs) stopTimer = setTimeout(stopAlarmPreview, forMs);
   try {
     setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'duckOthers' }).catch(() => {});
     const p = createAudioPlayer(FILES[id]);
@@ -35,6 +43,8 @@ export function previewAlarmSound(id: AlarmSoundId) {
 }
 
 export function stopAlarmPreview() {
+  if (stopTimer) clearTimeout(stopTimer);
+  stopTimer = null;
   const p = current;
   current = null;
   if (!p) return;

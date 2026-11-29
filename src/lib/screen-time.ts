@@ -41,6 +41,7 @@ import {
 } from 'react-native-device-activity';
 
 import { keepName, limitLabel, MAX_LIMITS, settleLimits, type DailyLimit, type LimitId } from './daily-limits.ts';
+import { FEEDS_OPEN, shieldFeedButtons, shieldFeedTaps } from './feeds/entry.ts';
 import { dateKey, wallClock } from './lock-state.ts';
 import { planNightWindows, WINDOW_PREFIX, type NightWindow } from './night-plan.ts';
 import {
@@ -661,7 +662,16 @@ export function isAnyShieldUp(): boolean {
 }
 
 /** The block screen's words: his line is the title, plus one button. */
-export type ShieldText = { title: string; subtitle: string; button: string; ring?: { from: number; until: number }; icon?: string; titleNoApp?: string };
+export type ShieldText = {
+  title: string;
+  subtitle: string;
+  button: string;
+  ring?: { from: number; until: number };
+  icon?: string;
+  titleNoApp?: string;
+  /** A daytime shield: Instagram and YouTube get a second button into Feeds (lib/feeds/entry.ts). */
+  feeds?: boolean;
+};
 
 /** What tapping the shield's button sends: a notification that opens Locturne, or nothing. */
 export type ShieldTap = { title: string; body: string; identifier?: string; userInfo?: Record<string, unknown> } | null;
@@ -693,7 +703,7 @@ export const SHIELD_MOON_KEY = 'locturne.shieldMoon';
 /** Morning methods whose steps the shield's I'm up reads, so the morning ring can fill. */
 const STEP_SYMBOLS = new Set([METHOD_SYMBOL.steps, METHOD_SYMBOL.downtime]);
 
-function shieldConfig({ title, subtitle, button, icon, ring, titleNoApp }: ShieldText) {
+function shieldConfig({ title, subtitle, button, icon, ring, titleNoApp, feeds }: ShieldText) {
   // Shield 100's "Method ring" (user 2026-11-28): solid near-black (no frost: it made the shield
   // lag, 2026-11-20). At night the worn moon sits in a ring that fills as the block runs out, with
   // the time left ahead of the subtitle (LocturneShieldRing.swift). In the morning the method's
@@ -718,6 +728,8 @@ function shieldConfig({ title, subtitle, button, icon, ring, titleNoApp }: Shiel
     subtitleColor: { red: 161, green: 161, blue: 166 },
     primaryButtonLabelColor: { red: 11, green: 11, blue: 12 },
     primaryButtonBackgroundColor: { red: 255, green: 255, blue: 255 },
+    // The extension adds the second button only over these apps, matched by bundle id (LocturneFeeds.swift).
+    ...(feeds && FEEDS_OPEN ? { locturneFeeds: shieldFeedButtons(), secondaryButtonLabelColor: { red: 255, green: 255, blue: 255 } } : {}),
   };
 }
 
@@ -729,9 +741,16 @@ function shieldConfig({ title, subtitle, button, icon, ring, titleNoApp }: Shiel
  * the tap's notification, which does (`shieldTapNotification` in notifications.ts). An older
  * extension doesn't know the type: it just sends the notification.
  */
-function shieldActions(tap: ShieldTap) {
-  if (!tap) return { primary: { behavior: 'close' as const } };
+function shieldActions(tap: ShieldTap, feeds = false) {
+  // The second button, shown only over Instagram and YouTube on a daytime shield: the extension
+  // sends that site's notification, which opens it in Feeds (`LOCTURNE_OPEN_FEED`, LocturneFeeds.swift).
+  const secondary =
+    feeds && FEEDS_OPEN
+      ? { secondary: { behavior: 'close' as const, type: OPEN_FEED as unknown as 'sendNotification', feedTaps: shieldFeedTaps() } }
+      : {};
+  if (!tap) return { primary: { behavior: 'close' as const }, ...secondary };
   return {
+    ...secondary,
     primary: {
       behavior: 'defer' as const,
       // Not one of the library's types: Locturne's own (`LOCTURNE_MORNING_CHECK` in Locturne.swift).
@@ -743,6 +762,8 @@ function shieldActions(tap: ShieldTap) {
 
 /** The morning shield button's action type, handled by Locturne's ShieldAction code. */
 export const MORNING_CHECK = 'locturneMorningCheck';
+/** The daytime shield's second button: open the app's site in Feeds (Locturne's ShieldAction code). */
+export const OPEN_FEED = 'locturneOpenFeed';
 
 /**
  * The block screen's words. iOS draws the shield itself: a small icon, a title, a subtitle
@@ -751,7 +772,7 @@ export const MORNING_CHECK = 'locturneMorningCheck';
  */
 export function setShieldText(text: ShieldText, tap: ShieldTap = null) {
   const config = shieldConfig(text);
-  const actions = shieldActions(tap);
+  const actions = shieldActions(tap, text.feeds);
   updateShield(config, actions, TRIGGER);
   if (!isAvailable()) return;
   userDefaultsSet(`${CONFIG_FOR_LIST}night`, config);
@@ -770,13 +791,13 @@ export function setNightShieldText(text: ShieldText) {
 /** The always list's words, kept for the extension (`ALWAYS_SHIELD`). */
 export function setAlwaysShieldText(text: ShieldText) {
   if (!isAvailable()) return;
-  updateShieldWithId(shieldConfig(text), shieldActions(null), ALWAYS_SHIELD);
+  updateShieldWithId(shieldConfig(text), shieldActions(null, text.feeds), ALWAYS_SHIELD);
 }
 
 /** A used-up limit's words, kept for the extension (`LIMIT_SHIELD`). */
 export function setLimitShieldText(text: ShieldText) {
   if (!isAvailable()) return;
-  updateShieldWithId(shieldConfig(text), shieldActions(null), LIMIT_SHIELD);
+  updateShieldWithId(shieldConfig(text), shieldActions(null, text.feeds), LIMIT_SHIELD);
 }
 
 /**

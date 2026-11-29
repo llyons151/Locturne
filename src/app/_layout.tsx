@@ -80,6 +80,11 @@ export default function RootLayout() {
           {/* Feeds only, not live (lib/feeds/flag.ts): Instagram and YouTube without the short videos. */}
           {/* The web view's edge swipe goes back a page, so the stack's own swipe is off; Back leaves. */}
           <Stack.Screen name="feeds" options={{ headerShown: true, title: 'Feeds', headerBackTitle: 'Back', gestureEnabled: false }} />
+          {/* Its setup: a site's own Home Screen icon, and the real app sending you here (features/feeds/feeds-setup.tsx). */}
+          <Stack.Screen
+            name="feeds-setup"
+            options={{ presentation: 'formSheet', sheetAllowedDetents: [0.75, 1], sheetGrabberVisible: true, contentStyle: { backgroundColor: Nocturne.bg } }}
+          />
           {/* A list's page, pushed from its tile on the Apps tab: every app in it (features/apps/list-page.tsx). */}
           <Stack.Screen name="list" />
           <Stack.Screen
@@ -159,6 +164,15 @@ export default function RootLayout() {
           {/* Step away's timer and steps, the same way. */}
           <Stack.Screen
             name="downtime"
+            options={{
+              presentation: 'transparentModal',
+              animation: 'none',
+              contentStyle: { backgroundColor: 'transparent' },
+            }}
+          />
+          {/* The alarm, from its tile on the Routine tab, the same way. */}
+          <Stack.Screen
+            name="alarm"
             options={{
               presentation: 'transparentModal',
               animation: 'none',

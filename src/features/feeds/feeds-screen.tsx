@@ -1,5 +1,7 @@
+import { router, Stack } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -35,12 +37,12 @@ const LINE_MS = 2200;
  * It sleeps with the apps: the night, a morning not yet proven, and Block now. It's for the day and for
  * used-up limits, never a way round them.
  */
-export function FeedsScreen() {
+export function FeedsScreen({ site }: { site?: FeedSiteId | null }) {
   const insets = useSafeAreaInsets();
   const lock = useLock();
-  const [siteId, setSiteId] = useState<FeedSiteId>('instagram');
+  const [siteId, setSiteId] = useState<FeedSiteId>(site ?? 'instagram');
   // Each site stays loaded once opened, so switching back keeps your place.
-  const [opened, setOpened] = useState<FeedSiteId[]>(['instagram']);
+  const [opened, setOpened] = useState<FeedSiteId[]>([site ?? 'instagram']);
   const [line, setLine] = useState<string | null>(null);
   const lineTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lineCount = useRef(0);
@@ -51,6 +53,17 @@ export function FeedsScreen() {
     setSiteId(id);
     setOpened((list) => (list.includes(id) ? list : [...list, id]));
   };
+
+  // A link for another site while this screen is open (the Home Screen icon, a tapped notification).
+  // Set while rendering, as React suggests for state that follows a prop.
+  const [linked, setLinked] = useState(site);
+  if (site !== linked) {
+    setLinked(site);
+    if (site) {
+      setSiteId(site);
+      setOpened((list) => (list.includes(site) ? list : [...list, site]));
+    }
+  }
 
   const onBlocked = (id: FeedSiteId, kind: BlockKind) => {
     haptic.nope();
@@ -79,6 +92,21 @@ export function FeedsScreen() {
 
   return (
     <View style={[styles.root, { paddingBottom: insets.bottom }]}>
+      {/* Make this site its own Home Screen icon, or the real app's way in (feeds-setup.tsx). */}
+      <Stack.Screen
+        options={{
+          headerRight: () => (
+            <Pressable
+              onPress={() => router.push(`/feeds-setup?site=${siteId}`)}
+              accessibilityRole="button"
+              accessibilityLabel={`Add ${FEED_SITES[siteId].name} to your Home Screen`}
+              hitSlop={10}
+            >
+              <SymbolView name="plus.app" size={22} tintColor={Nocturne.text} />
+            </Pressable>
+          ),
+        }}
+      />
       <View style={styles.switcher}>
         <Segmented
           label="Site"

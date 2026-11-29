@@ -49,6 +49,7 @@ export type Events = {
   walk_started: Record<string, never>;
   walk_finished: { result: 'done' | 'denied' | 'unavailable'; seconds: number };
   motion_access: { result: 'granted' | 'denied' | 'unavailable' };
+  alarm_access: { result: 'on' | 'off' | 'denied'; sound: string };
   paywall_viewed: { page: string; exit_arm: string | null; prices_loaded: boolean; trial_days: number | null };
   offers_failed: Record<string, never>;
   purchase_started: { target: string; page: string };
@@ -216,6 +217,7 @@ type QuizAnswers = {
   age?: number;
   timeBack?: string;
   method?: string;
+  alarm?: string;
 };
 
 const QUESTION_FOR_STEP: Record<string, keyof QuizAnswers> = {
@@ -229,6 +231,7 @@ const QUESTION_FOR_STEP: Record<string, keyof QuizAnswers> = {
   age: 'age',
   'time-back': 'timeBack',
   method: 'method',
+  alarm: 'alarm',
 };
 
 /**

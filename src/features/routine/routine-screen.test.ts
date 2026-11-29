@@ -130,9 +130,10 @@ function screen(initial: Stored, now?: Date) {
         ['steps', 'dance', 'scan', 'place', 'pushups'].map((value) => ({ value, icon: '', title: value, detail: '' })),
     },
     './method-offered': { methodOffered: () => true },
-    './method-picker': { MethodPicker: 'MethodPicker' },
+    './method-picker': { MethodTile: 'MethodTile' },
+    './method-picker-types': {},
     './night-dial': { NightDial: 'NightDial' },
-    './alarm-rows': { AlarmRows: 'AlarmRows' },
+    './alarm-tile': { AlarmTile: 'AlarmTile', alarmHomeNow: () => 'none', useAlarmPrefs: () => ({ on: false }) },
     './nights': { fromWeekday, nightsToWeekdays, weekdaysToNights },
     './pending-line': { pendingLine: () => '' },
     './shadow-loc': { ShadowLoc: 'ShadowLoc' },
@@ -161,7 +162,7 @@ function screen(initial: Stored, now?: Date) {
     if (el.type === 'NightDial') found.dial = el.props;
     if (el.type === 'DayStrip') found.days = el.props;
     if (el.type === 'ChoiceRow') methods[el.props.title] = el.props;
-    if (el.type === 'MethodPicker') found.methodButton = el.props;
+    if (el.type === 'MethodTile') found.methodButton = el.props;
     el.children?.forEach(walk);
   };
   walk(tree);

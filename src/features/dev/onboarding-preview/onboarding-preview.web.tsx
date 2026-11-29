@@ -49,7 +49,6 @@ const BRANCHED: StepId[] = [
   'night-feel',
   'worst-time',
   'nights-per-week',
-  'time-back',
   'reveal',
   'tomorrow',
   'apps',
@@ -179,19 +178,18 @@ function treeOf(pain: Pain): Stage[] {
       lanes: PAINS.map((p) => ({
         label: PAIN_LABEL[p],
         nodes: stepsFor(p)
-          .slice(2, stepsFor(p).indexOf('time-back'))
+          .slice(2, stepsFor(p).indexOf('found'))
           .map((step) => ({ step, pain: p })),
       })),
     },
-    shared('time-back'),
     shared('found'),
-    shared('age'),
     shared('reveal', [
       { step: 'reveal', label: 'Light user (under an hour a week)', edge: light },
       { step: 'reveal', label: 'Skipped both minutes questions', edge: skipped },
     ]),
     shared('build'),
     shared('method'),
+    shared('alarm'),
     { kind: 'split', title: 'The wake method they pick', lanes: WAKE_METHODS.map(methodLane) },
     shared('apps', [
       { step: 'apps', label: 'Screen Time refused', edge: { screentime: 'refused' } },

@@ -136,10 +136,14 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
   override func configuration(shielding application: Application) -> ShieldConfiguration {
     // Customize the shield as needed for applications.
 
-    let config = getActivitySelectionPrefixedConfigFromUserDefaults(
-      keyPrefix: SHIELD_CONFIGURATION_FOR_SELECTION_PREFIX,
-      fallbackKey: FALLBACK_SHIELD_CONFIGURATION_KEY,
-      applicationToken: application.token
+    // Locturne: Instagram and YouTube get "Open without Reels/Shorts" on a daytime shield (LocturneFeeds.swift).
+    let config = locturneWithFeedButton(
+      getActivitySelectionPrefixedConfigFromUserDefaults(
+        keyPrefix: SHIELD_CONFIGURATION_FOR_SELECTION_PREFIX,
+        fallbackKey: FALLBACK_SHIELD_CONFIGURATION_KEY,
+        applicationToken: application.token
+      ),
+      application: application
     )
 
     let placeholders: [String: String?] = [
@@ -162,11 +166,14 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
 
     logger.log("shielding application category")
 
-    let config = getActivitySelectionPrefixedConfigFromUserDefaults(
-      keyPrefix: SHIELD_CONFIGURATION_FOR_SELECTION_PREFIX,
-      fallbackKey: FALLBACK_SHIELD_CONFIGURATION_KEY,
-      applicationToken: application.token,
-      categoryToken: category.token
+    let config = locturneWithFeedButton(
+      getActivitySelectionPrefixedConfigFromUserDefaults(
+        keyPrefix: SHIELD_CONFIGURATION_FOR_SELECTION_PREFIX,
+        fallbackKey: FALLBACK_SHIELD_CONFIGURATION_KEY,
+        applicationToken: application.token,
+        categoryToken: category.token
+      ),
+      application: application
     )
 
     let placeholders = [

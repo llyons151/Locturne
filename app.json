@@ -146,11 +146,15 @@
         "expo-notifications",
         {
           "sounds": [
-            "./assets/sounds/locturne-alarm-beeper.caf",
-            "./assets/sounds/locturne-alarm-birdsong.caf",
+            "./assets/sounds/locturne-alarm-barnyard.caf",
+            "./assets/sounds/locturne-alarm-caralarm.caf",
+            "./assets/sounds/locturne-alarm-diva.caf",
+            "./assets/sounds/locturne-alarm-dracula.caf",
+            "./assets/sounds/locturne-alarm-firebell.caf",
             "./assets/sounds/locturne-alarm-loc.caf",
-            "./assets/sounds/locturne-alarm-sunrise.caf",
-            "./assets/sounds/locturne-alarm.caf"
+            "./assets/sounds/locturne-alarm-panic.caf",
+            "./assets/sounds/locturne-alarm-siren.caf",
+            "./assets/sounds/locturne-alarm-wakey.caf"
           ]
         }
       ],
