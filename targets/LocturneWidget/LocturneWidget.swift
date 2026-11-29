@@ -256,6 +256,10 @@ struct LocturneWidgets: WidgetBundle {
   var body: some Widget {
     LocturneLockWidget()
     LocturneNightstandWidget()
-    // ALARM-ACTIVITY (tools/alarms/enable.mjs puts the alarm's Live Activity here)
+    #if canImport(AlarmKit)
+    if #available(iOS 26.0, *) {
+      LocturneAlarmActivity()
+    }
+    #endif
   }
 }

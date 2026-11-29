@@ -38,6 +38,7 @@ function harness(source: string, nav: Nav = { canGoBack: () => false, back() {},
     '@/hooks/use-lock': { useLock: () => lock },
     '@/lib/emergency': { heldPhase: (phase: string) => phase, bedtimeAppsAhead: () => world.bedtimeApps },
     '@/lib/haptics': { done() {} },
+    '@/lib/sound': { play() {} },
     '@/lib/lock-controller': {
       readLock: () => lock, routineAt: () => ({ morningStart: 420, method: 'scan' }),
       subscriptionEnded: () => world.ended, lapseStillCovers: () => world.lapseCovers,

@@ -1338,9 +1338,10 @@ export class LocRig {
     const fit = Math.min(1, ROW_SPAN / (this.canvas.clientWidth || ROW_SPAN));
     const seed = Math.floor(Math.random() * 2147483646) + 1;
     const round = ultra ? { seed, ...ultraRun(this.rim!, seeded(seed)) } : null;
+    const zoomed = !round && (!!force || count >= Math.max(1, Math.round(NAV_KNOCK.zoomAfter)));
     const { pop, lump } = round
       ? { pop: round.run.pop, lump: round.lump }
-      : force || count >= Math.max(1, Math.round(NAV_KNOCK.zoomAfter)) ? zoomLump(Math.random, fit) : burrowLump(Math.random, fit);
+      : zoomed ? zoomLump(Math.random, fit) : burrowLump(Math.random, fit);
     // Followed smoothly, so the lump never stops dead or snaps round between two frames (glide.ts).
     if (!round) lump.glide = glide((t) => this.sample(lump.x, t, 'sink', this.lumpX) ?? 0, pop + 400);
     this.play(round ? ultraBit(pop, lump) : burrowBit(pop, lump));
@@ -1350,7 +1351,7 @@ export class LocRig {
     // the run's seed goes with it, like any burrow's numbers; the app plans the same run from it
     // (the run itself wouldn't cross from the iPhone's webview: "not serializable").
     if (this.onBurrow) {
-      const from = this.bit!.lump, dt = 1 / 60, path: BurrowPath = { dt, x: [], h: [], pop: pop / 1000 };
+      const from = this.bit!.lump, dt = 1 / 60, path: BurrowPath = { dt, x: [], h: [], pop: pop / 1000, zoom: zoomed };
       const away = round ? ultraNav(round.run) : null;
       for (let t = 0, i = 0; t <= pop + 140; t += dt * 1000, i++) {
         if (away && round && t < round.run.home && i < away.x.length) {

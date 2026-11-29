@@ -58,6 +58,7 @@ import { methodOffered } from './method-offered';
 import { methodOptions } from './method-options';
 import { MethodPicker } from './method-picker';
 import { NightDial } from './night-dial';
+import { AlarmRows } from './alarm-rows';
 import { fromWeekday, nightsToWeekdays, weekdaysToNights } from './nights';
 import { applyRoutineEdit, ASLEEP_HINT, routineEditRefusal, sleepsAtOnce } from './apply-edit';
 import { pendingLine } from './pending-line';
@@ -408,6 +409,11 @@ export function RoutineScreen() {
       </Card>
       </Animated.View>
 
+      {/* The morning alarm, rung at the morning start: on/off, its sound, ring again (alarm-rows.tsx). */}
+      <View style={styles.alarm}>
+        <AlarmRows morningStart={saved.morningStart} locked={asleep} />
+      </View>
+
     </ScrollView>
   );
 }
@@ -417,6 +423,7 @@ const styles = StyleSheet.create({
   spare: { flexGrow: 1 },
   // Cancels the card's own bottom margin, so only the gutter is left under it.
   methods: { marginBottom: -Space.l },
+  alarm: { marginTop: Gap.section },
   night: { marginBottom: Space.l, gap: Space.m },
   // Eight Sleep's "Repeat on" card (user's reference, 2026-10-13): a small label over the row.
   daysCard: { borderRadius: 22 },

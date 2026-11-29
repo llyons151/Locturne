@@ -64,29 +64,4 @@ for name, fn in [('tick', tick), ('pop', pop), ('thud', thud), ('chime', chime),
     write(name, x)
     print(name)
 
-def alarm():
-    """Loc's alarm (src/lib/alarm): 28 s, under iOS's 30-second notification limit, so one file works for
-    AlarmKit and the older-iPhone notification. A soft four-note phrase on the bells, repeating and
-    rising in volume from gentle to firm (melodic alarms read as less grogging: McFarlane 2020)."""
-    phrase = [(659.3, 0.0), (784.0, 0.32), (987.8, 0.64), (784.0, 0.96)]
-    parts = []
-    loops = 14
-    for k in range(loops):
-        level = 0.25 + 0.75 * (k / (loops - 1))
-        start = k * 2.0
-        for f, t0 in phrase:
-            parts.append(at(bell(f, 1.2, 0.35) * 0.3 * level, start + t0))
-    return mix(*parts)[: int(SR * 28)]
-
-def write_caf(name, x):
-    x = x / max(1e-9, np.abs(x).max()) * 0.85
-    f = int(SR*0.05); x[-f:] *= np.linspace(1, 0, f)
-    pcm = (x * 32767).astype(np.int16)
-    with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as tmp:
-        with wave.open(tmp.name, 'wb') as w:
-            w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
-        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', tmp.name, '-ar', '22050', '-c:a', 'pcm_s16le', '-f', 'caf', os.path.join(OUT, f'{name}.caf')], check=True)
-        os.unlink(tmp.name)
-
-write_caf('locturne-alarm', alarm())
-print('locturne-alarm')
+# The alarm's sounds are in tools/sounds/alarms.py.

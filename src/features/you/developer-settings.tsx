@@ -13,6 +13,8 @@ import { MenuRow, SwitchRow } from '@/components/controls';
 import { sym, ValueRow } from '@/components/grouped-list';
 import { Text } from '@/components/text';
 import * as haptic from '@/lib/haptics';
+import { testRing } from '@/lib/alarm/controller';
+import { ALARMS_READY } from '@/lib/alarm/flag';
 import { getRoutine, type WakeMethod } from '@/lib/routine';
 import { testLockShield } from '@/lib/shield-copy';
 import { getReelFrame, setReelFrameOn } from '@/lib/reel-frame';
@@ -411,6 +413,20 @@ export function DeveloperSettings() {
           }}
           last
         />
+        {ALARMS_READY ? (
+          <ValueRow
+            {...icon('alarm', 'alarm')}
+            title="Test the alarm in a minute"
+            value=""
+            onPress={() => {
+              haptic.done();
+              testRing()
+                .then((r) => Alert.alert(r === 'on' ? 'Set' : 'Not set', r === 'on' ? 'It rings in a minute. Lock the phone to hear it as you would in the morning.' : 'iOS said no. Allow alarms in Settings.'))
+                .catch(() => {});
+            }}
+            last
+          />
+        ) : null}
         <ValueRow
           {...icon('plus.circle', 'add_circle')}
           title="Earn the next moon"
@@ -512,6 +528,10 @@ export function DeveloperSettings() {
       {/* The whole onboarding again from the first screen. */}
       <Group note="The whole onboarding again from the start. Finishing it saves its answers as your routine.">
         <ValueRow {...icon('arrow.counterclockwise', 'replay')} title="Redo onboarding" value="" onPress={() => router.push('/onboarding?paywall=1')} last />
+      </Group>
+      {/* Not live (lib/feeds/flag.ts, docs/FEEDS_ONLY.md): only here until FEEDS_READY. */}
+      <Group label="Feeds only" note="Not live yet. Instagram and YouTube without Reels, Explore or Shorts. Needs an iOS build with the web view.">
+        <ValueRow {...icon('rectangle.stack', 'view_agenda')} title="Feeds only" value="" onPress={() => router.push('/feeds' as Href)} last />
       </Group>
 
       {/* A real lock on the bedtime apps, woken by one method (wake-lab.tsx). */}

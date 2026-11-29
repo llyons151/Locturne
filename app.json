@@ -15,7 +15,8 @@
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleAllowMixedLocalizations": true,
-        "NSPhotoLibraryAddUsageDescription": "Locturne saves your morning card to Photos when you choose Save Image."
+        "NSPhotoLibraryAddUsageDescription": "Locturne saves your morning card to Photos when you choose Save Image.",
+        "NSAlarmKitUsageDescription": "Locturne rings at your morning start, so you can get up and wake your apps."
       },
       "privacyManifests": {
         "NSPrivacyTracking": false,
@@ -141,7 +142,18 @@
       ],
       "expo-video",
       "./plugins/with-local-notifications-only",
-      "expo-notifications",
+      [
+        "expo-notifications",
+        {
+          "sounds": [
+            "./assets/sounds/locturne-alarm-beeper.caf",
+            "./assets/sounds/locturne-alarm-birdsong.caf",
+            "./assets/sounds/locturne-alarm-loc.caf",
+            "./assets/sounds/locturne-alarm-sunrise.caf",
+            "./assets/sounds/locturne-alarm.caf"
+          ]
+        }
+      ],
       [
         "expo-audio",
         {

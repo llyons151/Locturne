@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Locturne sounds</title>
+<style>
+  :root { --bg: #0b0d14; --card: #151925; --line: #262c3d; --ink: #eef0f6; --dim: #8d94a8; --new: #f3c969; --built: #7fb8a4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif; }
+  header { max-width: 1240px; margin: 0 auto; padding: 32px 16px 8px; text-align: center; }
+  h1 { font-size: 30px; margin: 0 0 6px; letter-spacing: -0.02em; }
+  header p { color: var(--dim); margin: 0 auto; max-width: 720px; }
+  .bar { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 18px 0 4px; }
+  button { font: inherit; color: var(--ink); background: #222839; border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+  button:hover { background: #2b3247; }
+  button.on { background: var(--ink); color: #0b0d14; }
+  h2 { max-width: 1240px; margin: 34px auto 12px; padding: 0 16px; font-size: 19px; text-align: center; }
+  .grid { max-width: 1240px; margin: 0 auto; padding: 0 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .card h3 { margin: 0; font-size: 17px; text-align: center; }
+  .tag { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; border-radius: 999px; padding: 2px 8px; }
+  .tag.new { color: #0b0d14; background: var(--new); }
+  .tag.built { color: #0b0d14; background: var(--built); }
+  .phone { width: 242px; height: 523px; border-radius: 30px; overflow: hidden; border: 6px solid #000; background: #000; position: relative; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
+  .phone iframe { width: 390px; height: 844px; border: 0; transform: scale(0.6205); transform-origin: 0 0; position: absolute; top: 0; left: 0; }
+  .try { color: var(--dim); font-size: 13.5px; text-align: center; margin: 0; }
+  .try b { color: var(--ink); font-weight: 600; }
+  .sounds { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+  .sounds button { font-size: 13px; padding: 4px 10px; }
+  .when { width: 100%; border-top: 1px solid var(--line); padding-top: 8px; font-size: 13px; color: var(--dim); }
+  .when div { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0; }
+  .when span:last-child { color: var(--ink); font-family: ui-monospace, Menlo, monospace; font-size: 12px; white-space: nowrap; }
+  .restart { font-size: 12.5px; padding: 4px 10px; color: var(--dim); }
+  table { border-collapse: collapse; margin: 0 auto; max-width: 860px; width: calc(100% - 32px); font-size: 14px; }
+  td, th { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { color: var(--dim); font-weight: 600; }
+  td:first-child { white-space: nowrap; }
+  footer { color: var(--dim); text-align: center; font-size: 13px; padding: 40px 16px 60px; max-width: 760px; margin: 0 auto; }
+  @media (max-width: 420px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Locturne sounds</h1>
+  <p>Each phone below is the real app running from this computer's preview server, with the new sounds wired in. Tap inside a phone to use it, and the app makes its own sounds. The pill buttons play the same sound files on their own.</p>
+  <div class="bar">
+    <button id="unmute">Click once to allow sound</button>
+    <button id="loadAll">Load every screen</button>
+  </div>
+  <p style="font-size:13px">A gold tag means new tonight. Green means it was already built (the 11-28 sound pack) and is shown here so the whole set can be heard together. On a phone, these sounds follow the silent switch.</p>
+</header>
+
+<h2>Loc</h2>
+<div class="grid" data-group="loc"></div>
+
+<h2>Night</h2>
+<div class="grid" data-group="night"></div>
+
+<h2>Morning</h2>
+<div class="grid" data-group="morning"></div>
+
+<h2>Every sound</h2>
+<table id="all"><tr><th>Sound</th><th>Where</th><th>What it is</th></tr></table>
+
+<h2>No sound, on purpose</h2>
+<table>
+  <tr><th>Screen</th><th>Why it stays quiet</th></tr>
+  <tr><td>Tabs, list rows, ordinary buttons</td><td>A sound on every tap turns into noise. Apple's HIG says to keep sound for meaningful moments and to sync it with haptics, which these already have.</td></tr>
+  <tr><td>Paywall buy and plan picker</td><td>Money moments should feel calm. Apple's purchase sheet makes its own sound. Only Loc makes noise on the paywall, and only when he's tapped (quieter there).</td></tr>
+  <tr><td>Blocked-app shield</td><td>The shield runs in Apple's Screen Time extension, which can't play audio.</td></tr>
+  <tr><td>Routine, schedules, settings</td><td>These are editing screens, and a sound would just repeat the button press.</td></tr>
+  <tr><td>Onboarding questions</td><td>There are 28 screens in a row, and a sound on each answer gets tiring. Only the commit hold (lock) and Loc make sounds there.</td></tr>
+</table>
+
+<footer>Loc's voice is synthesized in <code>tools/sounds/loc.py</code> (cartoon squeaks, chitters, a trill, a huff and a growl), the way Pokémon cries are made, not from animal recordings. Each play shifts the pitch by up to ±2 semitones (Apple HIG: vary a repeated sound) and never repeats the previous poke. Research notes: <code>docs/research_notes/app-sound-design-2026-11-28.md</code>.</footer>
+
+<script>
+const S = 'sounds/';
+const SOUNDS = {
+  loc_1: ['Loc', 'Poke 1: "eep!" startled squeak'],
+  loc_2: ['Loc', 'Poke 2: a quick four-note chitter'],
+  loc_3: ['Loc', 'Poke 3: "mrrrp" rising trill'],
+  loc_4: ['Loc', 'Poke 4: "hmph" nasal grunt + sniff'],
+  loc_5: ['Loc', 'Poke 5: "eh-eh!" two-note scold'],
+  loc_burrow: ['Loc', 'Double tap: offended huff, then the blanket'],
+  loc_angry: ['Loc', 'Back up from the covers, cross: churring growl'],
+  loc_zoom: ['Loc', 'Zoomies: claws scrabbling + two yips'],
+  loc_up: ['Loc', 'Back from the ultra zoomies: shaky "prrp?"'],
+  lock: ['Night', 'Apps go to sleep (Sleep now, commit hold)'],
+  chime: ['Night + morning', 'Apps wake (a wake-up done, a nap ends)'],
+  pip: ['Morning', 'Each quarter of the walk, a step higher'],
+  tick: ['Morning', 'A rep, a dance second, the morning count rolling'],
+  snap: ['Morning', 'A wake-up photo counted (grass, sun, pet, bed)'],
+  beep: ['Morning', 'The morning code read'],
+  thud: ['Payoff', 'The time stamping down'],
+  pop: ['Payoff', 'Each day landing in the week'],
+  sparkle: ['Payoff', 'A new moon'],
+};
+const SCREENS = [
+  { group: 'loc', title: 'Home: Loc', tag: 'new', url: '/?awake=1',
+    try: '<b>Tap Loc</b> for a poke (5 noises, never the same twice running). <b>Tap twice fast</b> and he burrows, then pops up cross. <b>Keep burrowing him</b> for the zoomies.',
+    sounds: ['loc_1', 'loc_2', 'loc_3', 'loc_4', 'loc_5', 'loc_burrow', 'loc_angry', 'loc_zoom', 'loc_up'],
+    when: [['Tap', 'loc_1…5'], ['Double tap', 'loc_burrow'], ['Pops back up', 'loc_angry'], ['Zoomies start', 'loc_zoom'], ['Back from ultra run', 'loc_up']] },
+  { group: 'loc', title: 'Paywall: Loc', tag: 'new', url: '/onboarding?step=plans',
+    try: '<b>Tap Loc</b> above the plans. He only gets poked here, so it\'s his poke noises at a lower volume.',
+    sounds: ['loc_1', 'loc_3', 'loc_5'], when: [['Tap', 'loc_1…5 at 60%']] },
+  { group: 'loc', title: 'Onboarding: Loc chapter', tag: 'new', url: '/onboarding?step=build',
+    try: '<b>Tap Loc</b>. On this screen every tap sends him under the covers.',
+    sounds: ['loc_burrow', 'loc_angry'], when: [['Tap', 'loc_burrow'], ['Pops back up', 'loc_angry']] },
+  { group: 'night', title: 'Onboarding: commit hold', tag: 'built', url: '/onboarding?step=commit',
+    try: '<b>Press and hold</b> the button until it fills.', sounds: ['lock'], when: [['Hold completes', 'lock']] },
+  { group: 'night', title: 'Sleep now', tag: 'built', url: '/sleep?awake=1',
+    try: 'Pick a length and <b>start it</b>. The apps lock with the latch sound, and the chime plays when the nap ends.',
+    sounds: ['lock', 'chime'], when: [['Started', 'lock'], ['Nap over', 'chime']] },
+  { group: 'night', title: 'Block now: victory', tag: 'built', url: '/block-won?demo=1&endsIn=6000',
+    try: 'Wait about 6 s for the block to end. The victory plays over Home.', sounds: ['chime', 'thud'],
+    when: [['Block ends', 'chime'], ['Moon lands', 'thud']] },
+  { group: 'morning', title: 'Walk', tag: 'new', url: '/wake-lab?method=steps',
+    try: 'Start the fake walk (3.5 steps a second). <b>Pips at 25%, 50% and 75%</b>, each one a little higher. At 100% the real morning plays the chime.',
+    sounds: ['pip', 'chime'], when: [['25 / 50 / 75%', 'pip ↑'], ['Walk done', 'chime']] },
+  { group: 'morning', title: 'Push-ups', tag: 'built', url: '/wake-lab?method=pushups',
+    try: 'The fake body does reps. <b>A tick on every rep</b>. Pull-ups and bench use the same screen.', sounds: ['tick', 'chime'],
+    when: [['Each rep', 'tick'], ['Last rep', 'chime']] },
+  { group: 'morning', title: 'Dance', tag: 'built', url: '/wake-lab?method=dance',
+    try: 'Start it. <b>A tick on each of the last 3 seconds</b>, then the chime.', sounds: ['tick', 'chime'],
+    when: [['3, 2, 1', 'tick'], ['Done', 'chime']] },
+  { group: 'morning', title: 'Touch grass', tag: 'new', url: '/wake-lab?method=grass',
+    try: 'Take the fake photo. When it passes you hear <b>a soft shutter and a lift</b>. Sun, pet and bed work the same way.',
+    sounds: ['snap'], when: [['Photo passes', 'snap']] },
+  { group: 'morning', title: 'Scan a code', tag: 'new', url: '/scan?mode=setup',
+    try: 'Tap <b>Scan a barcode</b>, then <b>Scan the right code</b> in the fake camera: two soft bips. Scanning it in the morning plays the same bips before the payoff.', sounds: ['beep'],
+    when: [['Code read', 'beep']] },
+  { group: 'morning', title: 'Payoff (Stamp)', tag: 'built', url: '/morning-won?demo=1&newMoon=harvest',
+    try: 'It plays by itself once it loads (use <b>Restart</b> to see it again): the time stamps down, the count rolls, the days pop in, and the new moon sparkles.',
+    sounds: ['thud', 'tick', 'pop', 'sparkle'], when: [['Time stamps', 'thud'], ['Count rolls', 'tick'], ['Days land', 'pop'], ['New moon', 'sparkle']] },
+];
+
+const audio = {};
+function playFile(name) {
+  const a = audio[name] || (audio[name] = new Audio(S + name + '.m4a'));
+  a.currentTime = 0; a.play().catch(() => {});
+}
+
+function card(s) {
+  const el = document.createElement('div');
+  el.className = 'card';
+  el.innerHTML = `
+    <span class="tag ${s.tag}">${s.tag === 'new' ? 'New' : 'Built'}</span>
+    <h3>${s.title}</h3>
+    <div class="phone"><iframe data-src="${s.url}" title="${s.title}" allow="autoplay"></iframe></div>
+    <button class="restart">Restart screen</button>
+    <p class="try">${s.try}</p>
+    <div class="sounds">${s.sounds.map((n) => `<button data-s="${n}">▶ ${n}</button>`).join('')}</div>
+    <div class="when">${s.when.map(([a, b]) => `<div><span>${a}</span><span>${b}</span></div>`).join('')}</div>`;
+  const frame = el.querySelector('iframe');
+  el.querySelector('.restart').onclick = () => { frame.src = 'about:blank'; setTimeout(() => (frame.src = frame.dataset.src), 50); };
+  el.querySelectorAll('[data-s]').forEach((b) => (b.onclick = () => playFile(b.dataset.s)));
+  return el;
+}
+for (const s of SCREENS) document.querySelector(`[data-group="${s.group}"]`).appendChild(card(s));
+
+// Each phone is a whole copy of the app: load them as they scroll into view, not all at once.
+const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+  if (e.isIntersecting && !e.target.src) { e.target.src = e.target.dataset.src; io.unobserve(e.target); }
+}), { rootMargin: '200px' });
+document.querySelectorAll('iframe').forEach((f) => io.observe(f));
+document.getElementById('loadAll').onclick = () => document.querySelectorAll('iframe').forEach((f) => { if (!f.src) f.src = f.dataset.src; });
+
+const all = document.getElementById('all');
+for (const [n, [where, what]] of Object.entries(SOUNDS)) {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td><button data-s="${n}">▶ ${n}</button></td><td>${where}</td><td>${what}</td>`;
+  tr.querySelector('button').onclick = () => playFile(n);
+  all.appendChild(tr);
+}
+const unmute = document.getElementById('unmute');
+unmute.onclick = () => { playFile('pop'); unmute.textContent = 'Sound allowed'; unmute.classList.add('on'); };
+</script>
+</body>
+</html>

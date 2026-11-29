@@ -132,6 +132,7 @@ function screen(initial: Stored, now?: Date) {
     './method-offered': { methodOffered: () => true },
     './method-picker': { MethodPicker: 'MethodPicker' },
     './night-dial': { NightDial: 'NightDial' },
+    './alarm-rows': { AlarmRows: 'AlarmRows' },
     './nights': { fromWeekday, nightsToWeekdays, weekdaysToNights },
     './pending-line': { pendingLine: () => '' },
     './shadow-loc': { ShadowLoc: 'ShadowLoc' },

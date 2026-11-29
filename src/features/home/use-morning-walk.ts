@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 
 import { useSmoothSteps } from '@/hooks/use-smooth-steps';
 import { useStepCount } from '@/hooks/use-step-count';
+import { useStepPips } from '@/hooks/use-step-pips';
 import { currentMorning } from '@/lib/lock-state';
 import { toLockSettings, type Routine } from '@/lib/routine';
 
@@ -23,6 +24,8 @@ export function useMorningWalk(enabled: boolean, routine: Routine, proves = true
   // A pretend morning (the wake preview's tests) counts from when it began.
   const morningStart = pretendSince() ?? currentMorning(new Date(), toLockSettings(routine)).start;
   const { status, steps } = useStepCount(enabled, morningStart, goal);
+  // Pips only while the walk is the morning on screen, like the shown count below.
+  useStepPips(enabled && proves && status === 'counting', steps, goal);
   const prove = useProveMorning();
   // Counted under every method, for "Walk 200 steps instead"; it only wakes the apps when the
   // walk is the morning's way or they chose it instead (`proves`, user 2026-10-28).

@@ -7,6 +7,7 @@ import { resumeTestLock } from '@/features/dev/wake-lab/wake-preview';
 import { setPaywallOpen, wasClosedAtPaywall } from '@/features/onboarding/setup';
 import { openDuePayoff } from '@/features/wake/open-payoff';
 import { track } from '@/lib/analytics';
+import { startAlarms, takeImUpRoute } from '@/lib/alarm/controller';
 import { armTonight } from '@/lib/arm';
 import { revealApp } from '@/lib/launch-splash';
 import { paidSettleCount, settleSubscription } from '@/lib/lock-controller';
@@ -191,6 +192,21 @@ export function useAppStart(): void {
       }),
     [],
   );
+
+  // The morning alarm (lib/alarm; off until `ALARMS_READY`): rings kept in step with the lock, and the
+  // ring's "I'm up" opens the wake screen, as a morning notification's tap does.
+  useEffect(() => startAlarms(), []);
+  useEffect(() => {
+    const openIfImUp = () => {
+      if (!takeImUpRoute() || !hasRoutine()) return;
+      const { pathname: path, mode: shownMode } = shown.current;
+      if (setupScanShowing(path, shownMode)) router.replace('/wake');
+      else if (!wakeScreenShowing(path, shownMode)) router.navigate('/wake');
+    };
+    openIfImUp();
+    const sub = AppState.addEventListener('change', (state) => state === 'active' && openIfImUp());
+    return () => sub.remove();
+  }, []);
 
   useEffect(
     () =>

@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { BigNumber, Track } from '@/components/meter';
 import { useSmoothSteps } from '@/hooks/use-smooth-steps';
+import { useStepPips } from '@/hooks/use-step-pips';
 import { useStepCount } from '@/hooks/use-step-count';
 import { formatPreset } from '@/lib/text';
 import { stepsLine } from '@/lib/wake/lines';
@@ -33,6 +34,7 @@ export function StepsView({
   stuck?: ReactNode;
 }) {
   const { status, steps } = useStepCount(true, morningStart, goal);
+  useStepPips(status === 'counting', steps, goal);
   const walked = status === 'counting' && steps >= goal;
   // Shown a step at a time between the pedometer's batches; met on the raw count.
   const smooth = useSmoothSteps(status === 'counting' ? Math.min(steps, goal) : null);

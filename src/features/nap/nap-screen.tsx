@@ -362,8 +362,11 @@ export function NapScreen() {
   });
   const clockIn = useAnimatedStyle(() => {
     const p = span(swap.value, 120, 380);
-    return { opacity: p, transform: [{ translateY: -10 * (1 - p) }] };
+    return { opacity: p, transform: [{ translateY: -10 * (1 - p) + GATHER * span(swap.value, 140, 660) }] };
   });
+  // The time left and its "until" line close in on the bar (user 2026-11-28: the ruler's tall
+  // row left them floating apart), the room going above and below the three.
+  const untilIn = useAnimatedStyle(() => ({ transform: [{ translateY: -GATHER * span(swap.value, 140, 660) }] }));
   const ticksOut = useAnimatedStyle(() => ({ opacity: 1 - span(swap.value, 0, 260) }));
   // The bar draws out from the middle, where the ruler's mark was.
   const barIn = useAnimatedStyle(() => {
@@ -433,12 +436,12 @@ export function NapScreen() {
         </View>
       </View>
 
-      <View style={styles.until} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+      <Animated.View style={[styles.until, untilIn]} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
         <SymbolView name={sym('moon.zzz.fill', 'bedtime')} size={13} tintColor={INK2} />
         <Text style={styles.untilText} numberOfLines={1}>
           {until}
         </Text>
-      </View>
+      </Animated.View>
 
       {/* TIDE's split row (user's reference, 2026-10-08), which turns into what's asleep and an
           Add button once started (nap-row.tsx). Taking apps off waits for the end (nap-add.ts). */}
@@ -548,6 +551,8 @@ function Voice({ text }: { text: string }) {
 const INK = Nocturne.text;
 const INK2 = Nocturne.text2;
 const LINE = 'rgba(255, 255, 255, 0.12)';
+/** How far the running nap's time and "until" line each move in towards the bar, in points. */
+const GATHER = 10;
 
 const styles = StyleSheet.create({
   // Sized to its contents inside the card (sleep-sheet.tsx). The side padding matches the

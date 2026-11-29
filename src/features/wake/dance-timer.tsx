@@ -15,6 +15,7 @@ import { DanceRingView, isDanceRingViewAvailable } from 'dance-ring';
 
 import { Text } from '@/components/text';
 import { play } from '@/lib/sound';
+import { markOutOfBedNow } from '@/lib/alarm/controller';
 import { Nocturne, NUMBER_FONT } from '@/theme';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
@@ -41,6 +42,14 @@ export function DanceTimer(props: { runMs: number; goal: number; met: boolean; s
 function useFinalTicks({ runMs, goal, met }: { runMs: number; goal: number; met: boolean }) {
   const left = met ? 0 : Math.max(0, Math.ceil(goal - runMs / 1000));
   const was = useRef(left);
+  // Dancing: you're up, so the alarm's backup rings go (lib/alarm). Once.
+  const marked = useRef(false);
+  useEffect(() => {
+    if (runMs > 0 && !marked.current) {
+      marked.current = true;
+      markOutOfBedNow();
+    }
+  }, [runMs]);
   useEffect(() => {
     if (left < was.current && left > 0 && left <= 3) play('tick', 0.8);
     was.current = left;

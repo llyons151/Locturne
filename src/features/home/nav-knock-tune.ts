@@ -42,4 +42,6 @@ export type BurrowPath = {
   ultra?: number;
   /** With `ultra`: when he dove (ms since 1970, the same clock in the webview and the app). */
   at?: number;
+  /** The zoomies (a long run under the covers, not one quick burrow): his scrabbling sound plays. */
+  zoom?: boolean;
 };

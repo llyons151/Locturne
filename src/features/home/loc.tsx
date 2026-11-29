@@ -9,6 +9,7 @@ import { knockNav, stopKnock } from '@/components/nav-knock';
 import { useKnockLab } from '@/features/dev/knock-lab/store';
 import { useTabSelected } from '@/hooks/use-tab-selected';
 import { thud, tick } from '@/lib/haptics';
+import { playLoc, playLocPoke } from '@/lib/sound';
 import { sharedGet, sharedSet } from '@/lib/screen-time';
 
 import { MoonSides } from '../moons/moon-tap';
@@ -297,6 +298,9 @@ export function Loc() {
   }, [present, seen, hello]);
   const onCue = useCallback(
     (cue: Cue | 'ultra') => {
+      // His voice: up from under the covers cross, or back from round the whole screen shaken.
+      if (cue === 'angry') playLoc('loc_angry', 0.8);
+      if (cue === 'ultra') playLoc('loc_up');
       if (cue === 'hide') return setSaid(null);
       // A fourth touch that drew the pineapple: whatever he'd have said, it's this.
       if (pineappleDue.current && (cue === 'poke' || cue === 'angry' || cue === 'ultra')) {
@@ -337,8 +341,13 @@ export function Loc() {
     [hello, news, speak],
   );
   const onTap = useCallback((kind: 'poke' | 'burrow') => {
-    if (kind === 'burrow') thud();
-    else tick();
+    if (kind === 'burrow') {
+      thud();
+      playLoc('loc_burrow');
+    } else {
+      tick();
+      playLocPoke();
+    }
     const now = Date.now();
     touches.current = [...touches.current.filter((t) => now - t < STREAK_MS), now];
     if (touches.current.length >= PINEAPPLE_AT) {
@@ -348,7 +357,8 @@ export function Loc() {
   }, []);
   const onBurrow = useCallback((path: BurrowPath) => {
     // The nav strip only needs the bottom edge; the run round the screen goes to its own layer.
-    const { ultra, at, ...strip } = path;
+    const { ultra, at, zoom, ...strip } = path;
+    if (zoom || ultra !== undefined) playLoc('loc_zoom');
     knockNav(strip);
     // The same run his canvas planned, from its seed and the same screen edge.
     if (ultra !== undefined && rimRef.current) runRim(ultraRun(rimRef.current, seeded(ultra)).run, at);
