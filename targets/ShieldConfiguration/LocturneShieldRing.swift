@@ -35,6 +35,8 @@ func locturneTimeLeftLine(minutes: Int) -> String {
 
 /// The shield's icon: the morning's method disc, the moon ring while a block runs, or the picture.
 func locturneShieldIcon(config: [String: Any], ring: (left: Int, done: Double)?, picture: UIImage?) -> UIImage? {
+  // Loc's picture for this state (shield-loc.ts, 2026-11-30) is drawn already: show it as it is.
+  if config["locturneArt"] as? Bool == true, let picture { return picture }
   if let kind = config["methodRing"] as? String {
     let done = (config["ringDone"] as? NSNumber)?.doubleValue ?? 0
     return locturneMethodIcon(symbol: picture, done: kind == "steps" ? done : nil) ?? picture

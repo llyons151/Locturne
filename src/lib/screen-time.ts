@@ -57,7 +57,8 @@ import {
   type Schedule,
   type ScheduleId,
 } from './schedules.ts';
-import { METHOD_SYMBOL } from './shield-copy.ts';
+import { t } from './i18n/core.ts';
+import { METHOD_SYMBOL, type ShieldArt } from './shield-copy.ts';
 import { formatPreset } from './text.ts';
 import { downtimeDue, type DowntimeRecord } from './wake/downtime.ts';
 
@@ -671,6 +672,10 @@ export type ShieldText = {
   titleNoApp?: string;
   /** A daytime shield: Instagram and YouTube get a second button into Feeds (lib/feeds/entry.ts). */
   feeds?: boolean;
+  /** Loc's picture for this screen (shield-copy.ts `ShieldArt`). */
+  art?: ShieldArt;
+  /** Block now: Instagram and TikTok get their own picture and title (LocturneAppArt.swift). */
+  appArt?: boolean;
 };
 
 /** What tapping the shield's button sends: a notification that opens Locturne, or nothing. */
@@ -699,17 +704,34 @@ export const LIMIT_SHIELD = 'locturne-limit';
 
 /** The worn moon's icon in the app group's folder, once copied there (features/moons/shield-moon.ts). */
 export const SHIELD_MOON_KEY = 'locturne.shieldMoon';
+/** The version of Loc's block-screen pictures copied into the app group (features/moons/shield-loc.ts), once they're all there. */
+export const SHIELD_LOC_KEY = 'locturne.shieldLoc';
+/** A picture's file name in the app group. */
+export const shieldArtFile = (art: ShieldArt, version: number) => `shield-loc-${version}-${art}.png`;
+
+/** The block screen's colours: black, white words, and the app icon's moon blue for the subtitle and button. */
+const SHIELD_MOON_BLUE = { red: 163, green: 179, blue: 202 };
+
+/** Block now's own screens for the two apps people film (user, 2026-11-30), keyed by bundle id. */
+const APP_ART: { ids: string[]; art: ShieldArt; title: () => string }[] = [
+  { ids: ['com.burbn.instagram'], art: 'instagram', title: () => t('shield.blockInstagram') },
+  { ids: ['com.zhiliaoapp.musically', 'com.ss.iphone.ugc.Ame'], art: 'tiktok', title: () => t('shield.blockTikTok') },
+];
 
 /** Morning methods whose steps the shield's I'm up reads, so the morning ring can fill. */
 const STEP_SYMBOLS = new Set([METHOD_SYMBOL.steps, METHOD_SYMBOL.downtime]);
 
-function shieldConfig({ title, subtitle, button, icon, ring, titleNoApp, feeds }: ShieldText) {
+function shieldConfig({ title, subtitle, button, icon, ring, titleNoApp, feeds, art, appArt }: ShieldText) {
   // Shield 100's "Method ring" (user 2026-11-28): near-black on iOS's thickest dark
   // blur (the lighter frost was dropped 2026-11-20 as laggy; with no style iOS blurs white). At night the worn moon sits in a ring that fills as the block runs out, with
   // the time left ahead of the subtitle (LocturneShieldRing.swift). In the morning the method's
   // symbol sits in a dark disc, ringed by the steps so far on step mornings: the ring fills from
   // `ringDone`, which "I'm up" writes (`locturneShowMorningProgress`), so it starts empty.
-  const moonIcon = icon ? null : sharedGet<string>(SHIELD_MOON_KEY);
+  // Loc's picture, once the app has copied them over (shield-loc.ts). It replaces the moon icon and the
+  // method disc, and the extension shows it as it is (`locturneArt`); the time left still leads the subtitle.
+  const artVersion = art ? sharedGet<number>(SHIELD_LOC_KEY) : null;
+  const artFile = art && artVersion ? shieldArtFile(art, artVersion) : null;
+  const moonIcon = icon || artFile ? null : sharedGet<string>(SHIELD_MOON_KEY);
   return {
     title,
     // Night titles name the app (shield 100 no. 100, on #96's black); this one is for when iOS gives no name.
@@ -717,21 +739,29 @@ function shieldConfig({ title, subtitle, button, icon, ring, titleNoApp, feeds }
     subtitle,
     primaryButtonLabel: button,
     ...(ring ? { ringFromMinutes: ring.from, ringUntilMinutes: ring.until } : {}),
-    ...(icon ? { methodRing: STEP_SYMBOLS.has(icon) ? 'steps' : 'plain' } : {}),
+    ...(icon && !artFile ? { methodRing: STEP_SYMBOLS.has(icon) ? 'steps' : 'plain' } : {}),
+    ...(artFile ? { iconAppGroupRelativePath: artFile, locturneArt: true } : {}),
+    ...(artFile && appArt && artVersion
+      ? {
+          locturneAppArt: Object.fromEntries(
+            APP_ART.flatMap(({ ids, art: a, title: name }) => ids.map((id) => [id, { icon: shieldArtFile(a, artVersion), title: name() }])),
+          ),
+        }
+      : {}),
     // iOS always blurs behind a shield and only tints that blur with `backgroundColor`. With no style
     // it picks its own material, white in Light Mode, so the black shield came out white with
     // white words (phone, 2026-11-30). The thickest dark material keeps it black.
     backgroundBlurStyle: 19 as const, // UIBlurEffect.Style.systemThickMaterialDark
-    backgroundColor: { red: 11, green: 11, blue: 12 },
+    backgroundColor: { red: 0, green: 0, blue: 0 },
     // The morning's is its wake-up method's icon (`METHOD_SYMBOL` in shield-copy.ts). Otherwise the
     // worn moon's icon; the extension falls back to the symbol if the file can't be read.
     iconSystemName: icon ?? 'moon.zzz.fill',
     ...(moonIcon ? { iconAppGroupRelativePath: moonIcon } : {}),
     iconTint: { red: 255, green: 255, blue: 255 },
     titleColor: { red: 255, green: 255, blue: 255 },
-    subtitleColor: { red: 161, green: 161, blue: 166 },
-    primaryButtonLabelColor: { red: 11, green: 11, blue: 12 },
-    primaryButtonBackgroundColor: { red: 255, green: 255, blue: 255 },
+    subtitleColor: SHIELD_MOON_BLUE,
+    primaryButtonLabelColor: { red: 0, green: 0, blue: 0 },
+    primaryButtonBackgroundColor: SHIELD_MOON_BLUE,
     // The extension adds the second button only over these apps, matched by bundle id (LocturneFeeds.swift).
     ...(feeds && FEEDS_OPEN ? { locturneFeeds: shieldFeedButtons(), secondaryButtonLabelColor: { red: 255, green: 255, blue: 255 } } : {}),
   };

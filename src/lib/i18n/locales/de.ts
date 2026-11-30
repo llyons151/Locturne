@@ -110,6 +110,8 @@ export const de: Translation = {
     imUp: 'Ich bin auf',
     napUntil: 'Nickerchen bis {clock}.',
     napOpen: 'Nickerchen. Sie wachen auf, wenn es vorbei ist.',
+    blockInstagram: 'Instagram hat Hausarrest.',
+    blockTikTok: 'Kein TikTok. Ich hab die Musik.',
     limitSubtitle: 'Tageslimit aufgebraucht.',
     appAsleep: 'Psst. {app} schläft.',
     alwaysTitle: 'Psst. Sie schläft.',

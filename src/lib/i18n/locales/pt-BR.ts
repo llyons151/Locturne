@@ -110,6 +110,8 @@ export const ptBR: Translation = {
     imUp: 'Já levantei',
     napUntil: 'Cochilando até {clock}.',
     napOpen: 'Cochilando. Eles acordam quando o cochilo acabar.',
+    blockInstagram: 'O Instagram está de castigo.',
+    blockTikTok: 'Nada de TikTok. Peguei a música.',
     limitSubtitle: 'Limite diário acabou.',
     appAsleep: 'Shh. {app} está dormindo.',
     alwaysTitle: 'Shh. Está dormindo.',

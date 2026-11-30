@@ -33,7 +33,18 @@ export type ShieldText = {
   titleNoApp?: string;
   /** A daytime shield: Instagram and YouTube get a second button into Feeds (lib/feeds/entry.ts). */
   feeds?: boolean;
+  /** Loc's picture for this screen (features/moons/shield-loc.ts). */
+  art?: ShieldArt;
+  /** Block now: Instagram and TikTok get their own picture and title (LocturneAppArt.swift). */
+  appArt?: boolean;
 };
+
+/**
+ * Loc's picture on the block screen, one per state (user, 2026-11-30: black with stars,
+ * docs/shield-50 "Every state"): the morning's is its wake-up method, so he's doing what you
+ * have to do; at night he's asleep on the moon; a block in the day has him holding the padlock.
+ */
+export type ShieldArt = WakeMethod | 'sleep' | 'instagram' | 'tiktok' | 'locked';
 
 /** Filled in by the shield extension with the blocked app's or site's name. */
 const APP = '{applicationOrDomainDisplayName}';
@@ -145,6 +156,7 @@ export function shieldCopy(
         ...asleepTitle(),
         subtitle: t('shield.nightSubtitle', { wake }),
         button: t('shield.fine'),
+        art: 'sleep',
         ...nightRing(routine),
       };
     case 'lateNight':
@@ -152,6 +164,7 @@ export function shieldCopy(
         title: t('shield.lateTitle'),
         subtitle: t('shield.lateSubtitle', { wake }),
         button: t('shield.backToBed'),
+        art: 'sleep',
         ...nightRing(routine),
       };
     case 'morning':
@@ -161,6 +174,7 @@ export function shieldCopy(
         subtitle: timer ? timerLine(timer) : (PROOF[routine.method] ?? PROOF.steps)(routine),
         button: t('shield.imUp'),
         icon: METHOD_SYMBOL[routine.method] ?? METHOD_SYMBOL.steps,
+        art: METHOD_SYMBOL[routine.method] ? routine.method : 'steps',
       };
     case 'blockNow':
       return {
@@ -169,6 +183,8 @@ export function shieldCopy(
           ? t('shield.napUntil', { clock: clockLabel(until.getHours() * 60 + until.getMinutes()) })
           : t('shield.napOpen'),
         button: t('shield.fine'),
+        art: 'locked',
+        appArt: true,
         // Minutes of the day can't tell a nap of a day or more from a short one.
         ...(until && since && until.getTime() - since.getTime() < 1440 * 60_000
           ? { ring: { from: minuteOf(since), until: minuteOf(until) } }
@@ -179,6 +195,7 @@ export function shieldCopy(
         ...asleepTitle(),
         subtitle: t('shield.limitSubtitle'),
         button: t('shield.fine'),
+        art: 'locked',
         ring: { from: 0, until: 1440 },
         // Daytime: Instagram and YouTube get "Open without Reels/Shorts" (lib/feeds/entry.ts).
         feeds: true,
@@ -191,6 +208,7 @@ export function shieldCopy(
         ...asleepTitle(),
         subtitle: t('shield.alwaysSubtitle'),
         button: t('shield.fine'),
+        art: 'sleep',
         // Feeds' own screen still says "asleep" if these words are up at bedtime (see above).
         feeds: true,
       };

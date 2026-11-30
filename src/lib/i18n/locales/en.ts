@@ -125,6 +125,9 @@ export const en = {
     imUp: 'I’m up',
     napUntil: 'Napping until {clock}.',
     napOpen: 'Napping. They wake when the nap ends.',
+    /** Block now over Instagram and TikTok, with their own picture of Loc (LocturneAppArt.swift). */
+    blockInstagram: 'Instagram is in timeout.',
+    blockTikTok: 'No TikTok. I took the music.',
     limitSubtitle: 'Daily limit used up.',
     appAsleep: 'Shh. {app} is asleep.',
     alwaysTitle: 'Shh. It’s asleep.',

@@ -109,6 +109,8 @@ export const ja: Translation = {
     imUp: '起きた',
     napUntil: '{clock}まで昼寝中。',
     napOpen: '昼寝中。終わったら起きる。',
+    blockInstagram: 'Instagramはおしおき中。',
+    blockTikTok: 'TikTokはなし。音楽はもらった。',
     limitSubtitle: '1日の上限に達した。',
     appAsleep: 'しーっ。{app}は寝てる。',
     alwaysTitle: 'しーっ。寝てる。',
