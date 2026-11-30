@@ -5,7 +5,6 @@ import { LOC_EDGE } from '@/components/loc-rim';
 import LocStage from '@/features/home/loc-stage';
 import { LOC_VIEW } from '@/features/home/loc-rig';
 import { tick } from '@/lib/haptics';
-import { playLocPoke } from '@/lib/sound';
 import { Gap } from '@/theme';
 
 /** His width, pt. The canvas spans the card, so he has its whole top edge to dash along. */
@@ -60,10 +59,9 @@ export function PaywallLoc({ plan }: { plan: 'annual' | 'monthly' }) {
   );
 }
 
-/** A poke on the paywall's Loc: one of his noises, quieter here. */
+/** A poke on the paywall's Loc. */
 function onLocTap() {
   tick();
-  playLocPoke(0.6);
 }
 
 const styles = StyleSheet.create({

@@ -44,7 +44,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { SFSymbol } from 'sf-symbols-typescript';
 
 import * as haptic from '@/lib/haptics';
-import { play, setSoundsOn, soundsOn } from '@/lib/sound';
 import { LANGUAGES, type LanguageChoice } from '@/lib/i18n/core';
 import { chooseLanguage, getLanguageChoice, systemLanguage, useT } from '@/lib/i18n/store';
 import { LEGAL_URLS } from '@/lib/links';
@@ -207,13 +206,6 @@ export function YouScreen({ onClose, onPullClose }: { onClose: () => void; onPul
   const t = useT();
   const s = useSettings();
   const [language, setLanguage] = useState<LanguageChoice>(getLanguageChoice);
-  // The app's few sounds (lib/sound.ts), on unless switched off; a tick when they come back on.
-  const [sounds, setSounds] = useState(soundsOn);
-  const toggleSounds = (on: boolean) => {
-    setSoundsOn(on);
-    setSounds(on);
-    if (on) play('tick');
-  };
   const pickLanguage = (choice: LanguageChoice) => {
     haptic.tap();
     setLanguage(choice);
@@ -262,7 +254,6 @@ export function YouScreen({ onClose, onPullClose }: { onClose: () => void; onPul
               <Section header={<Heading>{t('settings.notifications')}</Heading>}>
                 <SwitchRow icon="bell" title={t('settings.bedtimeHeadsUp')} value={s.alerts.bedtime} onChange={s.toggle('bedtime')} />
                 <SwitchRow icon="sunrise" title={t('settings.morningNudge')} value={s.alerts.morning} onChange={s.toggle('morning')} />
-                <SwitchRow icon="speaker.wave.2" title={t('settings.sounds')} value={sounds} onChange={toggleSounds} />
               </Section>
 
               {/* Its own page, as iOS's Language & Region: the iPhone's language, then each one by its own name. */}

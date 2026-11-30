@@ -12,7 +12,6 @@ import Animated, {
 
 import { Text } from '@/components/text';
 import * as haptic from '@/lib/haptics';
-import { play } from '@/lib/sound';
 
 import type { WeekReveal } from '../home/week-reveal';
 
@@ -79,7 +78,6 @@ export function StampTime({ shown, value, unit, valueStyle, unitStyle, rowStyle 
   const shake = useSharedValue(0);
   const p = useProgress(shown, reduced, 0, (sv) => sv.set(withTiming(1, { duration: STAMP_MS, easing: Easing.in(Easing.quad) })));
   useAt(shown && !reduced, LANDS_MS, () => {
-    play('thud');
     haptic.thud();
     shake.set(
       withSequence(
@@ -114,7 +112,6 @@ export function StampKicker({ shown, text, mornings, style }: { shown: boolean; 
     sv.set(withTiming(1, { duration: 340, easing: Easing.bezier(0.3, 1.4, 0.5, 1) })),
   );
   useAt(shown && counted && !reduced, KICKER_AT_MS + 260, () => {
-    play('tick', 0.8);
     haptic.tick();
   });
   const box = useAnimatedStyle(() => ({ opacity: p.get() }));
@@ -154,7 +151,6 @@ export function useWeekSounds(on: boolean, delays: { ms: number; won: boolean; t
       .filter((d) => d.won)
       .map((d) =>
         setTimeout(() => {
-          play('pop', d.today ? 1 : 0.5);
           if (d.today) haptic.thud();
           else haptic.tick();
         }, d.ms + 60),

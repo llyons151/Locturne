@@ -12,7 +12,6 @@ import { CountText } from '@/components/count-text';
 import { Text } from '@/components/text';
 import { Wordmark } from '@/components/wordmark';
 import * as haptic from '@/lib/haptics';
-import { play } from '@/lib/sound';
 import { markOutOfBedNow } from '@/lib/alarm/controller';
 import { benchLine, danceLine, pullupsLine, pushupsLine, spokenRep } from '@/lib/wake/lines';
 import { DANCE } from '@/lib/wake/dance';
@@ -527,7 +526,6 @@ export function PushupsCamera({
     if (!live) return;
     if (said.current !== null && reps > said.current) {
       haptic.tick();
-      play('tick', 0.7);
       // A rep counted: you're up, so the alarm's backup rings go (lib/alarm).
       markOutOfBedNow();
       if (!silent.current) say(spokenRep(reps, target));

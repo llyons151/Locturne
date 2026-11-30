@@ -2,7 +2,6 @@ import { useCallback } from 'react';
 import { AccessibilityInfo } from 'react-native';
 
 import * as haptic from '@/lib/haptics';
-import { play } from '@/lib/sound';
 import { proveMorning, readLock } from '@/lib/lock-controller';
 import type { LockState } from '@/lib/lock-state';
 import { askForNotifications, shouldAskForNotifications } from '@/lib/notifications';
@@ -27,7 +26,6 @@ export function useProveMorning() {
     (kind: WakeMethodShown): LockState | null => {
       if (pretend) {
         haptic.done();
-        play('chime');
         pretendWoke(kind);
         return { ...readLock(), phase: 'day' };
       }
@@ -48,8 +46,6 @@ export function useProveMorning() {
  */
 export function announceWoke(state: LockState) {
   haptic.done();
-  // The apps waking up (lib/sound.ts).
-  play('chime');
   // The control VoiceOver was on goes away with the swap; say what happened.
   AccessibilityInfo.announceForAccessibility(`I'm up. ${awakeStatus(state)}`);
   // The first proven morning is the moment to ask (GAME_PLAN); iOS shows its own prompt once.

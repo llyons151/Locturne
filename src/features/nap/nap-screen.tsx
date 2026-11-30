@@ -17,7 +17,6 @@ import { ScreenTimePicker } from '@/components/screen-time-picker';
 import { TextButton } from '@/components/buttons';
 import { askAccessAgain } from '@/lib/ask-access';
 import * as haptic from '@/lib/haptics';
-import { play } from '@/lib/sound';
 import { onLockChange, syncLock } from '@/lib/lock-controller';
 import {
   getAccess,
@@ -224,7 +223,6 @@ export function NapScreen() {
       setNow(t);
       if (nap && t >= nap.end) {
         haptic.done();
-        play('chime', 0.7);
         // Tidies up if iOS hasn't yet, and puts the shields' words back.
         if (isScreenTimeAvailable()) syncLock();
         setNap(null);
@@ -283,8 +281,6 @@ export function NapScreen() {
       setLine('napping');
       setHoldKey((k) => k + 1);
       holdNapLook(true);
-      // The apps going to sleep (lib/sound.ts): the latch and the shh.
-      play('lock');
     } catch (error) {
       refuse(error instanceof NapClockChangeError ? error.message : "iOS wouldn't start Block now. Try again in a moment.");
     } finally {

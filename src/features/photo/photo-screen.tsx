@@ -17,7 +17,6 @@ import { Wordmark } from '@/components/wordmark';
 import { SearchingOrb } from '@/components/thinking-orb';
 import { heldPhase } from '@/lib/emergency';
 import * as haptic from '@/lib/haptics';
-import { play } from '@/lib/sound';
 import { readLock, routineAt } from '@/lib/lock-controller';
 import { submitPhoto } from '@/lib/photo-proof';
 import { getBedEditRefusal } from '@/lib/bed-photo';
@@ -224,7 +223,6 @@ export function PhotoScreen({
     }
     if (setup && kept === 'asleep') return setStage({ kind: 'asleep' });
     haptic.done();
-    play('snap');
     setStage({ kind: 'passed' });
     // The setup photo just closes once it's kept: the camera said what it's for.
     setTimeout(() => (setup ? close() : wake(pretend)), PASS_HOLD);

@@ -19,7 +19,6 @@ import { useOnMoon } from '@/components/moon-surface';
 import { MotionPage, Reveal, WordsIn, type TextMotion } from '@/components/motion';
 import { useCompact } from '@/hooks/use-compact';
 import * as haptic from '@/lib/haptics';
-import { play } from '@/lib/sound';
 import { noOrphan } from '@/lib/text';
 import { CTA_HEIGHT, DISPLAY_MAX_SCALE, DisplayFont, Gap, Nocturne, Radius, Space, Type, VoiceSize } from '@/theme';
 
@@ -794,8 +793,6 @@ export function HoldButton({
     progress.value = 1;
     setPhase('done');
     haptic.done();
-    // The commitment locked in (lib/sound.ts).
-    play('lock');
     timer.current = setTimeout(onComplete, DONE_BEAT_MS);
   };
 

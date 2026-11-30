@@ -13,7 +13,6 @@ import { MOON_GONE, moonScale, moonSink, moonSinkForCentre, restingMoonDisc } fr
 import { PressScale } from '@/components/press-scale';
 import { Text } from '@/components/text';
 import * as haptic from '@/lib/haptics';
-import { play, preload } from '@/lib/sound';
 import type { WakeMethod } from '@/lib/routine';
 import Svg, { Path } from 'react-native-svg';
 
@@ -332,8 +331,6 @@ export function PayoffScreen({
     haptic.done();
     if (yelled.current) return;
     yelled.current = true;
-    // A new moon coming up: its own sound (lib/sound.ts).
-    if (riseMoon && riseMoon.id !== worn.id) play('sparkle', 0.8);
     const to = moonTo.current;
     // The moon's rise behind him, all the way to the top: quick off the edge, a long settle. The
     // page comes into focus partway in, as the moon nears the top.
@@ -383,7 +380,6 @@ export function PayoffScreen({
       setRevealed(true);
       setRevealPlay((n) => n + 1);
       haptic.done();
-      play('sparkle');
       for (const ms of FX_TAPS[fx] ?? []) setTimeout(() => !leaving.current && haptic.tap(), ms);
       if (sayKey !== null) {
         markShinyPresented(shinyMoon.id);
@@ -490,7 +486,6 @@ export function PayoffScreen({
     if (fadeIn) screen.set(withTiming(1, { duration: t.screenFadeMs, easing: Easing.inOut(Easing.quad) }));
     const bandAt = (cut ? 0 : t.screenFadeMs) + t.bandDelayMs;
     drop.set(withDelay(bandAt, withTiming(0, { duration: t.bandMs, easing: Easing.bezier(...t.band) })));
-    preload('thud', 'tick', 'pop', 'sparkle');
     const timers = [
       setTimeout(showNewMoon, bandAt),
       setTimeout(() => setYells(1), bandAt + t.yellAtMs),

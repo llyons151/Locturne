@@ -8,7 +8,6 @@ import { MOON_SHOWS_FROM, moonSink, QUIZ_RISE_MS, restingMoonDisc } from '@/comp
 import LocStage from '@/features/home/loc-stage';
 import { LEAVE_MS, LOC_VIEW, PANEL_CORNER } from '@/features/home/loc-rig';
 import { thud } from '@/lib/haptics';
-import { playLoc } from '@/lib/sound';
 import { Gap, Space } from '@/theme';
 
 import { EXIT_MS, SLIDE_IN_CURVE, SLIDE_IN_MS, SLIDE_OUT_MS, slideAnimation, Title, useLeaving } from '../ui';
@@ -65,7 +64,6 @@ const groundTop = makeMutable(-1);
 /** A tap on him here always sends him under the covers (`burrowOnTap`): the thud and his huff. */
 function onLocTap() {
   thud();
-  playLoc('loc_burrow');
 }
 
 export function BuildChapter({ title }: { title: string }) {

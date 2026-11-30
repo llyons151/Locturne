@@ -17,7 +17,6 @@ import { Segmented } from '@/components/segmented';
 import { useLock } from '@/hooks/use-lock';
 import { heldPhase } from '@/lib/emergency';
 import * as haptic from '@/lib/haptics';
-import { play } from '@/lib/sound';
 import { readLock, routineAt } from '@/lib/lock-controller';
 import type { Phase } from '@/lib/lock-state';
 import {
@@ -199,7 +198,6 @@ export function ScanScreen({ mode, header, start, onClose }: ScanScreenProps) {
       // (user 2026-10-28: Home flashed up first, then the payoff). It goes without sliding down:
       // its slide showed Home before the payoff came in over it.
       navigation.setOptions({ animation: 'none' });
-      play('beep');
       if (pretend) {
         haptic.done();
         pretendWoke('scan');
@@ -226,7 +224,6 @@ export function ScanScreen({ mode, header, start, onClose }: ScanScreenProps) {
     const result = wrong ? 'unusable' : registerScanCode({ kind: source, data: scan.data, type: scan.type });
     if (result === null) {
       haptic.done();
-      play('beep');
       // Opened from the code sheet (`/code`): back to it, where the code turns into a tick and
       // the sheet then slides down (`CodeSheet`, which hears the save from `onScanCodeChange`).
       // The camera goes at once instead of sliding down, so the tick follows the scan with no

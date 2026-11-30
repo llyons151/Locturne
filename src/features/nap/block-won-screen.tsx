@@ -13,7 +13,6 @@ import { MOON_PADS, MoonFace, moonScale, moonSink, moonSinkForCentre, moonSize, 
 import { PressScale } from '@/components/press-scale';
 import { Text } from '@/components/text';
 import * as haptic from '@/lib/haptics';
-import { play, preload } from '@/lib/sound';
 import { CTA_HEIGHT, DISPLAY_MAX_SCALE, Gap, Nocturne, NUMBER_FONT, Space, Type } from '@/theme';
 
 import { useWornMoon } from '../moons/moon-theme';
@@ -97,7 +96,6 @@ export function BlockWonScreen({ win, onDone }: { win: BlockWin; onDone: () => v
   }, [sinkTo, scaleTo]);
   const leaving = useRef(false);
   useEffect(() => {
-    if (sounds) preload('chime', 'thud');
     const to = moonTo.current;
     if (reduced) {
       moonSink.set(to.sink);
@@ -111,12 +109,10 @@ export function BlockWonScreen({ win, onDone }: { win: BlockWin; onDone: () => v
     }
     // The apps are awake: the chime as it opens, the thud as the length lands.
     if (sounds) {
-      play('chime');
       haptic.done();
     }
     const t = setTimeout(() => {
       if (!sounds) return;
-      play('thud', 0.7);
       haptic.thud();
     }, reduced ? 0 : T.stampAt + T.stampMs * 0.45);
     return () => {

@@ -14,7 +14,6 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { DanceRingView, isDanceRingViewAvailable } from 'dance-ring';
 
 import { Text } from '@/components/text';
-import { play } from '@/lib/sound';
 import { markOutOfBedNow } from '@/lib/alarm/controller';
 import { Nocturne, NUMBER_FONT } from '@/theme';
 
@@ -51,7 +50,6 @@ function useFinalTicks({ runMs, goal, met }: { runMs: number; goal: number; met:
     }
   }, [runMs]);
   useEffect(() => {
-    if (left < was.current && left > 0 && left <= 3) play('tick', 0.8);
     was.current = left;
   }, [left]);
 }
