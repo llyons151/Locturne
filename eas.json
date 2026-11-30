@@ -15,7 +15,8 @@
       "distribution": "internal",
       "env": {
         "EXPO_PUBLIC_DEV_LABS": "1",
-        "EXPO_PUBLIC_FREE_TESTING": "1"
+        "EXPO_PUBLIC_FREE_TESTING": "1",
+        "EXPO_PUBLIC_UNLIMITED_PASSES": "1"
       }
     },
     "purchases": {

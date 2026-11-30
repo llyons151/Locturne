@@ -25,8 +25,10 @@ import { emergencyUnlock, previewEmergency, type EmergencyUse } from './emergenc
 /**
  * Passes per month (decided 2026-10-14). A morning pass lasts the rest of that morning, until
  * the next bedtime; a night pass lasts the rest of the night and the morning after it.
+ * Preview builds only (`EXPO_PUBLIC_UNLIMITED_PASSES` in eas.json's preview profile) get 99, so
+ * testing never runs out; the App Store build never sets it.
  */
-export const PASSES_PER_MONTH = 2;
+export const PASSES_PER_MONTH = process.env.EXPO_PUBLIC_UNLIMITED_PASSES === '1' ? 99 : 2;
 
 /** When the passes refill, as "Dec 1": the 1st after the month of the morning `now` belongs to (they count by mornings). */
 export function passRefillDate(now: Date = new Date()): string {

@@ -27,6 +27,7 @@ import { startProgressBackup } from '@/features/moons/progress-backup';
 import { startShinyHunt } from '@/features/moons/shiny-settle';
 import { startShinyDev } from '@/features/moons/shiny-dev';
 import { useShieldLoc } from '@/features/moons/shield-loc';
+import { useBlockWonNextOpen } from '@/features/nap/block-won-next-open';
 import { useShieldMoon } from '@/features/moons/shield-moon';
 import { payoffTuning } from '@/features/wake/payoff-tuning';
 import { Nocturne } from '@/theme';
@@ -69,6 +70,7 @@ export default function RootLayout() {
   useStandingBlocks();
   useShieldMoon();
   useShieldLoc();
+  useBlockWonNextOpen();
   useScreenViews();
   return (
     <GestureHandlerRootView style={styles.root}>

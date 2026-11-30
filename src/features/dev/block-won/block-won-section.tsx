@@ -6,6 +6,7 @@ import { sym, ValueRow } from '@/components/grouped-list';
 import * as haptic from '@/lib/haptics';
 
 import { BLOCK_WON_DEFAULTS, blockLength, blockWonTuning, demoBlock, startDemoBlock } from '../../nap/block-won';
+import { armBlockWonNextOpen, blockWonNextOpenArmed } from '../../nap/block-won-next-open';
 import { pickAppState } from '../state-lab/app-states';
 
 /*
@@ -69,6 +70,18 @@ export function BlockWonSection({ Group, icon }: { Group: (props: GroupProps) =>
       >
         <ValueRow {...icon('play.circle', 'play_circle')} title="Play from the sleeping Home" value="" onPress={() => play(demo.countdownS)} last />
         <ValueRow {...icon('forward.end', 'skip_next')} title="Show it now" value="" onPress={() => play(0.6)} last />
+      </Group>
+      <Group
+        label="Next open"
+        note="Close the app (or swipe it away) and open it again: Home plays the real victory for a 2h 10m block, once, as if one just ran out."
+      >
+        <SwitchRow
+          {...icon('arrow.uturn.forward', 'redo')}
+          title="Play on next open"
+          value={blockWonNextOpenArmed()}
+          onChange={(on) => set(() => armBlockWonNextOpen(on))}
+          last
+        />
       </Group>
       <Group label="The block" note="What the made-up block was: its length, what slept, and how long Home shows it asleep before it ends.">
         <MenuRow {...icon('clock', 'schedule')} title="Length" value={demo.minutes} options={LENGTHS} onChange={(v) => set(() => (demo.minutes = v))} last />
