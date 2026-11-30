@@ -1,9 +1,11 @@
 import { router } from 'expo-router';
 
+import { clockLabel } from '../../lib/i18n/format.ts';
 import { NAP_RUN_KEY, sharedGet, sharedRemove, selectionSize, type ActiveNap } from '../../lib/screen-time.ts';
 
 /*
- * The Block now victory (user 2026-11-28, Block Now Lab V4 "Story card"): when a block runs its
+ * The Block now victory (user 2026-11-30, Block glow lab take 3: black, a blue glow climbing the
+ * screen's edges, the length over the apps waking; before it, V4 "Story card"): when a block runs its
  * whole length, the next time Home is on top it fades the victory in over itself, once. At the
  * moment the block ends if Home is open (the sleeping Home hands straight over), else on the
  * next open. A block ended early (a pass, an emergency) has no victory (`endNap` forgets it).
@@ -11,14 +13,16 @@ import { NAP_RUN_KEY, sharedGet, sharedRemove, selectionSize, type ActiveNap } f
 
 /**
  * Dev and preview: the victory's knobs (Developer → Block victory). Read each time it plays.
- * `speed` scales every timing; `moonMs` is the rise at speed 1; `moonSize` the risen moon's
- * share of the default size; `sounds` the chime, thud and haptics.
+ * `speed` scales every timing; `sounds` the haptics.
  */
-export const blockWonTuning = { speed: 1, moonMs: 1700, moonSize: 0.86, sounds: true };
+export const blockWonTuning = { speed: 1, sounds: true };
 export const BLOCK_WON_DEFAULTS = { ...blockWonTuning };
 
-/** How long the victory takes to cover Home on its way in (block-won-screen.tsx), at the current speed. */
-export const BLOCK_WON_IN_MS = 900;
+/**
+ * How long the victory's black takes to cover Home completely on its way in, at speed 1
+ * (BlockWonModule.swift `Step.cover`, and the React fallback in block-won-screen.tsx).
+ */
+export const BLOCK_WON_IN_MS = 600;
 export const blockWonInMs = () => BLOCK_WON_IN_MS / blockWonTuning.speed;
 
 /** What the victory shows. Times in ms. */
@@ -82,6 +86,15 @@ export function blockLine(win: Pick<BlockWin, 'list' | 'picks'>): string {
   if (win.picks === 1) return 'Your pick slept the whole time.';
   if (win.picks > 1) return `All ${win.picks} picks slept the whole time.`;
   return 'Your apps slept the whole time.';
+}
+
+/** "3:40 pm → 5:50 pm": the block's clock times, under the apps. */
+export function blockTimes(win: Pick<BlockWin, 'start' | 'end'>): string {
+  const clock = (ms: number) => {
+    const d = new Date(ms);
+    return clockLabel(d.getHours() * 60 + d.getMinutes());
+  };
+  return `${clock(win.start)} → ${clock(win.end)}`;
 }
 
 /** "Fri, 2:10 PM". */

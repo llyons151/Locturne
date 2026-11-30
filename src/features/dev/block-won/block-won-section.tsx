@@ -11,8 +11,8 @@ import { pickAppState } from '../state-lab/app-states';
 /*
  * Developer → Block victory (dev and preview builds): plays the Block now victory on a made-up
  * block, from the sleeping Home counting down or straight away, with every knob it has: the
- * block's length, what slept, how long Home counts down first, and the animation's speed, rise,
- * moon size and sounds. A real block plays it too: start a Block now from the Sleep button and
+ * block's length, what slept, how long Home counts down first, and the animation's speed and
+ * haptics. A real block plays it too: start a Block now from the Sleep button and
  * let it run out (15 minutes at least).
  */
 
@@ -30,14 +30,6 @@ const SLEPT: { value: Slept; label: string }[] = [
 ];
 const COUNTDOWNS = [3, 7, 15, 30, 60].map((s) => ({ value: s, label: `${s} s` }));
 const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2].map((x) => ({ value: x, label: x === 1 ? 'Normal' : `${x}×` }));
-const RISES = [1100, 1400, 1700, 2200, 3000].map((ms) => ({ value: ms, label: `${(ms / 1000).toFixed(1)} s` }));
-const SIZES = [
-  { value: 0.6, label: 'Small' },
-  { value: 0.72, label: 'Smaller' },
-  { value: 0.86, label: 'Default' },
-  { value: 1, label: 'Bigger' },
-  { value: 1.15, label: 'Big' },
-];
 
 type GroupProps = { label?: string; note?: string; children: ReactNode };
 type IconOf = (ios: Parameters<typeof sym>[0], android: Parameters<typeof sym>[1]) => { iconTint: string; icon: ReturnType<typeof sym> };
@@ -85,11 +77,9 @@ export function BlockWonSection({ Group, icon }: { Group: (props: GroupProps) =>
       </Group>
       <Group label="The animation" note="Applies from the next play, real blocks included. Speed scales every step, in and out.">
         <MenuRow {...icon('speedometer', 'speed')} title="Speed" value={blockWonTuning.speed} options={SPEEDS} onChange={(v) => set(() => (blockWonTuning.speed = v))} last />
-        <MenuRow {...icon('arrow.up.circle', 'arrow_circle_up')} title="Moon rise" value={blockWonTuning.moonMs} options={RISES} onChange={(v) => set(() => (blockWonTuning.moonMs = v))} last />
-        <MenuRow {...icon('moon.circle', 'dark_mode')} title="Moon size" value={blockWonTuning.moonSize} options={SIZES} onChange={(v) => set(() => (blockWonTuning.moonSize = v))} last />
         <SwitchRow
           {...icon('speaker.wave.2', 'volume_up')}
-          title="Sounds and haptics"
+          title="Haptics"
           value={blockWonTuning.sounds}
           onChange={(on) => set(() => (blockWonTuning.sounds = on))}
           last

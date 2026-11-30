@@ -1,6 +1,6 @@
 {
   "platforms": ["apple"],
   "apple": {
-    "modules": ["BlockedAppsModule"]
+    "modules": ["BlockedAppsModule", "BlockWonModule"]
   }
 }

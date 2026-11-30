@@ -127,7 +127,7 @@ private let selectionsKey = "familyActivitySelectionIds"
 private let appGroup =
   Bundle.main.object(forInfoDictionaryKey: "REACT_NATIVE_DEVICE_ACTIVITY_APP_GROUP") as? String
 
-private func savedSelection(id: String) -> FamilyActivitySelection? {
+func savedSelection(id: String) -> FamilyActivitySelection? {
   guard
     let all = UserDefaults(suiteName: appGroup)?.dictionary(forKey: selectionsKey),
     let encoded = all[id] as? String,

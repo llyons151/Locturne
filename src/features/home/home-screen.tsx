@@ -366,9 +366,13 @@ export function HomeScreen() {
   // A Block now by day (or on a night off) wears its own look, under anything that needs fixing:
   // the time until the apps wake over a filling track, what's asleep, and a way to add more.
   const napDay = (phase === 'day' || phase === 'off') && !!napping && !unprotected && !wakeRefused && !codeMissing;
-  const napMinutes = napping ? Math.ceil((napping.getTime() - now.getTime()) / 60_000) : 0;
   const napStart = facts.nap?.start;
-  const napProgress = napping && napStart ? (now.getTime() - napStart.getTime()) / (napping.getTime() - napStart.getTime()) : undefined;
+  // Home's clock ticks on the minute, so just after a block starts it can still read up to a
+  // minute before the start: a 15-minute block read "Apps wake in 16m" (user, 2026-11-30).
+  // The block can't have less than its start behind it, so count from whichever is later.
+  const napNow = Math.max(now.getTime(), napStart?.getTime() ?? 0);
+  const napMinutes = napping ? Math.ceil((napping.getTime() - napNow) / 60_000) : 0;
+  const napProgress = napping && napStart ? (napNow - napStart.getTime()) / (napping.getTime() - napStart.getTime()) : undefined;
   const napWho = !facts.nap
     ? 'Your apps'
     : facts.nap.list === 'night'

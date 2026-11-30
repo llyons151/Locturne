@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Block glow lab</title>
+<style>
+  /* Block now victory, five takes: Home fades out, a blue liquid glow runs round the screen's
+     edges (Apple Intelligence style, user-asked 2026-11-30, this screen only), then the block's
+     win plays. Mockups, not the app. */
+  @property --a { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+  @property --b { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+  @property --sweep { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+  @property --rise { syntax: '<percentage>'; inherits: true; initial-value: -20%; }
+  @property --w { syntax: '<length>'; inherits: true; initial-value: 30px; }
+
+  :root { color-scheme: dark; --bg: #07080c; --ink: #eef2fb; --dim: #8b93a7; --line: #1d2130;
+    --stops: #1630ff, #2a6bff, #48b6ff, #3a4dff, #1522c8, #2f8cff, #7fd4ff, #2346ff, #1630ff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif; }
+  header { padding: 28px 32px 6px; display: flex; flex-wrap: wrap; gap: 14px 32px; align-items: end; justify-content: space-between; }
+  h1 { margin: 0; font-size: 22px; letter-spacing: -0.2px; }
+  header p { margin: 4px 0 0; color: var(--dim); max-width: 680px; }
+  button.pill { background: #151925; color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; font: inherit; cursor: pointer; }
+  button.pill:hover { background: #1c2232; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 30px 22px; padding: 20px 32px 70px; }
+  figure { margin: 0; }
+  .holder { width: 100%; aspect-ratio: 390 / 844; position: relative; cursor: zoom-in; }
+  figcaption { margin-top: 12px; display: flex; gap: 10px; align-items: start; justify-content: space-between; }
+  figcaption b { font-size: 15px; }
+  figcaption span { display: block; color: var(--dim); font-size: 13px; margin-top: 2px; }
+  .focus { position: fixed; inset: 0; background: rgba(3,4,8,.92); display: none; align-items: center; justify-content: center; z-index: 10; cursor: zoom-out; }
+  .focus.open { display: flex; }
+  .focus .holder { width: min(430px, 46vh); cursor: zoom-out; }
+
+  /* ---------- the phone (390 × 844 pt, scaled by zoom) ---------- */
+  .screen { position: absolute; left: 0; top: 0; width: 390px; height: 844px; border-radius: 54px; overflow: hidden; background: #000; transform-origin: 0 0; isolation: isolate;
+    font-family: -apple-system, "SF Pro Display", system-ui, sans-serif; color: #fff; }
+  .island { position: absolute; left: 50%; top: 11px; width: 124px; height: 36px; margin-left: -62px; background: #000; border-radius: 20px; z-index: 50; }
+  .sky { position: absolute; inset: 0; background: url(/assets/moons/bluehour-sky.webp) center / cover; }
+
+  /* Home, sleeping under the block, as it is the moment it ends. */
+  .home { position: absolute; inset: 0; transition: opacity .55s ease, filter .55s ease; }
+  .home .kicker { position: absolute; top: 118px; width: 100%; text-align: center; font-size: 17px; font-weight: 600; color: rgba(255,255,255,.72); }
+  .home .big { position: absolute; top: 140px; width: 100%; text-align: center; font-size: 92px; font-weight: 700; letter-spacing: -3px; font-variant-numeric: tabular-nums; }
+  .home .meter { position: absolute; top: 262px; left: 28px; right: 28px; display: flex; gap: 5px; justify-content: center; }
+  .home .meter i { width: 4px; height: 26px; border-radius: 2px; background: rgba(255,255,255,.9); }
+  .home .who { position: absolute; top: 312px; width: 100%; text-align: center; font-size: 15px; color: rgba(255,255,255,.62); }
+  .home .moon { position: absolute; left: 50%; bottom: -150px; width: 430px; margin-left: -215px; }
+  .home .tabs { position: absolute; bottom: 30px; left: 0; right: 0; display: flex; justify-content: center; gap: 18px; }
+  .home .tabs i { width: 58px; height: 58px; border-radius: 50%; background: rgba(10,14,30,.72); }
+  .moon-img { display: block; width: 100%; }
+
+  /* Everything else fades: words, Loc's spot, tabs. The sky sinks to near-black so the glow reads. */
+  .dark { position: absolute; inset: 0; background: #02030a; opacity: 0; transition: opacity .7s ease; }
+  .s-fade .home { opacity: 0; filter: blur(6px); }
+  .s-fade .dark { opacity: .97; }
+
+  /* ---------- the edge glow ---------- */
+  .glow { position: absolute; inset: 0; pointer-events: none; z-index: 20; opacity: 0; transition: opacity .9s ease; --w: 30px; }
+  .glow .g { position: absolute; inset: 0; }
+  .glow .g i { position: absolute; inset: 0; border-radius: 54px; padding: var(--rw);
+    background: conic-gradient(from var(--ang), var(--stops));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+  .glow .wide { filter: blur(22px); opacity: .8; --rw: var(--w); --ang: var(--a); }
+  .glow .mid { filter: blur(9px); opacity: .9; --rw: calc(var(--w) * .38); --ang: var(--b); }
+  .glow .line { filter: blur(.8px); opacity: .85; --rw: 2.5px; --ang: var(--a); }
+  .glow { animation: turnA 5.5s linear infinite, turnB 8s linear infinite reverse, breathe 3.6s ease-in-out infinite; }
+  @keyframes turnA { to { --a: 360deg; } }
+  @keyframes turnB { from { --b: 360deg; } to { --b: 0deg; } }
+  @keyframes breathe { 0%,100% { --w: 18px; } 50% { --w: 28px; } }
+  .s-glow .glow { opacity: 1; }
+
+  /* Shared end: a big number, lines coming into focus, Done 40 pt off the bottom. */
+  .stage { position: absolute; inset: 0; z-index: 30; }
+  .focusin { opacity: 0; filter: blur(12px); transform: translateY(10px); transition: opacity .7s ease, filter .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+  .on .focusin, .focusin.on { opacity: 1; filter: blur(0); transform: none; }
+  .kick { font-size: 17px; font-weight: 600; color: rgba(255,255,255,.7); text-align: center; }
+  .num { font-size: 88px; font-weight: 700; letter-spacing: -3.5px; white-space: nowrap; text-align: center; font-variant-numeric: tabular-nums; line-height: 1; }
+  .num small { font-size: 46px; letter-spacing: -1px; margin-left: 2px; color: rgba(255,255,255,.85); }
+  .line1 { font-size: 17px; color: rgba(255,255,255,.75); text-align: center; line-height: 1.4; }
+  .times { font-size: 15px; color: rgba(255,255,255,.5); text-align: center; font-variant-numeric: tabular-nums; }
+  .done { position: absolute; left: 24px; right: 24px; bottom: 40px; height: 58px; border-radius: 29px; background: #fff; color: #000; font-size: 18px; font-weight: 600; display: grid; place-items: center; }
+  .apps { display: flex; justify-content: center; gap: 14px; }
+  .app { width: 58px; height: 58px; border-radius: 15px; display: grid; place-items: center; font-weight: 700; font-size: 22px; color: #fff; position: relative;
+    background: #262a36; filter: grayscale(1) brightness(.55); transform: scale(.9); transition: filter .5s ease, transform .55s cubic-bezier(.3,1.6,.5,1); }
+  .app.awake { filter: none; transform: scale(1); }
+  .app[data-c="ig"] { background: linear-gradient(45deg,#f9a63b,#e1306c 55%,#8a3ab9); }
+  .app[data-c="tt"] { background: #111; box-shadow: inset 0 0 0 1px #333; }
+  .app[data-c="yt"] { background: #f00; }
+  .app[data-c="x"] { background: #000; box-shadow: inset 0 0 0 1px #333; }
+
+  /* ---- take 1: Sweep: the glow draws itself round the edge from the island, then the count runs up ---- */
+  .t-sweep .glow { -webkit-mask: conic-gradient(from 0deg at 50% 50%, #000 calc(var(--sweep) - 25deg), transparent var(--sweep)); mask: conic-gradient(from 0deg at 50% 50%, #000 calc(var(--sweep) - 25deg), transparent var(--sweep)); --sweep: 0deg; }
+  .t-sweep.s-glow .glow { --sweep: 400deg; transition: opacity .2s ease, --sweep 1.9s cubic-bezier(.55,.05,.35,1); }
+  .t-sweep .flash { position: absolute; inset: 0; z-index: 21; pointer-events: none; opacity: 0; }
+  .t-sweep .flash .g i { --rw: 60px; }
+  .t-sweep.s-closed .flash { animation: flashOut 1.1s ease-out forwards; }
+  @keyframes flashOut { 0% { opacity: 0; } 18% { opacity: .9; } 100% { opacity: 0; } }
+  .t-sweep .block { position: absolute; top: 250px; left: 0; right: 0; display: grid; gap: 10px; }
+
+  /* ---- take 2: Moonrise: glow swells in all at once, the moon rises from Home's edge, the length stamps ---- */
+  .t-moon .glow { --w: 0px; }
+  .t-moon.s-glow .glow { animation: turnA 5.5s linear infinite, turnB 8s linear infinite reverse, swell 1.6s cubic-bezier(.2,.8,.2,1) forwards, breathe 3.6s 1.6s ease-in-out infinite; }
+  @keyframes swell { 0% { --w: 0px; } 45% { --w: 70px; } 100% { --w: 22px; } }
+  .t-moon .moonr { position: absolute; left: 50%; width: 430px; margin-left: -215px; top: 844px; transform: translateY(-150px) scale(1); transform-origin: 50% 50%; transition: transform 1.5s cubic-bezier(.33,0,.2,1); z-index: 25; }
+  .t-moon.s-moon .moonr { transform: translateY(-850px) scale(.4); }
+  .t-moon .block { position: absolute; top: 360px; left: 0; right: 0; display: grid; gap: 10px; }
+  .t-moon .num { transform: scale(1.18); opacity: 0; filter: blur(10px); transition: transform .55s cubic-bezier(.2,.9,.25,1.25), opacity .3s ease, filter .4s ease; }
+  .t-moon.s-stamp .num { transform: none; opacity: 1; filter: none; }
+
+  /* ---- take 3: Wake-up: the glow rises up both sides from the bottom and meets at the island; the apps wake one by one ---- */
+  .t-rise .glow { -webkit-mask: linear-gradient(to top, #000 var(--rise), transparent calc(var(--rise) + 18%)); mask: linear-gradient(to top, #000 var(--rise), transparent calc(var(--rise) + 18%)); --rise: -20%; }
+  .t-rise.s-glow .glow { --rise: 100%; transition: opacity .2s ease, --rise 1.6s cubic-bezier(.5,0,.3,1); }
+  .t-rise .ripple { position: absolute; left: 50%; top: 29px; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; z-index: 22; opacity: 0;
+    background: radial-gradient(circle, rgba(160,220,255,.55), rgba(60,120,255,.18) 45%, transparent 70%); }
+  .t-rise.s-meet .ripple { animation: ripple 1.2s ease-out forwards; }
+  @keyframes ripple { 0% { opacity: 1; transform: scale(.5); } 100% { opacity: 0; transform: scale(14); } }
+  .t-rise .block { position: absolute; top: 236px; left: 0; right: 0; display: grid; gap: 14px; }
+
+  /* ---- take 4: Pull-in: the edge glow collapses into a ring round the number, holds, then throws back out to the edges ---- */
+  .t-ring .ring { position: absolute; left: 50%; top: 360px; width: 290px; height: 290px; margin: -145px 0 0 -145px; z-index: 21; opacity: 0; transform: scale(2.9); pointer-events: none;
+    animation: turnA 5.5s linear infinite, turnB 8s linear infinite reverse; }
+  .t-ring .ring .g { position: absolute; inset: 0; }
+  .t-ring .ring .g i { position: absolute; inset: 0; border-radius: 50%; padding: var(--rw); background: conic-gradient(from var(--ang), var(--stops));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+  .t-ring .ring .wide { filter: blur(22px); --rw: 26px; --ang: var(--a); }
+  .t-ring .ring .mid { filter: blur(7px); --rw: 9px; --ang: var(--b); }
+  .t-ring .ring .line { filter: blur(.6px); --rw: 2px; --ang: var(--a); opacity: .9; }
+  .t-ring.s-pull .glow { opacity: 0; transition: opacity .5s ease; }
+  .t-ring.s-pull .ring { animation: turnA 5.5s linear infinite, turnB 8s linear infinite reverse, pullIn .9s cubic-bezier(.6,0,.25,1) forwards; }
+  @keyframes pullIn { 0% { opacity: 0; transform: scale(2.9); } 30% { opacity: 1; } 100% { opacity: 1; transform: scale(1); } }
+  .t-ring.s-throw .ring { animation: turnA 5.5s linear infinite, turnB 8s linear infinite reverse, throwOut 1s cubic-bezier(.3,0,.2,1) forwards; }
+  @keyframes throwOut { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(3.4); } }
+  .t-ring.s-throw .glow { opacity: 1; transition: opacity .5s .35s ease; }
+  .t-ring .block { position: absolute; top: 300px; left: 0; right: 0; display: grid; gap: 8px; }
+  .t-ring .num { opacity: 0; transform: scale(.85); transition: opacity .5s ease, transform .7s cubic-bezier(.2,.9,.25,1.2); }
+  .t-ring.s-num .num { opacity: 1; transform: none; }
+  .t-ring .below { position: absolute; top: 560px; left: 0; right: 0; display: grid; gap: 8px; }
+
+  /* ---- take 5: Unlock: the glow beats inward twice, on the third the lock springs open and becomes the card ---- */
+  .t-lock.s-beat .glow { animation: turnA 5.5s linear infinite, turnB 8s linear infinite reverse, beat 1.9s ease-in-out forwards; }
+  @keyframes beat { 0% { --w: 24px; } 14% { --w: 70px; } 30% { --w: 24px; } 46% { --w: 90px; } 64% { --w: 24px; } 80% { --w: 120px; } 100% { --w: 30px; } }
+  .t-lock.s-open .glow { animation: turnA 5.5s linear infinite, turnB 8s linear infinite reverse, breathe 3.6s ease-in-out infinite; }
+  .t-lock .lock { position: absolute; left: 50%; top: 300px; width: 96px; margin-left: -48px; z-index: 25; transition: transform .6s cubic-bezier(.4,0,.2,1), opacity .5s ease; }
+  .t-lock .lock svg { display: block; width: 100%; overflow: visible; }
+  .t-lock .lock .shackle { transform-origin: 74px 40px; transition: transform .45s cubic-bezier(.3,1.7,.5,1); }
+  .t-lock.s-beat .lock { animation: thump 1.9s ease-in-out; }
+  @keyframes thump { 0%,30%,64%,100% { transform: scale(1); } 14% { transform: scale(1.06); } 46% { transform: scale(1.09); } 80% { transform: scale(1.13); } }
+  .t-lock.s-open .lock .shackle { transform: translateY(-14px) rotate(28deg); }
+  .t-lock.s-card .lock { transform: translateY(-110px) scale(.5); opacity: 0; }
+  .t-lock .card { position: absolute; left: 28px; right: 28px; top: 228px; border-radius: 30px; padding: 30px 20px 26px; z-index: 26;
+    background: rgba(18,24,48,.55); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1);
+    display: grid; gap: 10px; opacity: 0; transform: scale(.92) translateY(14px); filter: blur(8px); transition: opacity .6s ease, transform .7s cubic-bezier(.2,.9,.25,1.1), filter .6s ease; }
+  .t-lock.s-card .card { opacity: 1; transform: none; filter: none; }
+  .t-lock .card .num { font-size: 72px; white-space: nowrap; }
+  .t-lock .card hr { border: 0; height: 1px; background: rgba(255,255,255,.1); margin: 8px 4px; }
+  .t-lock .card .apps .app { width: 46px; height: 46px; border-radius: 12px; font-size: 18px; }
+
+  /* ---- take 6: Black (user 2026-11-30): no glow. Everything but Home's moon fades to black; the moon stays
+     resting at the bottom; up top the length takes "They're up."'s place over the apps waking. ---- */
+  .t-black .glow { display: none; }
+  .t-black.s-fade .dark { opacity: 1; }
+  .t-black .moonstay { position: absolute; left: 50%; bottom: -150px; width: 430px; margin-left: -215px; }
+  .t-black .block { position: absolute; top: 200px; left: 0; right: 0; display: grid; gap: 14px; }
+
+  .end { opacity: 0; transition: opacity .6s ease; }
+  .s-end .end { opacity: 1; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Block victory: blue edge glow</h1>
+    <p>Five takes. Each one starts on Home the moment a 2h 10m block ends: Home fades away, a blue liquid glow runs round the screen's edges, then the win plays. Click a phone to see it big; it replays when opened.</p>
+  </div>
+  <button class="pill" id="all">Replay all</button>
+</header>
+<main class="grid" id="grid"></main>
+<div class="focus" id="focus"></div>
+
+<template id="phone">
+  <div class="screen">
+    <div class="sky"></div>
+    <div class="home">
+      <div class="kicker">Apps wake in</div>
+      <div class="big">0m</div>
+      <div class="meter"></div>
+      <div class="who">Instagram, TikTok, YouTube and X asleep</div>
+      <div class="moon"><img class="moon-img" src="/assets/moons/bluehour-moon.webp" alt="" /></div>
+      <div class="tabs"><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="dark"></div>
+    <div class="glow"><div class="g wide"><i></i></div><div class="g mid"><i></i></div><div class="g line"><i></i></div></div>
+    <div class="stage"></div>
+    <div class="island"></div>
+  </div>
+</template>
+
+<script>
+const APPS = `<div class="app" data-c="ig">I</div><div class="app" data-c="tt">T</div><div class="app" data-c="yt">▶</div><div class="app" data-c="x">X</div>`;
+const GLOW_LAYERS = `<div class="g wide"><i></i></div><div class="g mid"><i></i></div><div class="g line"><i></i></div>`;
+const DONE = `<div class="done end">Done</div>`;
+
+const TAKES = [
+  {
+    id: 'black', name: '6 · Black (new)', note: 'No glow. Everything but the moon fades to black; the moon stays where Home rests it. Up top: the block\'s length, then the apps wake one by one.',
+    stage: `<div class="moonstay"><img class="moon-img" src="/assets/moons/bluehour-moon.webp" alt="" /></div>
+      <div class="block"><div class="kick focusin k">Blocked for</div><div class="num focusin n">2h 10m</div>
+      <div class="apps focusin a" style="margin-top:20px">${APPS}</div>
+      <div class="times focusin t" style="margin-top:8px">3:40 pm → 5:50 pm</div></div>${DONE}`,
+    steps: [[500, 's-fade'], [1300, '.k'], [1500, '.n'], [1800, '.a'], [2150, 'wake'], [3100, '.t'], [3400, 's-end']],
+  },
+  {
+    id: 'sweep', name: '1 · Sweep', note: 'The glow draws itself round the edge from the island, flashes as the loop closes, then the time counts up.',
+    stage: `<div class="flash">${GLOW_LAYERS}</div>
+      <div class="block"><div class="kick focusin k">Blocked for</div><div class="num" data-count="130">0<small>m</small></div>
+      <div class="line1 focusin l">Instagram, TikTok, YouTube and X<br>are awake.</div><div class="times focusin t">3:40 pm → 5:50 pm</div></div>${DONE}`,
+    steps: [[500, 's-fade'], [1100, 's-glow'], [2950, 's-closed'], [3000, 'count'], [3250, '.k'], [4300, '.l'], [4600, '.t'], [5000, 's-end']],
+  },
+  {
+    id: 'moon', name: '2 · Moonrise', note: 'The glow swells in all at once and settles thin; the moon rises off Home\'s edge and the length stamps under it.',
+    stage: `<div class="moonr"><img class="moon-img" src="/assets/moons/bluehour-moon.webp" alt="" /></div>
+      <div class="block"><div class="num">2h 10m</div>
+      <div class="line1 focusin l">Two hours and ten minutes, done.</div><div class="times focusin t">Your apps are back.</div></div>${DONE}`,
+    steps: [[500, 's-fade'], [1000, 's-glow'], [1250, 's-moon'], [2350, 's-stamp'], [2800, '.l'], [3100, '.t'], [3500, 's-end']],
+  },
+  {
+    id: 'rise', name: '3 · Wake-up', note: 'The glow climbs both sides from the bottom and meets at the island in a ripple; then each sleeping app wakes, one by one.',
+    stage: `<div class="ripple"></div>
+      <div class="block"><div class="kick focusin k">2h 10m blocked</div><div class="num focusin n" style="font-size:64px;letter-spacing:-2px">They're up.</div>
+      <div class="apps focusin a" style="margin-top:20px">${APPS}</div>
+      <div class="times focusin t" style="margin-top:8px">3:40 pm → 5:50 pm</div></div>${DONE}`,
+    steps: [[500, 's-fade'], [1000, 's-glow'], [2450, 's-meet'], [2700, '.k'], [2900, '.n'], [3150, '.a'], [3500, 'wake'], [4500, '.t'], [4800, 's-end']],
+  },
+  {
+    id: 'ring', name: '4 · Pull-in', note: 'The edge glow gathers, collapses into a ring round the number, then throws itself back out to the edges.',
+    stage: `<div class="ring">${GLOW_LAYERS}</div>
+      <div class="block"><div class="kick focusin k">Blocked for</div><div class="num">2h 10m</div></div>
+      <div class="below"><div class="line1 focusin l">Instagram, TikTok, YouTube and X<br>are awake.</div><div class="times focusin t">3:40 pm → 5:50 pm</div></div>${DONE}`,
+    steps: [[500, 's-fade'], [1000, 's-glow'], [2300, 's-pull'], [2900, 's-num'], [3000, '.k'], [3600, 's-throw'], [3900, '.l'], [4200, '.t'], [4500, 's-end']],
+  },
+  {
+    id: 'lock', name: '5 · Unlock', note: 'The glow beats inward twice in time with the lock; on the third beat it springs open and turns into the block\'s card.',
+    stage: `<div class="lock"><svg viewBox="0 0 96 110"><path class="shackle" d="M24 50V34a24 24 0 0 1 48 0v16" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+        <rect x="8" y="48" width="80" height="60" rx="16" fill="#fff"/></svg></div>
+      <div class="card"><div class="kick">Blocked for</div><div class="num">2h 10m</div><div class="times">3:40 pm → 5:50 pm</div><hr><div class="apps">${APPS}</div></div>${DONE}`,
+    steps: [[500, 's-fade'], [1000, 's-glow'], [1300, 's-beat'], [2830, 's-open'], [3350, 's-card'], [3400, 'wake'], [4300, 's-end']],
+  },
+];
+
+const grid = document.getElementById('grid');
+const focus = document.getElementById('focus');
+const tpl = document.getElementById('phone');
+
+function buildPhone(take) {
+  const node = tpl.content.firstElementChild.cloneNode(true);
+  node.classList.add('t-' + take.id);
+  node.querySelector('.meter').innerHTML = '<i></i>'.repeat(44);
+  node.querySelector('.stage').innerHTML = take.stage;
+  return node;
+}
+
+function fit(holder) {
+  const s = holder.querySelector('.screen');
+  s.style.transform = `scale(${holder.clientWidth / 390})`;
+}
+
+function play(screen, take) {
+  (screen._timers ?? []).forEach(clearTimeout);
+  screen._timers = [];
+  screen.className = 'screen t-' + take.id;
+  screen.querySelectorAll('.on, .awake').forEach((e) => e.classList.remove('on', 'awake'));
+  const count = screen.querySelector('[data-count]');
+  if (count) count.innerHTML = '0<small>m</small>';
+  void screen.offsetWidth;
+  for (const [at, what] of take.steps) {
+    screen._timers.push(setTimeout(() => {
+      if (what === 'count') return countUp(count, +count.dataset.count, 1100);
+      if (what === 'wake') return screen.querySelectorAll('.app').forEach((a, i) => screen._timers.push(setTimeout(() => a.classList.add('awake'), i * 180)));
+      if (what.startsWith('.')) return screen.querySelector(what).classList.add('on');
+      screen.classList.add(what);
+    }, at));
+  }
+}
+
+function countUp(el, total, ms) {
+  let t0 = null;
+  const tick = (t) => {
+    t0 ??= t;
+    const p = Math.min(1, Math.max(0, (t - t0) / ms));
+    const v = Math.round(total * (1 - Math.pow(1 - p, 3)));
+    const h = Math.floor(v / 60), m = v % 60;
+    el.innerHTML = h ? `${h}h <span style="margin-left:-4px"></span>${m}m` : `${m}<small>m</small>`;
+    if (p < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+const phones = [];
+for (const take of TAKES) {
+  const fig = document.createElement('figure');
+  const holder = document.createElement('div');
+  holder.className = 'holder';
+  const screen = buildPhone(take);
+  holder.append(screen);
+  fig.append(holder);
+  const cap = document.createElement('figcaption');
+  cap.innerHTML = `<div><b>${take.name}</b><span>${take.note}</span></div>`;
+  const btn = document.createElement('button');
+  btn.className = 'pill'; btn.textContent = 'Replay';
+  btn.onclick = () => play(screen, take);
+  cap.append(btn);
+  fig.append(cap);
+  grid.append(fig);
+  holder.onclick = () => openFocus(take);
+  phones.push({ holder, screen, take });
+}
+
+function openFocus(take) {
+  focus.innerHTML = '';
+  const holder = document.createElement('div');
+  holder.className = 'holder';
+  const screen = buildPhone(take);
+  holder.append(screen);
+  focus.append(holder);
+  focus.classList.add('open');
+  fit(holder);
+  play(screen, take);
+}
+focus.onclick = () => { focus.classList.remove('open'); focus.innerHTML = ''; };
+document.addEventListener('keydown', (e) => e.key === 'Escape' && focus.onclick());
+
+const fitAll = () => phones.forEach((p) => fit(p.holder));
+addEventListener('resize', fitAll);
+fitAll();
+const playAll = () => phones.forEach((p) => play(p.screen, p.take));
+document.getElementById('all').onclick = playAll;
+playAll();
+</script>
+</body>
+</html>

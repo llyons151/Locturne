@@ -96,7 +96,8 @@
     "cut-studio": "node tools/cut-studio/server.mjs",
     "slides": "node tools/slides/server.mjs",
     "i18n:catalogs": "node tools/i18n/build-catalogs.mjs",
-    "glow-lab": "node tools/glow-lab/server.mjs"
+    "glow-lab": "node tools/glow-lab/server.mjs",
+    "block-glow-lab": "node tools/block-glow-lab/server.mjs"
   },
   "private": true,
   "reanimated": {
