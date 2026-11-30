@@ -704,8 +704,8 @@ export const SHIELD_MOON_KEY = 'locturne.shieldMoon';
 const STEP_SYMBOLS = new Set([METHOD_SYMBOL.steps, METHOD_SYMBOL.downtime]);
 
 function shieldConfig({ title, subtitle, button, icon, ring, titleNoApp, feeds }: ShieldText) {
-  // Shield 100's "Method ring" (user 2026-11-28): solid near-black (no frost: it made the shield
-  // lag, 2026-11-20). At night the worn moon sits in a ring that fills as the block runs out, with
+  // Shield 100's "Method ring" (user 2026-11-28): near-black on iOS's thickest dark
+  // blur (the lighter frost was dropped 2026-11-20 as laggy; with no style iOS blurs white). At night the worn moon sits in a ring that fills as the block runs out, with
   // the time left ahead of the subtitle (LocturneShieldRing.swift). In the morning the method's
   // symbol sits in a dark disc, ringed by the steps so far on step mornings: the ring fills from
   // `ringDone`, which "I'm up" writes (`locturneShowMorningProgress`), so it starts empty.
@@ -718,6 +718,10 @@ function shieldConfig({ title, subtitle, button, icon, ring, titleNoApp, feeds }
     primaryButtonLabel: button,
     ...(ring ? { ringFromMinutes: ring.from, ringUntilMinutes: ring.until } : {}),
     ...(icon ? { methodRing: STEP_SYMBOLS.has(icon) ? 'steps' : 'plain' } : {}),
+    // iOS always blurs behind a shield and only tints that blur with `backgroundColor`. With no style
+    // it picks its own material, white in Light Mode, so the black shield came out white with
+    // white words (phone, 2026-11-30). The thickest dark material keeps it black.
+    backgroundBlurStyle: 19 as const, // UIBlurEffect.Style.systemThickMaterialDark
     backgroundColor: { red: 11, green: 11, blue: 12 },
     // The morning's is its wake-up method's icon (`METHOD_SYMBOL` in shield-copy.ts). Otherwise the
     // worn moon's icon; the extension falls back to the symbol if the file can't be read.
