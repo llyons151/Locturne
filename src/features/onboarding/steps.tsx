@@ -521,7 +521,7 @@ export function renderStep(ctx: StepContext): StepView {
       const choose = (value: (typeof ALARM_CHOICES)[number]['value']) => {
         set('alarm', value);
         // A taste, not the whole preview (user 2026-11-29).
-        previewAlarmSound(value, 1500);
+        previewAlarmSound(value, 3500);
       };
       return {
         body: (

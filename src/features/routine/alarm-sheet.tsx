@@ -18,7 +18,7 @@ import { alarmHomeNow } from './alarm-tile';
 import { gridStyles as styles } from './method-sheet';
 
 /** How long a tap plays the sound (user 2026-11-29). */
-const TASTE_MS = 1500;
+const TASTE_MS = 3500;
 
 /** Each sound's symbol on its square (SF Symbol, Material name for Android and the web); a sound the list gains later gets a speaker. */
 const ICON: Record<string, Symbol> = {
@@ -40,7 +40,7 @@ type Pick = AlarmSoundId | 'off';
 /**
  * The alarm (docs/ALARMS.md), opened from its tile on the Routine tab: the method grid's look
  * (method-sheet.tsx), one square per sound and Off last, just over Done (user 2026-11-29). A sound's
- * tap picks it, turns the alarm on and plays 1.5 seconds of it; Off turns it off. The picked one is
+ * tap picks it, turns the alarm on and plays 3.5 seconds of it; Off turns it off. The picked one is
  * filled moon-white. It saves as it goes.
  */
 export function AlarmSheet() {
