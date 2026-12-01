@@ -197,6 +197,7 @@ export const en = {
     NSLocationWhenInUseUsageDescription:
       'While Locturne is open, it shows you on the map and checks you’ve reached the place you picked for your mornings. It never uses your location in the background.',
     NSMotionUsageDescription: 'Locturne checks your steps each morning to wake your apps. That’s all it uses motion for.',
+    NSAlarmKitUsageDescription: 'Locturne rings at your morning start, so you can get up and wake your apps.',
     NSPhotoLibraryAddUsageDescription: 'Locturne saves your morning card to Photos when you choose Save Image.',
   },
 };

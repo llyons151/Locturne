@@ -20,7 +20,6 @@ import { type NotificationPermission } from '@/lib/notifications';
 import { type Offers, type PurchaseTarget } from '@/lib/purchases';
 import { getScanEditRefusal, type ScanCode } from '@/lib/scan';
 import { methodInUse } from '@/lib/scan-code';
-import { previewAlarmSound, stopAlarmPreview } from '@/lib/alarm/preview';
 import { MAX_NIGHT, MIN_NIGHT, nightTooLong, nightTooShort, type WakeMethod } from '@/lib/routine';
 import type { Night } from '@/lib/lock-state';
 import { DisplayFont, Gap, Nocturne, Space, Type, VoiceSize } from '@/theme';
@@ -29,10 +28,10 @@ import {
   WORST_TIME,
   BUILD,
   feelingOffer,
+  AGE,
   FOUND,
   FOUNDER,
   LIGHT_OFFER_HEADLINE,
-  ALARM_CHOICES,
   methodChoices,
   morningGoals,
   methodCopy,
@@ -129,8 +128,6 @@ export type StepContext = {
   askScreenTime: (then: () => void) => void;
   /** iOS's Motion & Fitness prompt if it hasn't been answered, then `then` (the method page). */
   askMotion: (then: () => void) => void;
-  /** Saves the alarm pick; a sound brings up iOS's alarm prompt first. Then `then` (the alarm page). */
-  askAlarm: (then: () => void) => void;
   /** Try again after a refusal: asks once more, then carries on with what the button was doing. */
   retryScreenTime: () => void;
   /** Moves on without access or apps: `armed` asks for both after the purchase. */
@@ -270,6 +267,17 @@ export function renderStep(ctx: StepContext): StepView {
         // Terms of Use and Privacy Policy links Apple asks for (3.1.2).
       };
     }
+
+    case 'age':
+      // Second, on the sunk moon like `pain`. The paywall reads it: under 18 gets the Ask a parent path.
+      return {
+        ...moonQuestion(
+          'How old are you?',
+          <Options options={AGE} value={answers.age} onChoose={(value) => set('age', value)} tone="moon" />,
+          { risen: false },
+        ),
+        ...replyButton(answers.age !== undefined),
+      };
 
     case 'pain':
       // On the sunk moon: rising it here would bob it down again for the times.
@@ -514,47 +522,6 @@ export function renderStep(ctx: StepContext): StepView {
           </Ready>
         ),
       };
-
-    case 'alarm': {
-      // A tap plays the sound, like the Clock app's list (Routine → Alarm → Sound does the same).
-      const pick = answers.alarm;
-      const choose = (value: (typeof ALARM_CHOICES)[number]['value']) => {
-        set('alarm', value);
-        // A taste, not the whole preview (user 2026-11-29).
-        previewAlarmSound(value, 3500);
-      };
-      return {
-        body: (
-          <View style={page.top}>
-            <Title>Want me as your alarm?</Title>
-            <Body style={styles.sub}>{`I ring at ${formatWhen(answers.wake)}, even on Silent.`}</Body>
-            <View style={styles.methodOptions}>
-              <Options options={ALARM_CHOICES} value={pick === 'none' ? undefined : pick} onChoose={choose} tone="moon" dense />
-            </View>
-          </View>
-        ),
-        footer: (
-          <PrimaryButton
-            // A sound brings up iOS's alarm prompt next: Continue (App Review 5.1.1(iv)).
-            label={editing ? 'Save' : !pick || pick === 'none' ? 'Next' : 'Continue'}
-            disabled={!pick || pick === 'none'}
-            busy={ctx.asking ? ASKING_APPLE : undefined}
-            onPress={() => ctx.askAlarm(next)}
-          />
-        ),
-        // Their own alarm, or not sure yet: no alarm, and the Routine turns it on any time.
-        secondary: editing ? undefined : (
-          <TextButton
-            label="Skip"
-            onPress={() => {
-              set('alarm', 'none');
-              stopAlarmPreview();
-              next();
-            }}
-          />
-        ),
-      };
-    }
 
     case 'tomorrow': {
       // A place still to set up gets its map next (user, 2026-10-26). A scan code doesn't any more:

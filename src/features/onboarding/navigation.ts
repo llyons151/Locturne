@@ -14,6 +14,10 @@ import type { Answers } from './content.ts';
  */
 export const STEPS = [
   'hello',
+  // Age second (user 2026-11-30, docs/reports/Why installs dont convert.md): ~60% of paywall viewers were
+  // 13–17 and teens can't start a trial without a parent (Ask to Buy), so the paywall needs to know before
+  // it asks. Second, not ninth, so the early quitters' age is known too.
+  'age',
   // Which pain is theirs (docs/ONBOARDING_BRANCHES.md): the order and words from here on lean
   // toward it. Same mechanism, same setup for every answer.
   'pain',
@@ -28,8 +32,8 @@ export const STEPS = [
   // `overall`'s: when it gets them worst, which picks the end of the night it leads with.
   'worst-time',
   'nights-per-week',
-  // `time-back` and `age` cut 2026-11-29 (docs/ONBOARDING_FUNNEL_2026-11-29.md): each quiz screen
-  // cost a person or two and neither set anything up. The reveal counts an adult life without an age.
+  // `time-back` cut 2026-11-29 (docs/ONBOARDING_FUNNEL_2026-11-29.md): each quiz screen cost a person or
+  // two. `age` was cut with it, then moved to second place on 11-30 (above).
   // Attribution inside the quiz, so non-buyers answer it too and nothing passive sits between
   // the deal and the price (docs/PAYWALL_PRIMING.md, 2026-10-26).
   'found',
@@ -38,9 +42,8 @@ export const STEPS = [
   // Straight after the bad news, so "now let's fix it" lands while it stings (user 2026-10-26).
   'build',
   'method',
-  // The alarm (user 2026-11-29): Locturne rings at the morning start, a sound or none. Its button
-  // brings up iOS's alarm prompt. Before the demo, so the morning shown is the one they just set.
-  'alarm',
+  // The alarm page (2026-11-29) was cut 2026-11-30: a Skip before iOS's alarm prompt is App Review
+  // 5.1.1(iv). The alarm is off by default and set up only in Routine → Alarm.
   // See it: the demo shows tomorrow morning. The 20-step walk after it was cut (2026-10-26).
   // Its Set it up opens the code setup or the place map first, for a scan or place morning.
   'tomorrow',
@@ -89,7 +92,7 @@ const BRANCH_QUIZ: Record<Pain, StepId[]> = {
 export function stepsFor(pain: Pain | undefined): StepId[] {
   const quiz = BRANCH_QUIZ[pain ?? 'all'];
   const from = STEPS.indexOf('nights-per-week') + 1;
-  return ['hello', 'pain', ...quiz, ...STEPS.slice(from)];
+  return ['hello', 'age', 'pain', ...quiz, ...STEPS.slice(from)];
 }
 
 /** The quiz questions asked on the risen moon: everything after the times, through `found`. */

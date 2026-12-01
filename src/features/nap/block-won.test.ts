@@ -72,6 +72,24 @@ test('a block ended early (a pass) has no victory', async () => {
   assert.equal(dueBlockWin(), null);
 });
 
+test('a block escaped by turning Screen Time access off has no victory', async () => {
+  await block(60);
+  clock(at(14, 30));
+  // What getProtection notes when it finds access off (screen-time.ts `noteAccessOff`).
+  st.sharedSet('locturne.accessOffAt', Date.now());
+  clock(at(15, 30));
+  assert.equal(dueBlockWin(), null);
+  assert.equal(openBlockWon(), false);
+});
+
+test('access seen off before the block began keeps its victory', async () => {
+  clock(at(13, 0));
+  st.sharedSet('locturne.accessOffAt', Date.now());
+  await block(60);
+  clock(at(15, 30));
+  assert.ok(dueBlockWin());
+});
+
 test('lengths read like the timer', () => {
   assert.equal(blockLength(45 * 60_000), '45m');
   assert.equal(blockLength(3 * 3_600_000), '3h');

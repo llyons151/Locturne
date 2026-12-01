@@ -20,7 +20,6 @@ import { applyReelFrame } from '@/lib/reel-frame';
 import { startPurchases } from '@/lib/purchases-start';
 import { setAppRemovalWriter } from '@/lib/screen-time';
 import { startStreak } from '@/features/home/streak-start';
-import { startWidgetSync } from '@/lib/widget-state';
 import { checkStepCounter } from '@/lib/step-counter';
 import { MOONS_BG } from '@/features/moons/moon-collection';
 import { startProgressBackup } from '@/features/moons/progress-backup';
@@ -55,8 +54,6 @@ startShinyHunt();
 if (__DEV__ || process.env.EXPO_PUBLIC_DEV_LABS === '1') startShinyDev();
 // The morning streak, saved past the proofs list's 30 (lib/streak.ts). After the backup brought its copy back.
 startStreak();
-// The widgets' timeline, written on every lock change (lib/widget-state.ts; targets/LocturneWidget).
-startWidgetSync();
 
 /**
  * The tabs always sit under a deep-linked screen (`locturne://wake` from a Shortcut, say):

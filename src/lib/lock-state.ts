@@ -78,6 +78,12 @@ export type LockState = {
   stepsRemaining: number;
   /** The morning `now` belongs to, as YYYY-MM-DD. */
   morningKey: string;
+  /**
+   * That morning needs no wake-up: proven, freed by a pass, or held nothing (empty list, not armed in
+   * time, a night that never ran). True at night too, where `phase` still says `night`: the alarm
+   * reads it so a freed morning doesn't ring (docs/ALARM_AUDIT_2026-11-30.md #2, #8).
+   */
+  morningUnlocked?: boolean;
   /** When the schedule next crosses a boundary (morning start or bedtime). */
   nextChange: Date;
 };
@@ -278,6 +284,7 @@ export function getLockState(
     blockNowUntil: session ? session.end : null,
     stepsRemaining: phase === 'morning' ? Math.max(0, settings.stepGoal - facts.steps) : 0,
     morningKey: morning.key,
+    morningUnlocked: active ? unlocked : true,
     nextChange: night && phase !== 'day' ? window.end : nightBefore(now, settings, offset + 1).start,
   };
 }

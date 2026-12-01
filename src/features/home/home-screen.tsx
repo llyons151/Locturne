@@ -63,7 +63,7 @@ import { useWakeAccess } from './use-wake-access';
 import { wakeAccessHero, wakeFixLabel } from './wake-access-words';
 import { useHomeMock } from '../dev/state-lab/app-states';
 import { useNapLookHeld } from '../nap/nap-hold';
-import { blockWonInMs, openBlockWon } from '../nap/block-won';
+import { blockRunEnd, blockWonInMs, openBlockWon } from '../nap/block-won';
 import { MockBar, MockSwipe } from '../dev/state-lab/mock-bar';
 import { pretendMethod, pretendNightEnd, useWakePreview } from '../dev/wake-lab/wake-preview';
 import { weekDays } from './week';
@@ -679,9 +679,13 @@ function usePayoff(proof: MorningProof | null, live: boolean) {
  */
 function useBlockWon(until: Date | null, kind: 'real' | 'demo' | null, readClock: () => void, visit: number) {
   const focused = useIsFocused();
-  const end = until?.getTime() ?? 0;
+  const until_ = until?.getTime() ?? 0;
   useEffect(() => {
     if (!focused || !kind) return;
+    // A real block's own end, as the victory judges it (`dueBlockWin`), not the lock's: iOS may end the
+    // block up to 2 minutes early and clear the lock's end with it, which left no timer for the
+    // victory still to come (bug sweep 2026-11-30 #4).
+    const end = kind === 'real' ? (blockRunEnd() ?? until_) : until_;
     const open = () => {
       // Home's clock to now, so it's awake under the victory, not a minute behind: once the
       // victory has covered it (`blockWonInMs`), or Home would visibly jump to awake first.
@@ -700,7 +704,7 @@ function useBlockWon(until: Date | null, kind: 'real' | 'demo' | null, readClock
     return () => clearTimeout(t);
     // readClock is a fresh function each render; the clock it sets is the same.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [focused, kind, end, visit]);
+  }, [focused, kind, until_, visit]);
 }
 
 /**

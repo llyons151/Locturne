@@ -1,3 +1,4 @@
+import { syncRehearsalRing } from '@/lib/alarm/controller';
 import { readLock, syncLock } from '@/lib/lock-controller';
 import { getRoutine, isWakeMethod, type WakeMethod } from '@/lib/routine';
 import { methodInUse } from '@/lib/scan-code';
@@ -58,7 +59,7 @@ export async function rehearse(method: WakeMethod, quick = false, now = new Date
     const words = shieldCopy('morning', wakeAt(end));
     return method === 'downtime' ? { ...words, subtitle: `Walk ${DOWNTIME_STEPS} steps, then tap I’m up to start a 1-min timer.` } : words;
   };
-  return startRehearsal({
+  const started = await startRehearsal({
     method,
     stepGoal: method === 'downtime' ? DOWNTIME_STEPS : routine.stepGoal,
     night: (end) => shieldCopy('night', wakeAt(end)),
@@ -67,6 +68,9 @@ export async function rehearse(method: WakeMethod, quick = false, now = new Date
     quick,
     now,
   });
+  // The alarm, if it's on, rings at this rehearsal's morning like a real one (user 2026-11-30).
+  await syncRehearsalRing(now).catch(() => {});
+  return started;
 }
 
 /**
@@ -76,6 +80,8 @@ export async function rehearse(method: WakeMethod, quick = false, now = new Date
  */
 export function resumeRehearsal(now = new Date()): void {
   const r = getRehearsal();
+  // Its ring: set if missed, cancelled once it's over (`syncRehearsalRing`).
+  syncRehearsalRing(now).catch(() => {});
   if (!r) return;
   if (r.wonAt !== undefined) {
     finishRehearsal(now);

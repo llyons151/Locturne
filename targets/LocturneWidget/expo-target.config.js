@@ -1,6 +1,6 @@
 /** @type {import('@kingstinct/expo-apple-targets/build/config-plugin').ConfigFunction} */
-// Locturne's widgets (user 2026-11-28): the Lock Screen line and the nightstand (StandBy) one.
-// They read the lock's timeline the app writes to the App Group (src/lib/widget-state.ts).
+// Holds only the alarm's Live Activity (AlarmKit needs one). The Lock Screen and StandBy widgets
+// were removed 2026-11-30; same target and bundle id, so the signing profiles still match.
 module.exports = () => ({
   type: 'widget',
   name: 'LocturneWidget',

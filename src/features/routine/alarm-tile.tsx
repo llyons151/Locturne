@@ -5,7 +5,7 @@ import { Pressable, View } from 'react-native';
 
 import { Card, sym } from '@/components/grouped-list';
 import { Text } from '@/components/text';
-import { alarmHome, getAlarmPrefs } from '@/lib/alarm/controller';
+import { alarmAccessLost, alarmHome, getAlarmPrefs } from '@/lib/alarm/controller';
 import type { AlarmPrefs } from '@/lib/alarm/plan';
 import { alarmSound } from '@/lib/alarm/sounds';
 import { ALARMS_READY } from '@/lib/alarm/flag';
@@ -41,7 +41,8 @@ export function useAlarmPrefs(): AlarmPrefs {
  */
 export function AlarmTile({ prefs, morningStart, locked }: { prefs: AlarmPrefs; morningStart: number; locked: boolean }) {
   const at = clockParts(morningStart);
-  const on = prefs.on;
+  // Permission turned off in Settings: it can't ring, so it says Off (bug sweep 2026-11-30 #2).
+  const on = prefs.on && !alarmAccessLost();
   const sound = alarmSound(prefs.sound).label;
   const body = (
     <>

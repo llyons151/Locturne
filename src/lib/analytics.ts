@@ -55,6 +55,8 @@ export type Events = {
   purchase_started: { target: string; page: string };
   purchase_result: { target: string; page: string; status: 'purchased' | 'pending' | 'failed' | 'cancelled' };
   restore_result: { found: boolean; step: string };
+  /** Under 18 on the plans page tapped "Ask a parent": `shared` once the share sheet sent it somewhere. */
+  ask_parent: { result: 'shared' | 'dismissed' | 'failed'; plan: string };
   night_armed: { status: string; reason: string | null; now: boolean };
 
   /* The app, after onboarding: retention and whether the product works */

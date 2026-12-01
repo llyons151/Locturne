@@ -48,6 +48,8 @@ function play(countdownS: number) {
 }
 
 export function BlockWonSection({ Group, icon }: { Group: (props: GroupProps) => ReactNode; icon: IconOf }) {
+  // Reads the armed flag from the App Group each render (a redraw after a switch), never cached.
+  'use no memo';
   const [, redraw] = useState(0);
   const set = (change: () => void) => {
     haptic.tap();

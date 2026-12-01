@@ -176,6 +176,7 @@ export const ja: Translation = {
     NSLocationWhenInUseUsageDescription:
       'Locturneを開いている間、地図上に現在地を表示し、朝の場所に着いたかを確認します。バックグラウンドで位置情報を使うことはありません。',
     NSMotionUsageDescription: 'Locturneは毎朝、アプリを起こすために歩数を確認します。モーションの使い道はそれだけです。',
+    NSAlarmKitUsageDescription: '朝の開始時刻にLocturneが鳴ります。起きてアプリを目覚めさせましょう。',
     NSPhotoLibraryAddUsageDescription: '「画像を保存」を選ぶと、Locturneが朝のカードを写真に保存します。',
   },
 };

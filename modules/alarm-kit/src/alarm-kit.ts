@@ -8,7 +8,16 @@ import { requireOptionalNativeModule } from 'expo';
 export type AlarmAuth = 'authorized' | 'denied' | 'notDetermined' | 'unsupported';
 
 /** One ring: a fixed date (ms since 1970) for a morning, and the sound file in the app bundle. */
-export type RingSpec = { kind: 'main' | 'backup'; at: number; morningKey: string; title: string; sound?: string };
+export type RingSpec = {
+  kind: 'main' | 'backup';
+  at: number;
+  morningKey: string;
+  title: string;
+  sound?: string;
+  /** Set by the wall clock instead of `at` (relative schedule): follows a time zone change. Both or neither. */
+  wallHour?: number;
+  wallMinute?: number;
+};
 
 type Native = {
   isSupported(): boolean;

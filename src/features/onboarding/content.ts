@@ -20,7 +20,6 @@ import {
   DEFAULT_BENCH_GOAL,
   type WakeMethod,
 } from '@/lib/routine';
-import { ALARM_SOUNDS, type AlarmSoundId } from '@/lib/alarm/sounds';
 import { minutesLabel } from '@/lib/wake/downtime';
 import { getMorningPlace } from '@/lib/place-spot';
 import { getScanCode } from '@/lib/scan-code';
@@ -69,8 +68,6 @@ export type Answers = {
   apps: string[];
   /** How they prove they're up (`method`). A skip leaves 200 steps. */
   method?: WakeMethod;
-  /** `alarm`: the sound Locturne rings with at the morning start, or `none` (they keep their own). */
-  alarm?: AlarmSoundId | 'none';
   plan: 'annual' | 'monthly';
   /** Works nights: the schedule is a block window, not a sleep window. */
   shift?: boolean;
@@ -97,12 +94,12 @@ export { PAINS, STEPS, stepsFor, type Pain, type StepId } from './navigation';
 export function chaptersFor(pain: Pain | undefined): StepId[][] {
   const steps = stepsFor(pain);
   const at = (step: StepId) => steps.indexOf(step);
-  // `pain` and the four after it are the first chapter: the times and the branch's own end of
-  // the night. `pain` is the same page on every branch, so it can open the bar before one is picked.
-  const first = at('pain');
+  // `age`, `pain` and the four after it are the first chapter: the times and the branch's own end of
+  // the night. `age` and `pain` are the same pages on every branch, so they open the bar before one is picked.
+  const first = at('age');
   return [
-    steps.slice(first, first + 5),
-    steps.slice(first + 5, at('reveal') + 1),
+    steps.slice(first, first + 6),
+    steps.slice(first + 6, at('reveal') + 1),
     steps.slice(at('method'), at('commit') + 1),
   ];
 }
@@ -268,17 +265,8 @@ export const FOUND: Choice<string>[] = [
  * The quiz's buttons are the person's reply to him, not "Continue" (Gentler Streak, Focus
  * Friend, Duolingo's "I'm committed"). Shown once an answer is picked.
  */
-/**
- * `alarm`'s choices (a tap plays it). Skip keeps their own alarm. Five, the most the page fits on
- * an SE: two loud, three absurd (docs/reports/Viral absurd alarm sounds.md); the Routine has all of them.
- */
-const ONBOARDING_ALARMS: AlarmSoundId[] = ['firebell', 'dracula', 'wakey', 'diva', 'siren'];
-export const ALARM_CHOICES: Choice<AlarmSoundId>[] = ALARM_SOUNDS.filter((s) => ONBOARDING_ALARMS.includes(s.id)).map((s) => ({
-  label: s.label,
-  value: s.id,
-}));
-
 export const REPLY_BUTTON: Partial<Record<StepId, string>> = {
+  age: 'That’s right.',
   pain: 'That’s the one.',
   'night-feel': 'That’s me.',
   'worst-time': 'That’s when.',
@@ -301,6 +289,29 @@ export const OFFER_HEADLINES: Record<string, string> = {
 };
 
 /** For people who barely use their phone in bed: the pitch is mornings, not a cost. */
+/** Under 18 (`AGE`'s "Under 18"): the plans page gets the Ask a parent path. Unknown age is treated as an adult. */
+export function isMinor(age: number | undefined): boolean {
+  return age !== undefined && age < 18;
+}
+
+/**
+ * What "Ask a parent" sends (DRAFT, for the founder's voice pass). Written for the parent, not in Loc's voice:
+ * what it is, what it costs, and the two ways it gets paid for a teen's Apple Account. Ask to Buy is the real
+ * request (the plans button sends it, docs/reports/Why installs dont convert.md); this is for teens who aren't
+ * on a family plan, or whose parent needs to know what they're approving.
+ */
+export function parentMessage({ trialDays, price, per, url }: { trialDays: number | null; price: string; per: 'year' | 'month'; url: string | null }): string {
+  const cost = trialDays ? `${trialDays} days free, then ${price}/${per}` : `${price}/${per}`;
+  return [
+    'Can you help me get Locturne? It puts my apps to sleep at bedtime and won’t wake them until I’m out of bed in the morning.',
+    `${cost}, cancel anytime.`,
+    'If we’re on Family Sharing, I tap Ask on my phone and you approve it on yours. If not, you can add me to Family Sharing, or put an Apple Gift Card on my Apple Account.',
+    url,
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+}
+
 export const LIGHT_OFFER_HEADLINE = 'Mornings, then. Mine too.';
 
 /**

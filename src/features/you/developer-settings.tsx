@@ -35,6 +35,7 @@ import { devEarnAll, devEarnNext, devForgetMoons, devSeedHistory, devSeedRunHist
 import { armMoonSim, isMoonSimArmed } from '@/features/moons/moon-sim';
 import { DEFAULT_MOON, getWornMoon, useMoon } from '@/features/moons/moon-theme';
 import { replaceProgressBackup } from '@/features/moons/progress-backup';
+import { ShieldSkyMaker, shieldSkyOff, shieldSkyOn } from '@/features/moons/shield-sky';
 import { devCatchAllShinies, devCatchShiny, devResetShiny } from '@/features/moons/shiny-store';
 import { setShinyNext, shinyNextOn } from '@/features/moons/shiny-dev';
 import { MOONS } from '@/features/moons/moon-data';
@@ -193,6 +194,9 @@ export function DeveloperSettings() {
   const [reelFrame, setReel] = useState(getReelFrame);
   const [tracking, setTracking] = useState(getTrackingEngine);
   const [shinyNext, setShinyNextState] = useState(shinyNextOn);
+  // The block screen behind Home's sky: on once its picture is made (features/moons/shield-sky.tsx).
+  const [skyOn, setSkyOn] = useState(shieldSkyOn);
+  const [makingSky, setMakingSky] = useState(false);
   const flipShiny = (part: 'payoff' | 'onOpen') => {
     haptic.tap();
     setShinyNext({ [part]: !shinyNextOn()[part] });
@@ -238,6 +242,41 @@ export function DeveloperSettings() {
 
       {/* The Block now victory on a made-up block, with all its knobs (features/dev/block-won). */}
       <BlockWonSection Group={Group} icon={icon} />
+
+      {/* Home's sky behind the block screen, as a test: iOS may not show it (features/moons/shield-sky.tsx). */}
+      {isScreenTimeAvailable() ? (
+        <Group
+          label="Block screen"
+          note={
+            makingSky
+              ? 'Drawing the sky…'
+              : "Puts Home's sky and your moon behind the block screen. Apple only lets a block screen have a colour, so this turns the picture into one, and iOS may still show it black. Made for this phone's screen with the moon you're wearing now: switch it off and on again after changing moons. Test the lock to see it."
+          }
+        >
+          <SwitchRow
+            {...icon('photo', 'image')}
+            title="Home's sky behind it"
+            value={skyOn || makingSky}
+            onChange={(on) => {
+              haptic.tap();
+              if (on) setMakingSky(true);
+              else {
+                shieldSkyOff();
+                setSkyOn(false);
+              }
+            }}
+            last
+          />
+        </Group>
+      ) : null}
+      <ShieldSkyMaker
+        make={makingSky}
+        onDone={(ok) => {
+          setMakingSky(false);
+          setSkyOn(ok);
+          if (!ok) Alert.alert("Couldn't draw the sky", 'The block screen stays black.');
+        }}
+      />
 
       {/* Every screen the App Store set needs, made up and opened in one tap (features/dev/screenshots). */}
       <Fold title="Screenshot pages">

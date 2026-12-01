@@ -6,7 +6,7 @@ import { Linking, Pressable, View } from 'react-native';
 import { sym, type Symbol } from '@/components/grouped-list';
 import { Text } from '@/components/text';
 import { closeSleepSheet } from '@/features/nap/sleep-sheet';
-import { getAlarmPrefs, setAlarmOn, setAlarmSound } from '@/lib/alarm/controller';
+import { alarmAccessLost, getAlarmPrefs, setAlarmOn, setAlarmSound } from '@/lib/alarm/controller';
 import { previewAlarmSound, stopAlarmPreview } from '@/lib/alarm/preview';
 import { ALARM_SOUNDS, type AlarmSoundId } from '@/lib/alarm/sounds';
 import * as haptic from '@/lib/haptics';
@@ -47,9 +47,10 @@ export function AlarmSheet() {
   const home = alarmHomeNow();
   const [picked, setPicked] = useState<Pick>(() => {
     const prefs = getAlarmPrefs();
-    return prefs.on ? prefs.sound : 'off';
+    return prefs.on && !alarmAccessLost() ? prefs.sound : 'off';
   });
-  const [denied, setDenied] = useState(false);
+  // Turned off in Settings since it was set: says so from the start.
+  const [denied, setDenied] = useState(alarmAccessLost);
   // The morning start the Routine tab shows (an edit waiting for bedtime included), else the routine in force.
   const { at: shown } = useLocalSearchParams<{ at?: string }>();
   const at = clockParts(shown !== undefined && Number.isFinite(Number(shown)) ? Number(shown) : getRoutine().morningStart);

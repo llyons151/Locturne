@@ -177,6 +177,7 @@ export const de: Translation = {
     NSLocationWhenInUseUsageDescription:
       'Solange Locturne offen ist, zeigt es dich auf der Karte und prüft, ob du den Ort für deine Morgen erreicht hast. Im Hintergrund nutzt es deinen Standort nie.',
     NSMotionUsageDescription: 'Locturne prüft jeden Morgen deine Schritte, um deine Apps zu wecken. Nur dafür nutzt es Bewegungsdaten.',
+    NSAlarmKitUsageDescription: 'Locturne klingelt zu Beginn deines Morgens, damit du aufstehst und deine Apps weckst.',
     NSPhotoLibraryAddUsageDescription: 'Locturne sichert deine Morgenkarte in Fotos, wenn du Bild sichern wählst.',
   },
 };

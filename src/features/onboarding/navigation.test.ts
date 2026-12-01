@@ -212,9 +212,9 @@ test('a permission callback cannot advance a different visit at the same stack d
 });
 
 describe('the pain branches (ONBOARDING_BRANCHES §5.1)', () => {
-  /** Walks a whole branch: answers `pain` on screen 2, then Continue to the end. */
+  /** Walks a whole branch: past `age` on screen 2, answers `pain` on screen 3, then Continue to the end. */
   const walk = (pain: (typeof PAINS)[number]) => {
-    let nav = run(startNav('hello', initialAnswers), next, set({ pain }));
+    let nav = run(startNav('hello', initialAnswers), next, next, set({ pain }));
     for (let i = 0; currentStep(nav) !== 'armed'; i++) {
       assert.ok(i < STEPS.length, `${pain} never reached the end`);
       nav = navigate(nav, next);
@@ -235,8 +235,8 @@ describe('the pain branches (ONBOARDING_BRANCHES §5.1)', () => {
     assert.equal(toPaywall('overall'), base + 1, 'worst-time');
   });
 
-  test('the question comes right after hello, before the times', () => {
-    for (const pain of PAINS) assert.deepEqual(stepsFor(pain).slice(0, 2), ['hello', 'pain']);
+  test('age then the question come right after hello, before the times', () => {
+    for (const pain of PAINS) assert.deepEqual(stepsFor(pain).slice(0, 3), ['hello', 'age', 'pain']);
   });
 
   test('each branch asks its own end of the night first, and only its own feeling question', () => {
@@ -265,7 +265,7 @@ describe('the pain branches (ONBOARDING_BRANCHES §5.1)', () => {
   });
 
   test('Back to the question and a different pick carries on in the new order', () => {
-    let nav = run(startNav('hello', initialAnswers), next, set({ pain: 'night' }), next, next, next);
+    let nav = run(startNav('hello', initialAnswers), next, next, set({ pain: 'night' }), next, next, next);
     assert.equal(currentStep(nav), 'night-minutes');
     nav = run(nav, back, back, back);
     assert.equal(currentStep(nav), 'pain');
@@ -290,9 +290,9 @@ describe('the pain branches (ONBOARDING_BRANCHES §5.1)', () => {
 
 test('restored on hello: the quiz is skipped, the setup isn’t', () => {
   // `QUIZ_ONLY` in onboarding-flow.tsx.
-  const quiz = ['pain', 'morning-minutes', 'night-minutes', 'night-feel', 'worst-time', 'nights-per-week', 'found', 'reveal', 'build', 'founder', 'offer', 'plans'] as const;
+  const quiz = ['age', 'pain', 'morning-minutes', 'night-minutes', 'night-feel', 'worst-time', 'nights-per-week', 'found', 'reveal', 'build', 'founder', 'offer', 'plans'] as const;
   const skip = [...quiz];
   const path = ['bedtime'];
   while (path.at(-1) !== 'commit') path.push(nextStep(path.at(-1) as never, skip));
-  assert.deepEqual(path, ['bedtime', 'wake', 'method', 'alarm', 'tomorrow', 'apps', 'commit']);
+  assert.deepEqual(path, ['bedtime', 'wake', 'method', 'tomorrow', 'apps', 'commit']);
 });

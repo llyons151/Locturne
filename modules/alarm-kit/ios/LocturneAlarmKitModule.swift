@@ -63,6 +63,9 @@ struct LocturneRingSpec: Record {
   @Field var morningKey: String = ""
   @Field var title: String = "Morning"
   @Field var sound: String? = nil
+  /// Set: rung by the wall clock (the next time it shows this), so it follows a time zone change.
+  @Field var wallHour: Int? = nil
+  @Field var wallMinute: Int? = nil
 }
 
 public class LocturneAlarmKitModule: Module {
@@ -211,9 +214,17 @@ public class LocturneAlarmKitModule: Module {
       tintColor: Color(red: 0.93, green: 0.96, blue: 0.98)
     )
     let sound: AlertConfiguration.AlertSound = spec.sound.map { .named($0) } ?? .default
+    // The next morning's rings go by the wall clock (alarm/plan.ts `wallClockFor`): a flight west
+    // overnight still rings at 7:00 local. The rest are fixed dates, re-planned when the app opens.
+    let schedule: Alarm.Schedule
+    if let hour = spec.wallHour, let minute = spec.wallMinute {
+      schedule = .relative(Alarm.Schedule.Relative(time: Alarm.Schedule.Relative.Time(hour: hour, minute: minute), repeats: .never))
+    } else {
+      schedule = .fixed(Date(timeIntervalSince1970: spec.at / 1000))
+    }
     return AlarmManager.AlarmConfiguration(
       countdownDuration: nil,
-      schedule: .fixed(Date(timeIntervalSince1970: spec.at / 1000)),
+      schedule: schedule,
       attributes: attributes,
       secondaryIntent: LocturneImUpIntent(alarmID: id.uuidString),
       sound: sound

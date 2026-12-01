@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 
 import { clockLabel } from '../../lib/i18n/format.ts';
-import { NAP_RUN_KEY, sharedGet, sharedRemove, selectionSize, type ActiveNap } from '../../lib/screen-time.ts';
+import { accessOffSince, NAP_RUN_KEY, sharedGet, sharedRemove, selectionSize, type ActiveNap } from '../../lib/screen-time.ts';
 
 /*
  * The Block now victory (user 2026-11-30, Block glow lab take 3: black, a blue glow climbing the
@@ -32,7 +32,19 @@ export type BlockWin = { start: number; end: number; list: ActiveNap['list']; pi
 export function dueBlockWin(now = Date.now()): BlockWin | null {
   const run = sharedGet<ActiveNap>(NAP_RUN_KEY);
   if (!run || typeof run.end !== 'number' || now < run.end) return null;
+  // Screen Time access seen off since it started: the apps were open for some of it, so no victory
+  // (bug sweep 2026-11-30 #5). Turning access off lifts the shields without `endNap` forgetting it.
+  if (accessOffSince(run.start)) {
+    sharedRemove(NAP_RUN_KEY);
+    return null;
+  }
   return { ...run, picks: run.list === 'block' ? selectionSize('block') : 0 };
+}
+
+/** When the block whose victory is still to show ends (ms), shown yet or not; null when there's none. */
+export function blockRunEnd(): number | null {
+  const run = sharedGet<ActiveNap>(NAP_RUN_KEY);
+  return run && typeof run.end === 'number' ? run.end : null;
 }
 
 /** The victory is on screen: it never opens again for this block. */

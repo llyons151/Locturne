@@ -81,7 +81,13 @@ func buildShield(placeholders: [String: String?], config: [String: Any]?)
   CFPreferencesAppSynchronize(kCFPreferencesCurrentApplication)
 
   if let config = config {
-    let backgroundColor = getColor(color: config["backgroundColor"] as? [String: Double])
+    // Developer test (2026-11-30): Home's sky as the background. A shield takes only a colour, so the
+    // picture becomes one (`UIColor(patternImage:)`), tiled from the top left at one pixel a point
+    // (features/moons/shield-sky.tsx). Unproven: iOS may drop it. A missing file keeps the plain colour.
+    let backgroundColor = (config["locturneBackgroundImage"] as? String)
+      .flatMap { loadImageFromAppGroupDirectory(relativeFilePath: $0) }
+      .map { UIColor(patternImage: $0) }
+      ?? getColor(color: config["backgroundColor"] as? [String: Double])
 
     // "Shh. {applicationOrDomainDisplayName} is asleep.": iOS can leave the name out, and the
     // placeholder would then show as written, so those shields fall back to `titleNoApp`.

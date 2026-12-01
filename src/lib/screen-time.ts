@@ -706,6 +706,8 @@ export const LIMIT_SHIELD = 'locturne-limit';
 export const SHIELD_MOON_KEY = 'locturne.shieldMoon';
 /** The version of Loc's block-screen pictures copied into the app group (features/moons/shield-loc.ts), once they're all there. */
 export const SHIELD_LOC_KEY = 'locturne.shieldLoc';
+/** Developer test: Home's sky as the block screen's background, its file in the app group (features/moons/shield-sky.tsx). */
+export const SHIELD_SKY_KEY = 'locturne.shieldSky';
 /** A picture's file name in the app group. */
 export const shieldArtFile = (art: ShieldArt, version: number) => `shield-loc-${version}-${art}.png`;
 
@@ -732,6 +734,7 @@ function shieldConfig({ title, subtitle, button, icon, ring, titleNoApp, feeds, 
   const artVersion = art ? sharedGet<number>(SHIELD_LOC_KEY) : null;
   const artFile = art && artVersion ? shieldArtFile(art, artVersion) : null;
   const moonIcon = icon || artFile ? null : sharedGet<string>(SHIELD_MOON_KEY);
+  const sky = sharedGet<string>(SHIELD_SKY_KEY);
   return {
     title,
     // Night titles name the app (shield 100 no. 100, on #96's black); this one is for when iOS gives no name.
@@ -753,6 +756,8 @@ function shieldConfig({ title, subtitle, button, icon, ring, titleNoApp, feeds, 
     // white words (phone, 2026-11-30). The thickest dark material keeps it black.
     backgroundBlurStyle: 19 as const, // UIBlurEffect.Style.systemThickMaterialDark
     backgroundColor: { red: 0, green: 0, blue: 0 },
+    // Developer test: Home's sky drawn as the colour (`UIColor(patternImage:)`); black if it can't be read.
+    ...(sky ? { locturneBackgroundImage: sky } : {}),
     // The morning's is its wake-up method's icon (`METHOD_SYMBOL` in shield-copy.ts). Otherwise the
     // worn moon's icon; the extension falls back to the symbol if the file can't be read.
     iconSystemName: icon ?? 'moon.zzz.fill',

@@ -4,20 +4,22 @@
 
 import { SymbolView } from 'expo-symbols';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, Share, StyleSheet, View } from 'react-native';
+import * as StoreReview from 'expo-store-review';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Reveal } from '@/components/motion';
 import { Text } from '@/components/text';
 
-import { PrimaryButton } from '@/components/buttons';
+import { PrimaryButton, TextButton } from '@/components/buttons';
+import { track } from '@/lib/analytics';
 import * as haptic from '@/lib/haptics';
 import { LEGAL_URLS } from '@/lib/links';
 import { perMonth, type Offer } from '@/lib/purchases';
 import { shortMonthDay, trialTimeline } from '@/lib/trial-notice';
 import { Gap, Nocturne, Space, Type, VoiceSize } from '@/theme';
 
-import { methodCopy, painHeadline, plansHeadline } from '../content';
+import { isMinor, methodCopy, painHeadline, parentMessage, plansHeadline } from '../content';
 import { formatWhen, leadFor, weeklyAmount, weeklyParts } from '../estimate';
 import type { StepContext, StepView } from '../steps';
 import { Body, page, Voice } from '../ui';
@@ -99,6 +101,11 @@ export function plansStep(ctx: StepContext): StepView {
   const plan = answers.plan;
   const trialPlan = plan === 'annual' && trialDays !== null;
   // The billed price is the line right under the button (Calm, Cal AI), not on it.
+  // Under 18 (user 2026-11-30): the same button as everyone, since a teen with their own way to pay just buys.
+  // With Ask to Buy on (Apple's default under 18) the purchase becomes a request on the parent's phone, and a
+  // pending result is handled in onboarding-flow (`Waiting for approval`). "Under 18? Ask a parent" under the
+  // terms sends the parent a message, for teens who aren't on a family plan (one line: user 2026-11-30, less text).
+  const minor = isMinor(answers.age);
   const cta = trialPlan ? 'Try free and subscribe' : 'Subscribe';
   // One line under the button (user 2026-11-05): the billed price after the trial (Apple 3.1.2), then the
   // Terms, Privacy and Restore links under it, small, like the reference.
@@ -182,17 +189,37 @@ export function plansStep(ctx: StepContext): StepView {
     ),
     // Calm's pairing (user 2026-10-27): the button says try free, the price sits right under it.
     footer: (
-      <UnderCta>
+      <UnderCta extra={minor ? ASK_PARENT_HEIGHT : 0}>
         <PrimaryButton label={cta} disabled={busy} onPress={() => buy(plan)} />
         <View style={styles.underCta}>
           <Text style={styles.underCtaText} numberOfLines={3}>
             {terms}
           </Text>
+          {minor ? (
+            <TextButton
+              lead="Under 18?"
+              label="Ask a parent"
+              onPress={() =>
+                textParent(plan, plan === 'monthly' ? { trialDays: null, price: monthly, per: 'month' } : { trialDays, price: annual, per: 'year' })
+              }
+            />
+          ) : null}
           <LegalLinks restore={ctx.restorePurchases} />
         </View>
       </UnderCta>
     ),
   };
+}
+
+/** The share sheet with `parentMessage`, so a teen can send it by Messages, WhatsApp, anything. */
+async function textParent(plan: string, cost: Omit<Parameters<typeof parentMessage>[0], 'url'>): Promise<void> {
+  const message = parentMessage({ ...cost, url: StoreReview.storeUrl() ?? null });
+  try {
+    const result = await Share.share({ message });
+    track('ask_parent', { result: result.action === Share.sharedAction ? 'shared' : 'dismissed', plan });
+  } catch {
+    track('ask_parent', { result: 'failed', plan });
+  }
 }
 
 /** "Free until Dec 4. I'll remind you Dec 2. Then $59.99/year, auto-renews. Cancel anytime." */
@@ -283,15 +310,17 @@ export function declinedStep(ctx: StepContext): StepView {
 const UNDER_ROOM = Space.xl;
 /** The two small lines under the button (no links: user 2026-10-27), with their gap above. */
 const UNDER_HEIGHT = Space.s + 2 * 15;
+/** The "Text a parent" line under 18 adds under the terms. */
+const ASK_PARENT_HEIGHT = 36;
 
 /**
  * The button where every page has it, with the price lines hung below it in the bottom space.
  * A phone without a home bar has less of that space, so there the button lifts just enough.
  */
-function UnderCta({ children }: { children: ReactNode }) {
+function UnderCta({ children, extra = 0 }: { children: ReactNode; extra?: number }) {
   const insets = useSafeAreaInsets();
   const room = UNDER_ROOM + Math.max(insets.bottom, Space.l);
-  return <View style={{ marginBottom: Math.max(0, UNDER_HEIGHT - room) }}>{children}</View>;
+  return <View style={{ marginBottom: Math.max(0, UNDER_HEIGHT + extra - room) }}>{children}</View>;
 }
 
 /**

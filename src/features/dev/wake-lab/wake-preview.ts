@@ -5,6 +5,7 @@ import { nightInto } from '@/lib/lock-state';
 import { devPutBackProofs, devWinMorning, type MorningProof } from '@/lib/morning-proof';
 import { getRoutine, isWakeMethod, type WakeMethod } from '@/lib/routine';
 import { nextBedtime, syncLock } from '@/lib/lock-controller';
+import { syncRehearsalRing } from '@/lib/alarm/controller';
 import { armRehearsalTimerEnd, endTestLock, finishRehearsal, getRehearsal, getTestLock, rehearsalHeld, sharedGet, sharedSet, winRehearsal } from '@/lib/screen-time';
 
 import { getPushupsPreview, setPushupsPreview } from './pushups-preview';
@@ -198,6 +199,7 @@ function countedWinAt(key: string, now = Date.now()): number {
 export function endRehearsal() {
   finishRehearsal();
   syncLock();
+  syncRehearsalRing().catch(() => {});
   if (current.phase === 'night' || current.phase === 'morning') setWakePreview({ phase: 'real', won: null });
 }
 

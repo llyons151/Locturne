@@ -189,7 +189,6 @@ function treeOf(pain: Pain): Stage[] {
     ]),
     shared('build'),
     shared('method'),
-    shared('alarm'),
     { kind: 'split', title: 'The wake method they pick', lanes: WAKE_METHODS.map(methodLane) },
     shared('apps', [
       { step: 'apps', label: 'Screen Time refused', edge: { screentime: 'refused' } },

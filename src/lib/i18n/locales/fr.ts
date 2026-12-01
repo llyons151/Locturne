@@ -177,6 +177,7 @@ export const fr: Translation = {
     NSLocationWhenInUseUsageDescription:
       'Quand Locturne est ouvert, il te montre sur la carte et vérifie que tu as atteint l’endroit choisi pour tes matins. Il n’utilise jamais ta position en arrière-plan.',
     NSMotionUsageDescription: 'Locturne vérifie tes pas chaque matin pour réveiller tes apps. C’est tout ce qu’il fait des données de mouvement.',
+    NSAlarmKitUsageDescription: 'Locturne sonne au début de ta matinée, pour que tu te lèves et réveilles tes apps.',
     NSPhotoLibraryAddUsageDescription: 'Locturne enregistre ta carte du matin dans Photos quand tu choisis Enregistrer l’image.',
   },
 };
