@@ -62,7 +62,7 @@ export function storeStep({ offersFailed, retryOffers, restorePurchases }: StepC
 }
 
 /** Terms of Use · Privacy Policy · Restore, small under the button. */
-function LegalLinks({ restore }: { restore: () => void }) {
+export function LegalLinks({ restore }: { restore: () => void }) {
   return (
     <Text style={styles.legal}>
       <Text accessibilityRole="link" onPress={() => Linking.openURL(LEGAL_URLS.terms).catch(() => {})}>
@@ -223,15 +223,15 @@ async function textParent(plan: string, cost: Omit<Parameters<typeof parentMessa
 }
 
 /** "Free until Dec 4. I'll remind you Dec 2. Then $59.99/year, auto-renews. Cancel anytime." */
-function datedTerms(trialDays: number, annual: string): string {
+export function datedTerms(trialDays: number, annual: string): string {
   const { ends, remind } = trialTimeline(new Date(), trialDays);
   return `Free until ${shortMonthDay(ends)}. I'll remind you ${shortMonthDay(remind)}. Then ${annual}/year, auto-renews. Cancel anytime.`;
 }
 
-type Pledge = { icon: { ios: string; android: string; web: string }; lead: string; rest: string };
+export type Pledge = { icon: { ios: string; android: string; web: string }; lead: string; rest: string };
 
 /** One of the three promises: its glyph on the left, a bold lead and the rest of the line beside it (Calm Sleep's rows). */
-function PromiseRow({ item }: { item: Pledge }) {
+export function PromiseRow({ item }: { item: Pledge }) {
   return (
     <View style={styles.promise} accessible accessibilityLabel={`${item.lead} ${item.rest}`}>
       <View style={styles.promiseIcon}>
@@ -317,7 +317,7 @@ const ASK_PARENT_HEIGHT = 36;
  * The button where every page has it, with the price lines hung below it in the bottom space.
  * A phone without a home bar has less of that space, so there the button lifts just enough.
  */
-function UnderCta({ children, extra = 0 }: { children: ReactNode; extra?: number }) {
+export function UnderCta({ children, extra = 0 }: { children: ReactNode; extra?: number }) {
   const insets = useSafeAreaInsets();
   const room = UNDER_ROOM + Math.max(insets.bottom, Space.l);
   return <View style={{ marginBottom: Math.max(0, UNDER_HEIGHT + extra - room) }}>{children}</View>;
@@ -328,7 +328,7 @@ function UnderCta({ children, extra = 0 }: { children: ReactNode; extra?: number
  * changes with the answers (a goal that wraps the headline), so a fixed layout can't promise
  * a fit (user's phone, 2026-10-27). Once tight it stays tight, so dropping a block can't flip it back.
  */
-function FitPage({ style, children }: { style: object; children: (tight: boolean) => ReactNode }) {
+export function FitPage({ style, children }: { style: object; children: (tight: boolean) => ReactNode }) {
   // Either layout can land first, so both are kept and either one checks.
   const size = useRef({ room: 0, page: 0 });
   const [tight, setTight] = useState(false);
@@ -367,7 +367,7 @@ const SWITCH_EASING = Easing.bezier(0.22, 1, 0.36, 1);
  * across when you switch, rather than one card's ring vanishing as the other's appears; the trial tab on
  * Yearly's top edge drops away while Monthly is chosen (no trial there) and rises back with Yearly.
  */
-function PlanPicker({
+export function PlanPicker({
   plan,
   onPick,
   yearly,

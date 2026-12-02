@@ -161,6 +161,10 @@ export type PreviewEdge = {
   answers?: { [K in keyof Answers]?: Answers[K] | null };
   offersFail?: boolean;
   screenTimeRefused?: boolean;
+  /** Which pre-paywall version replaces `offer` (screens/prep-versions.tsx), 1-based. */
+  prep?: number;
+  /** Which trial-first paywall replaces `plans` (screens/trial-paywall-versions.tsx), 1-based. */
+  paywall?: number;
 };
 
 function withoutNulls(answers: PreviewEdge['answers']): Partial<Answers> {
@@ -1052,6 +1056,7 @@ export function OnboardingFlow({
     }
   }
   const screen = renderStep({
+    versions: { prep: preview?.prep, paywall: preview?.paywall },
     scheduledNight,
     step,
     answers,

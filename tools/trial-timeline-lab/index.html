@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trial timeline lab</title>
+<style>
+  /* The app's Midnight palette (src/theme/colors.ts). No glows anywhere (CLAUDE.md): neutral shadows only. */
+  :root {
+    --bg: #060B18; --surface: #0F1A33; --raised: #172444;
+    --text: #EEF6FB; --text2: #9FB3CC; --text3: #7C90AE;
+    --edge: rgba(221,240,248,0.16); --line: rgba(221,240,248,0.08); --frost: rgba(221,240,248,0.12);
+    --navy-ink: #0B1428;
+    --sans: 'SF Pro Display', 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Inter, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #101114; color: #ddd; font-family: var(--sans); padding: 32px 24px 80px; }
+  header { max-width: 1500px; margin: 0 auto 20px; }
+  header h1 { font-size: 22px; font-weight: 600; color: #fff; }
+  header p { color: #9a9ca3; font-size: 14px; margin-top: 6px; max-width: 900px; line-height: 1.5; }
+  nav.jump { max-width: 1500px; margin: 0 auto 28px; display: flex; flex-wrap: wrap; gap: 8px; }
+  nav.jump a { color: #cfd2d8; font-size: 13px; text-decoration: none; padding: 6px 12px; border-radius: 999px; background: #1b1c20; }
+  section { max-width: 1500px; margin: 0 auto 56px; }
+  section > h2 { font-size: 18px; color: #fff; font-weight: 600; }
+  section > p { color: #9a9ca3; font-size: 13.5px; margin: 4px 0 22px; max-width: 900px; line-height: 1.5; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 40px 28px; }
+  figure { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  figcaption { width: 300px; }
+  figcaption b { color: #fff; font-size: 14px; font-weight: 600; }
+  figcaption b span { color: #6f7279; font-weight: 500; margin-right: 6px; }
+  figcaption p { color: #9a9ca3; font-size: 12.5px; line-height: 1.45; margin-top: 4px; }
+  .scale { width: 300px; height: 650px; position: relative; cursor: zoom-in; }
+  .scale .phone { transform: scale(0.7692); transform-origin: top left; position: absolute; left: 0; top: 0; }
+  .zoom { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center; z-index: 10; cursor: zoom-out; }
+  .zoom.on { display: flex; }
+  .zoom .phone { transform: scale(var(--z, 1)); }
+
+  /* ——— The phone: 390 × 844 ——— */
+  .phone { width: 390px; height: 844px; border-radius: 52px; overflow: hidden; position: relative; background: var(--bg);
+    font-family: var(--sans); color: var(--text); box-shadow: 0 0 0 10px #1d1e22, 0 20px 50px rgba(0,0,0,0.5); }
+  .phone .sky { position: absolute; inset: 0; background: url(/assets/onboarding/night-sky-moonless.png) top right / cover no-repeat; transform: scaleY(-1); opacity: 0.9; }
+  .phone .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,11,24,0) 40%, rgba(6,11,24,0.75) 100%); }
+  .status { position: absolute; top: 0; left: 0; right: 0; height: 54px; display: flex; justify-content: space-between; align-items: center; padding: 0 34px 0 46px; font-size: 16px; font-weight: 600; z-index: 5; }
+  .status i { display: inline-block; width: 26px; height: 12px; border: 1.5px solid rgba(255,255,255,0.9); border-radius: 4px; position: relative; }
+  .status i::after { content: ''; position: absolute; inset: 1.5px; right: 5px; background: #fff; border-radius: 1.5px; }
+  .island { position: absolute; top: 11px; left: 50%; width: 120px; height: 34px; margin-left: -60px; border-radius: 20px; background: #000; z-index: 6; }
+  .pg { position: absolute; top: 54px; left: 0; right: 0; bottom: 0; padding: 12px 24px 0; display: flex; flex-direction: column; z-index: 2; }
+  .main.mid { justify-content: center; padding-bottom: 40px; }
+  .main { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; }
+  .topbar { height: 32px; display: flex; align-items: center; justify-content: space-between; color: var(--text2); font-size: 15px; }
+  .x { width: 30px; height: 30px; border-radius: 50%; background: rgba(221,240,248,0.08); display: flex; align-items: center; justify-content: center; }
+
+  /* Footer: the button ~40pt off the bottom, the secondary link under it (never above). */
+  .foot { padding: 8px 0 10px; display: flex; flex-direction: column; align-items: stretch; }
+  .btn { height: 54px; border-radius: 27px; background: var(--text); color: var(--navy-ink); font-size: 17px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex: none; }
+  .btn.dark { background: rgba(221,240,248,0.1); color: var(--text); }
+  .link { height: 34px; display: flex; align-items: center; justify-content: center; color: var(--text2); font-size: 15px; font-weight: 500; }
+  .fine { font-size: 12px; line-height: 15px; color: var(--text); opacity: 0.85; font-weight: 600; text-align: center; margin-bottom: 10px; }
+  .legal { font-size: 11px; color: var(--text3); text-align: center; }
+
+  /* Type */
+  .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text2); text-align: center; }
+  .h { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; text-align: center; }
+  .h.sm { font-size: 24px; }
+  .h.lg { font-size: 34px; }
+  .sub { font-size: 16px; color: var(--text2); line-height: 1.4; text-align: center; margin-top: 8px; }
+  .cap { font-size: 13px; color: var(--text3); }
+  .b { color: var(--text); font-weight: 600; }
+  .num { font-variant-numeric: tabular-nums; }
+  .gap8 { height: 8px; flex: none; } .gap16 { height: 16px; flex: none; } .gap24 { height: 24px; flex: none; } .gap32 { height: 32px; flex: none; }
+  .fill { flex: 1; }
+  .w100 { width: 100%; }
+  .row { display: flex; align-items: center; }
+  .between { justify-content: space-between; }
+  .center { display: flex; flex-direction: column; align-items: center; text-align: center; }
+
+  /* Smoked glass (no Liquid Glass shine): flat tint, a hairline, nothing else. */
+  .card { background: rgba(15,26,51,0.72); border: 1px solid var(--line); border-radius: 22px; width: 100%; }
+  .card.pad { padding: 18px; }
+  .hr { height: 1px; background: var(--line); width: 100%; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: rgba(221,240,248,0.08); color: var(--text2); font-size: 13px; font-weight: 600; }
+  .pill.white { background: var(--text); color: var(--navy-ink); }
+
+  /* Vertical rail */
+  .rail { width: 100%; }
+  .st { display: flex; gap: 14px; position: relative; padding-bottom: 16px; }
+  .st:last-child { padding-bottom: 0; }
+  .st::before { content: ''; position: absolute; left: 15px; top: 32px; bottom: 0; width: 2px; background: rgba(221,240,248,0.14); }
+  .st:last-child::before { display: none; }
+  .st.fill::before { background: var(--text); }
+  .node { width: 32px; height: 32px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; background: #13203d; border: 1.5px solid var(--edge); z-index: 1; }
+  .node.on { background: var(--text); border-color: var(--text); }
+  .node.on svg { stroke: var(--navy-ink); }
+  .node.sm { width: 14px; height: 14px; margin: 9px; background: var(--bg); }
+  .node.sm.on { background: var(--text); }
+  .st.small::before { left: 15px; top: 23px; }
+  .st .tx { padding-top: 5px; min-width: 0; }
+  .when { font-size: 13px; color: var(--text2); font-weight: 600; }
+  .what { font-size: 15px; color: var(--text); line-height: 1.3; margin-top: 2px; }
+  .what.dim { color: var(--text2); }
+  .strike { text-decoration: line-through; color: var(--text3); }
+
+  /* Horizontal rail */
+  .hz { display: flex; justify-content: space-between; position: relative; width: 100%; }
+  .hz::before { content: ''; position: absolute; left: 12%; right: 12%; top: 15px; height: 2px; background: rgba(221,240,248,0.14); }
+  .hz .seg { position: absolute; left: 12%; top: 15px; height: 2px; background: var(--text); }
+  .hz > div.n { display: flex; flex-direction: column; align-items: center; width: 33%; text-align: center; z-index: 1; }
+  .hz .when { margin-top: 8px; }
+  .hz .what { font-size: 13px; color: var(--text2); }
+
+  /* Plans (the current Calm-style picker, small) */
+  .plans { width: 100%; position: relative; margin-top: 30px; }
+  .plans .box { display: flex; border-radius: 22px; border: 2px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.03); }
+  .plans .pc { flex: 1; min-height: 92px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 22px; }
+  .plans .pc.sel { border: 3px solid var(--text); margin: -2px; background: rgba(255,255,255,0.07); }
+  .plans .nm { font-size: 17px; font-weight: 700; } .plans .pr { font-size: 17px; margin-top: 2px; } .plans .bl { font-size: 13px; opacity: 0.7; margin-top: 2px; }
+  .plans .tab { position: absolute; top: -26px; left: 25%; transform: translateX(-50%); height: 28px; padding: 0 12px; border-radius: 10px 10px 0 0; background: var(--text); color: var(--navy-ink); font-size: 13px; font-weight: 700; display: flex; align-items: center; white-space: nowrap; }
+  .plan-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-radius: 16px; border: 1.5px solid var(--edge); }
+  .plan-row.sel { border: 2.5px solid var(--text); background: rgba(255,255,255,0.06); }
+  .radio { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--text3); flex: none; }
+  .radio.on { border: 6px solid var(--text); }
+
+  /* iOS toggle (native control) */
+  .tog { width: 51px; height: 31px; border-radius: 16px; background: #34C759; position: relative; flex: none; }
+  .tog::after { content: ''; position: absolute; top: 2px; right: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.25); }
+  .tog.off { background: rgba(120,120,128,0.32); }
+  .tog.off::after { right: auto; left: 2px; }
+
+  /* Loc */
+  .loc-peek { width: 124px; display: block; }
+  .loc-art { width: 84px; height: 84px; border-radius: 50%; display: block; flex: none; }
+  .bubble { background: rgba(23,36,68,0.92); color: var(--text); border: 1px solid var(--edge); font-size: 15px; font-weight: 500; padding: 10px 14px; border-radius: 18px; line-height: 1.35; max-width: 290px; }
+  .bubble.me { background: var(--text); color: var(--navy-ink); border-color: var(--text); margin-left: auto; }
+
+  /* Week circles */
+  .week { display: flex; justify-content: space-between; width: 100%; }
+  .day { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; color: var(--text3); width: 38px; }
+  .day.today { color: var(--text); font-weight: 700; }
+  .dot { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--edge); display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--text2); font-weight: 600; }
+  .dot.on { background: var(--text); border-color: var(--text); color: var(--navy-ink); }
+  .dot.done { background: rgba(221,240,248,0.22); border-color: transparent; color: var(--text); }
+  .dot.mark { border: 2px solid var(--text); color: var(--text); }
+  .bar { display: flex; gap: 4px; width: 100%; }
+  .bar span { flex: 1; height: 6px; border-radius: 3px; background: rgba(221,240,248,0.12); }
+  .bar span.on { background: var(--text); }
+
+  /* Home: the sky panel over the black strip with round tab buttons */
+  .home-sky { position: absolute; left: 0; right: 0; top: 0; bottom: 118px; border-radius: 0 0 42px 42px; overflow: hidden; background: var(--bg); }
+  .home-strip { position: absolute; left: 0; right: 0; bottom: 0; height: 118px; background: #000; display: flex; justify-content: center; gap: 18px; padding-top: 18px; }
+  .tabbtn { width: 56px; height: 56px; border-radius: 50%; background: #1a1b1f; display: flex; align-items: center; justify-content: center; }
+  .tabbtn.on { background: var(--text); }
+  .tabbtn.on svg { stroke: var(--navy-ink); }
+
+  /* Lock screen */
+  .ls-date { font-size: 21px; font-weight: 600; color: rgba(255,255,255,0.85); text-align: center; }
+  .ls-time { font-size: 92px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; text-align: center; color: rgba(235,242,255,0.92); font-variant-numeric: tabular-nums; }
+  .notif { background: rgba(40,48,70,0.62); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border-radius: 22px; padding: 12px 14px; display: flex; gap: 10px; width: 100%; }
+  .notif .ic { width: 38px; height: 38px; border-radius: 9px; flex: none; background: url(/assets/images/icon.png) center / cover; }
+  .notif .t { font-size: 15px; font-weight: 600; } .notif .bd { font-size: 15px; line-height: 1.3; color: rgba(255,255,255,0.9); margin-top: 1px; }
+  .notif .tm { font-size: 13px; color: rgba(255,255,255,0.55); margin-left: auto; padding-left: 8px; }
+  .notif-act { background: rgba(40,48,70,0.62); backdrop-filter: blur(24px); border-radius: 14px; padding: 13px 16px; font-size: 16px; width: 100%; display: flex; justify-content: space-between; }
+
+  /* Calendar */
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px 0; width: 100%; text-align: center; }
+  .cal .hd { font-size: 11px; color: var(--text3); font-weight: 600; }
+  .cal .c { height: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 15px; color: var(--text3); position: relative; }
+  .cal .c.in { background: rgba(221,240,248,0.1); color: var(--text); }
+  .cal .c.first { border-radius: 20px 0 0 20px; } .cal .c.last { border-radius: 0 20px 20px 0; }
+  .cal .c.today span { width: 32px; height: 32px; border-radius: 50%; background: var(--text); color: var(--navy-ink); display: flex; align-items: center; justify-content: center; font-weight: 700; }
+  .cal .c.end span { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--text); display: flex; align-items: center; justify-content: center; font-weight: 700; }
+  .cal .c i { position: absolute; bottom: -1px; width: 4px; height: 4px; border-radius: 50%; background: var(--text); }
+
+  /* Receipt */
+  .receipt { background: #EEF6FB; color: #0B1428; width: 100%; border-radius: 6px; padding: 20px 18px 18px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 13px; line-height: 1.6; position: relative; }
+  .receipt::after { content: ''; position: absolute; left: 0; right: 0; bottom: -8px; height: 8px; background: radial-gradient(circle at 6px 0, #EEF6FB 6px, transparent 6.5px) 0 0 / 12px 8px repeat-x; }
+  .receipt .r { display: flex; justify-content: space-between; }
+  .receipt .dash { border-top: 1.5px dashed rgba(11,20,40,0.35); margin: 8px 0; }
+
+  svg.i { width: 18px; height: 18px; fill: none; stroke: var(--text); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  svg.i.lg { width: 24px; height: 24px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Trial timeline lab: 50 ways to show the free week</h1>
+  <p id="intro"></p>
+</header>
+<nav class="jump" id="jump"></nav>
+<div id="sections"></div>
+<div class="zoom" id="zoom"></div>
+
+<script>
+// ——— The made-up person every mockup shows (their answers, not anyone else's) ———
+const BED = '11:00 PM', WAKE = '7:00 AM', BED_SHORT = '11:00', WAKE_SHORT = '7:00', APPS = 6, HOURS = 9;
+const PRICE = '$59.99', PER_MONTH = '$4.99', MONTHLY = '$9.99', PER_WEEK = '$1.15';
+
+// ——— Real dates, from today. Same rule as src/lib/trial-notice.ts `trialTimeline` ———
+const NOW = new Date();
+const DAY = 24 * 60 * 60 * 1000;
+const ENDS = new Date(NOW.getTime() + 7 * DAY);
+const latest = new Date(ENDS.getTime() - 2 * DAY);
+const REMIND = new Date(latest.getFullYear(), latest.getMonth(), latest.getDate() - (latest.getHours() < 12 ? 1 : 0), 12);
+const CANCEL_BY = new Date(ENDS.getTime() - DAY);
+const md = (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+const wd = (d) => d.toLocaleDateString('en-US', { weekday: 'long' });
+const wds = (d) => d.toLocaleDateString('en-US', { weekday: 'short' });
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, 12);
+const dayIndex = (d) => Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate())) / DAY);
+const TODAY = md(NOW), END = md(ENDS), REM = md(REMIND), CBY = md(CANCEL_BY), TOMORROW = md(addDays(NOW, 1));
+const ENDWD = wd(ENDS), REMWD = wd(REMIND), REMDAY = dayIndex(REMIND) + 1; // "Day 6" if the reminder is 5 days out
+const DAY3 = addDays(NOW, 2);
+const clock = (d) => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M$/, '');
+
+document.getElementById('intro').innerHTML = `Static mockups, not the app. Same made-up answers in every one: bedtime ${BED}, wake ${WAKE}, a 200-step walk, ${APPS} apps, about ${HOURS} hours a week back.
+  Dates are real, from today (${TODAY}): the free week ends <b>${END}</b>, the reminder lands <b>${REM}</b> at noon (src/lib/trial-notice.ts rule).
+  Prices: ${PRICE}/year with 7 days free, ${MONTHLY}/month without. No reviews, no user counts: there aren't any yet. Click a phone to see it full size.`;
+
+// ——— Icons (stroke glyphs, SF Symbol stand-ins) ———
+const P = {
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',
+  unlock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 017.6-1.7"/>',
+  bell: '<path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 21h4"/>',
+  star: '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>',
+  moon: '<path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  sunrise: '<path d="M4 18h16M7 18a5 5 0 0110 0M12 4v5M9 7l3-3 3 3M3 14l1.5 1M21 14l-1.5 1"/>',
+  walk: '<circle cx="13" cy="4" r="2"/><path d="M10 21l2-6 3 3v3M8 12l3-4 3 2 3 1M12 15l-1-5"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  card: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',
+  cal: '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  gift: '<rect x="4" y="9" width="16" height="12" rx="1"/><path d="M3 9h18M12 9v12M12 9C9 9 7 4 10 4s2 5 2 5 0-5 2-5 1 5-2 5"/>',
+  house: '<path d="M4 11l8-7 8 7v9H4z"/>', apps: '<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>',
+  clockI: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', person: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>',
+  ticket: '<path d="M3 8a2 2 0 002-2h14a2 2 0 002 2v2a2 2 0 000 4v2a2 2 0 00-2 2H5a2 2 0 00-2-2v-2a2 2 0 000-4z"/>',
+  chev: '<path d="M9 6l6 6-6 6"/>', shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+};
+const I = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24">${P[n]}</svg>`;
+
+// ——— Shared parts ———
+const phone = (inner, { time = '9:41', sky = true, shade = false } = {}) =>
+  `<div class="phone">${sky ? '<div class="sky"></div>' : ''}${shade ? '<div class="shade"></div>' : ''}<div class="island"></div><div class="status"><span>${time}</span><i></i></div>${inner}</div>`;
+const pg = (main, foot = '', top = '') => `<div class="pg">${top}<div class="main">${main}</div>${foot}</div>`;
+/** The same page with its content centred in the space (explainer pages). */
+const pgm = (main, foot = '') => `<div class="pg"><div class="main mid">${main}</div>${foot}</div>`;
+const close = (right = '') => `<div class="topbar"><div class="x">${I('x')}</div><div>${right}</div></div>`;
+const foot = (cta, link = '', above = '') => `<div class="foot">${above}<div class="btn">${cta}</div><div class="link">${link}</div></div>`;
+const LEGAL = 'Terms of Use · Privacy Policy · Restore';
+const H = (t, cls = '') => `<div class="h ${cls}">${t}</div>`;
+const S = (t, style = '') => `<div class="sub" style="${style}">${t}</div>`;
+const EB = (t) => `<div class="eyebrow">${t}</div>`;
+const card = (html, style = '') => `<div class="card pad" style="${style}">${html}</div>`;
+const terms = `Free until ${END}. I'll remind you ${REM}. Then ${PRICE}/year, auto-renews. Cancel anytime.`;
+const loc = (w = 124, style = '') => `<img class="loc-peek" src="/loc/loc-peek-eyes.svg" style="width:${w}px;${style}">`;
+const art = (name, size = 84, style = '') => `<img class="loc-art" src="/assets/images/shield-loc/${name}.png" style="width:${size}px;height:${size}px;${style}">`;
+const bubble = (t, style = '') => `<div class="bubble" style="${style}">${t}</div>`;
+
+/** A vertical rail. Steps: [icon or null, when, what, {on, fill, dim, strike}] */
+const rail = (steps, { small = false } = {}) => `<div class="rail">${steps.map(([ic, when, what, o = {}]) => `
+  <div class="st ${o.fill ? 'fill' : ''} ${small ? 'small' : ''}">
+    <div class="node ${small ? 'sm' : ''} ${o.on ? 'on' : ''}">${small || !ic ? '' : I(ic)}</div>
+    <div class="tx" style="${small ? 'padding-top:4px' : ''}"><div class="when">${when}</div><div class="what ${o.dim ? 'dim' : ''} ${o.strike ? 'strike' : ''}">${what}</div></div>
+  </div>`).join('')}</div>`;
+/** A horizontal rail of three. */
+const hz = (steps, filled = 0) => `<div class="hz"><div class="seg" style="width:${filled}%"></div>${steps.map(([ic, when, what, on]) => `
+  <div class="n"><div class="node ${on ? 'on' : ''}">${I(ic)}</div><div class="when">${when}</div><div class="what">${what}</div></div>`).join('')}</div>`;
+const plans = (sel = 'annual') => `<div class="plans">${sel === 'annual' ? '<div class="tab">7-Day Free Trial</div>' : ''}<div class="box">
+  <div class="pc ${sel === 'annual' ? 'sel' : ''}"><div class="nm">Yearly</div><div class="pr num">${PRICE}/yr</div><div class="bl num">${PER_MONTH}/mo</div></div>
+  <div class="pc ${sel === 'monthly' ? 'sel' : ''}"><div class="nm">Monthly</div><div class="pr num">${MONTHLY}/mo</div></div></div></div>`;
+const planRows = () => `<div class="w100" style="display:flex;flex-direction:column;gap:8px">
+  <div class="plan-row sel"><div class="row" style="gap:12px"><div class="radio on"></div><div><div class="b">Yearly · 7 days free</div><div class="cap">${PER_MONTH}/mo</div></div></div><div class="b num">${PRICE}/yr</div></div>
+  <div class="plan-row"><div class="row" style="gap:12px"><div class="radio"></div><div class="b">Monthly</div></div><div class="num" style="color:var(--text2)">${MONTHLY}/mo</div></div></div>`;
+const toggleRow = (label, sub, on = true) => `<div class="card" style="padding:12px 16px"><div class="row between" style="gap:12px"><div><div class="b" style="font-size:15px">${label}</div>${sub ? `<div class="cap" style="margin-top:2px">${sub}</div>` : ''}</div><div class="tog ${on ? '' : 'off'}"></div></div></div>`;
+const legalFoot = (cta = 'Try free and subscribe', above = `<div class="fine">${terms}</div>`) => `<div class="foot">${above}<div class="btn">${cta}</div><div class="link" style="font-size:11px;color:var(--text3)">${LEGAL}</div></div>`;
+
+// The five steps tied to their own night and morning.
+const GOAL5 = [
+  ['unlock', 'Today', 'Free week starts. Nothing charged.', { on: true, fill: true }],
+  ['moon', `Tonight, ${BED}`, `Your ${APPS} apps go to sleep.`],
+  ['walk', `Tomorrow, ${WAKE}`, 'Walk 200 steps to wake them.'],
+  ['bell', `${REM} · noon`, 'I remind you the trial ends soon.'],
+  ['star', END, `${PRICE}/year starts. Cancel before and pay nothing.`],
+];
+const SIMPLE3 = [
+  ['unlock', 'Today', 'Full access. Nothing charged today.', { on: true, fill: true }],
+  ['bell', REM, 'A reminder that your trial ends soon.'],
+  ['star', END, `You're charged ${PRICE}/year. Cancel anytime before.`],
+];
+
+/** The week: seven days from today, plus the day after, as circles. */
+const weekDays = (n = 7) => Array.from({ length: n }, (_, i) => addDays(NOW, i));
+const weekDots = ({ upto = 0, end = true, bell = true, labels = 'wd' } = {}) => `<div class="week">${weekDays(end ? 8 : 7).map((d, i) => {
+  const isEnd = i === 7, isRem = i === dayIndex(REMIND);
+  const cls = i < upto ? 'done' : i === upto ? 'on' : isEnd ? 'mark' : '';
+  const inner = isEnd ? I('card') : isRem && bell ? I('bell') : labels === 'num' ? i + 1 : d.getDate();
+  return `<div class="day ${i === upto ? 'today' : ''}">${labels === 'num' ? (isEnd ? 'Paid' : 'Day') : wds(d).slice(0, 2)}<div class="dot ${cls}">${inner}</div></div>`;
+}).join('')}</div>`;
+/** A moon phase: `f` 0 (new) to 1 (full), drawn, not an image. */
+const phase = (f, r = 15) => {
+  const c = r + 1, rx = Math.abs(1 - 2 * f) * r, sweep = f < 0.5 ? 0 : 1;
+  const lit = f <= 0.02 ? '' : f >= 0.98 ? `<circle cx="${c}" cy="${c}" r="${r}" fill="#DDE6EE"/>` : `<path d="M${c} ${c - r} A${r} ${r} 0 0 1 ${c} ${c + r} A${rx} ${r} 0 0 ${sweep} ${c} ${c - r}Z" fill="#DDE6EE"/>`;
+  return `<svg width="${2 * c}" height="${2 * c}" viewBox="0 0 ${2 * c} ${2 * c}"><circle cx="${c}" cy="${c}" r="${r}" fill="#1C2A4A" stroke="rgba(221,240,248,0.18)"/>${lit}</svg>`;
+};
+
+/** Home: sky panel + black strip with round tab buttons. */
+const home = (inside, tab = 0) => `<div class="home-sky"><div class="sky"></div>${inside}</div>
+  <div class="home-strip">${['house', 'apps', 'clockI', 'person'].map((n, i) => `<div class="tabbtn ${i === tab ? 'on' : ''}">${I(n, 'lg')}</div>`).join('')}</div>`;
+const homeTop = (state = 'Apps awake', big = '7:12', note = 'They sleep again at 11:00 PM.', ap = 'am') => `<div style="position:absolute;top:96px;left:24px;right:24px" class="center">
+  <div class="eyebrow">${state}</div><div style="font-size:84px;font-weight:700;letter-spacing:-0.04em;line-height:1;margin-top:10px" class="num">${big}<span style="font-size:24px;color:var(--text2);margin-left:4px">${ap}</span></div>
+  <div class="sub" style="margin-top:10px">${note}</div></div>`;
+
+/** Lock screen. */
+const lockScreen = (notifs, { date = `${REMWD}, ${REMIND.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}`, time = '12:00' } = {}) =>
+  `<div style="position:absolute;inset:0;background:linear-gradient(180deg,#0d1a3a 0%,#1a2b55 55%,#2a3352 100%)"></div><div class="sky" style="opacity:0.55"></div>
+   <div style="position:absolute;top:70px;left:0;right:0" class="center"><div class="row" style="gap:6px;color:rgba(255,255,255,0.8)">${I('lock')}</div><div class="ls-date" style="margin-top:8px">${date}</div><div class="ls-time">${time}</div></div>
+   <div style="position:absolute;left:12px;right:12px;bottom:120px;display:flex;flex-direction:column;gap:8px">${notifs}</div>
+   <div style="position:absolute;bottom:34px;left:50%;width:140px;margin-left:-70px;height:5px;border-radius:3px;background:rgba(255,255,255,0.8)"></div>`;
+const notif = (title, body, tm = 'now') => `<div class="notif"><div class="ic"></div><div style="min-width:0;flex:1"><div class="row"><div class="t">${title}</div><div class="tm">${tm}</div></div><div class="bd">${body}</div></div></div>`;
+const REAL_BODY = `It ends ${ENDWD}, ${END}, then the annual plan starts. To cancel, tap Cancel subscription in Settings. No hard feelings. Some feelings.`;
+
+/** A month grid from the Sunday before today, five weeks. */
+const calendar = () => {
+  const start = addDays(NOW, -NOW.getDay());
+  const heads = ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d) => `<div class="hd">${d}</div>`).join('');
+  const cells = Array.from({ length: 21 }, (_, i) => {
+    const d = addDays(start, i), k = dayIndex(d);
+    const inTrial = k >= 0 && k <= 7;
+    const cls = [inTrial ? 'in' : '', k === 0 ? 'today first' : '', k === 7 ? 'end last' : '', inTrial && d.getDay() === 0 && k ? 'first' : '', inTrial && d.getDay() === 6 && k < 7 ? 'last' : ''].join(' ');
+    return `<div class="c ${cls}"><span>${d.getDate()}</span>${k === dayIndex(REMIND) ? '<i></i>' : ''}</div>`;
+  }).join('');
+  return `<div class="cal">${heads}${cells}</div>`;
+};
+
+// ——— The fifty ———
+const SECTIONS = [
+  {
+    id: 'A', title: 'A. Timeline on the paywall (plans)', blurb: 'The timeline lives on the price page itself, above or instead of the three promises. Everything here would replace or sit inside the `plans` step.',
+    items: [
+      {
+        t: 'Mimo three', n: 'Mimo\'s shape: three steps with icons (unlock / bell / star), a filled rail on Today, plans under it. Tests the simplest proven layout.',
+        html: () => phone(pg(`${H('How your free week works', 'sm')}<div class="gap24"></div>${rail(SIMPLE3)}<div class="fill"></div>${plans()}`, legalFoot(), close())),
+      },
+      {
+        t: 'Goal-tied five', n: 'Five dated steps where two are their own night and morning (Tonight 11:00 PM, Tomorrow 7:00 AM). Tests whether the product inside the timeline beats a billing-only timeline.',
+        html: () => phone(pg(`${H(`${HOURS} hours a week of your time back.`, 'sm')}<div class="gap24"></div>${rail(GOAL5)}<div class="fill"></div>${plans()}`, legalFoot(), close())),
+      },
+      {
+        t: 'Dated four', n: 'Today\'s old four-step timeline, cleaned up: Today, Tonight, reminder, end. Four steps with dates, no icons, small dots. Baseline for the others.',
+        html: () => phone(pg(`${H(`${HOURS} hours a week of your time back.`, 'sm')}<div class="gap32"></div>${rail([[null, 'Today', 'Free week starts.', { on: true, fill: true }], [null, `Tonight, ${BED}`, 'Your apps go to sleep.'], [null, REM, 'I remind you.'], [null, END, `${PRICE}/year starts.`]], { small: true })}<div class="fill"></div>${plans()}`, legalFoot(), close())),
+      },
+      {
+        t: 'Day N labels', n: 'Same three steps but labelled Day 1 / Day 6 / Day 8, the date small beside it. Tests whether relative days feel shorter and safer than calendar dates.',
+        html: () => phone(pg(`${H('7 days free. Then decide.', 'sm')}<div class="gap24"></div>${rail([['unlock', `Day 1 · ${TODAY}`, 'Everything unlocked. Nothing charged.', { on: true, fill: true }], ['bell', `Day ${REMDAY} · ${REM}`, 'Reminder: your trial ends in 2 days.'], ['star', `Day 8 · ${END}`, `${PRICE}/year, unless you cancelled.`]])}<div class="fill"></div>${plans()}`, legalFoot(), close())),
+      },
+      {
+        t: 'Horizontal three', n: 'A left-to-right rail of three nodes above the plans, so the promises can stay. Tests fitting a timeline without losing the three promise rows.',
+        html: () => phone(pg(`${H(`${HOURS} hours a week of your time back.`, 'sm')}<div class="gap24"></div>
+          ${[['moon', 'Asleep at bedtime', `from ${BED} on your nights.`], ['sunrise', 'Awake again', 'after 200 morning steps.']].map(([ic, l, r], i) => `${i ? '<div class="hr" style="margin:14px 0"></div>' : ''}<div class="row w100" style="gap:14px">${I(ic, 'lg')}<div style="font-size:15px;line-height:1.3"><b>${l}</b> <span style="opacity:.86">${r}</span></div></div>`).join('')}
+          <div class="gap32"></div>${hz([['unlock', 'Today', 'Free', true], ['bell', REM, 'Reminder'], ['star', END, PRICE + '/yr']], 0)}<div class="fill"></div>${plans()}`, legalFoot(), close())),
+      },
+      {
+        t: 'Week strip', n: 'Eight circles: today filled, the reminder day carries a bell, day 8 a card. The week reads at a glance with no sentences.',
+        html: () => phone(pg(`${H('Your free week', 'sm')}${S(`Nothing charged until ${END}.`)}<div class="gap24"></div>${weekDots()}<div class="gap16"></div><div class="row w100 between cap"><span class="row" style="gap:6px">${I('bell')} Reminder ${REM}</span><span class="row" style="gap:6px">${I('card')} ${PRICE}/yr from ${END}</span></div><div class="fill"></div>${plans()}`, legalFoot(), close())),
+      },
+      {
+        t: 'Price restated', n: 'Blinkist / Mimo: a two-line price block right above the button: "$0 today" big, then the date and yearly price. Tests making the money part unmissable (Apple 3.1.2 friendly).',
+        html: () => phone(pg(`${H('How your free week works', 'sm')}<div class="gap24"></div>${rail(SIMPLE3)}<div class="fill"></div>
+          <div class="card pad center"><div class="row" style="gap:10px;align-items:baseline"><span style="font-size:15px;color:var(--text2)">Due today</span><span style="font-size:30px;font-weight:700" class="num">$0.00</span></div><div class="cap" style="margin-top:6px">Then ${PRICE}/year (${PER_MONTH}/mo) from ${END}</div></div>`,
+          legalFoot('Start my free week', `<div class="fine">Auto-renews yearly. Cancel anytime in Settings.</div>`), close())),
+      },
+      {
+        t: 'Reminder toggle', n: 'Vocabulary\'s switch: "Remind me before my trial ends", on by default. Tests whether giving control of the reminder lowers the fear of forgetting.',
+        html: () => phone(pg(`${H('How your free week works', 'sm')}<div class="gap24"></div>${rail(SIMPLE3)}<div class="gap24"></div>${toggleRow('Remind me before it ends', `A notification on ${REM}, at noon`)}<div class="fill"></div>${plans()}`, legalFoot(), close())),
+      },
+      {
+        t: 'No payment now', n: 'A check line under the button: "No payment now · Cancel anytime". Tests a reassurance line in the link slot.',
+        html: () => phone(pg(`${H(`${HOURS} hours a week of your time back.`, 'sm')}<div class="gap24"></div>${rail(SIMPLE3)}<div class="fill"></div>${plans()}`,
+          `<div class="foot"><div class="fine">Free until ${END}, then ${PRICE}/year. Auto-renews.</div><div class="btn">Try free and subscribe</div><div class="link" style="gap:6px;font-size:14px">${I('check')} No payment now · Cancel anytime</div></div>`, close())),
+      },
+      {
+        t: 'Loc peeks over', n: 'Loc sits on the timeline card\'s top edge with one glass bubble: "I\'ll nag you on [date]. Professionally." Tests mascot voice on the money page.',
+        html: () => phone(pg(`${H(`${HOURS} hours a week back.`, 'sm')}<div class="gap16"></div>${bubble(`I'll nag you on ${REM}. Professionally.`)}<div style="margin-top:6px;margin-bottom:-8px;z-index:3">${loc(110)}</div>${card(rail(SIMPLE3))}<div class="fill"></div>${plans()}`, legalFoot(), close())),
+      },
+      {
+        t: 'Loc per step', n: 'Each step gets its Loc picture from the shield art: asleep for Tonight, walking for Tomorrow. Tests making the timeline feel like the app, not billing.',
+        html: () => phone(pg(`${H('Your first week', 'sm')}<div class="gap16"></div>${[['sleep', `Tonight, ${BED}`, `Your ${APPS} apps go to sleep. So do you, ideally.`], ['steps', `Tomorrow, ${WAKE}`, '200 steps and they wake up.'], ['locked', `${END}`, `Free week ends. ${PRICE}/year. Reminder on ${REM}.`]].map(([a, w, t]) => `<div class="row w100" style="gap:14px;margin-bottom:10px">${art(a, 64)}<div><div class="when">${w}</div><div class="what">${t}</div></div></div>`).join('')}<div class="fill"></div>${plans()}`, legalFoot(), close())),
+      },
+      {
+        t: 'Done step struck', n: 'Deepstash / Vocabulary: the first step "Set up your nights" is already ticked and struck through, so they start one step in. Tests the endowed-progress effect.',
+        html: () => phone(pg(`${H('You\'re one step in', 'sm')}<div class="gap24"></div>${rail([['check', 'Done', `Set up: ${BED} to ${WAKE}, ${APPS} apps`, { on: true, fill: true, strike: true }], ['unlock', 'Today', 'Free week starts. Nothing charged.', { on: true, fill: true }], ['bell', REM, 'I remind you.'], ['star', END, `${PRICE}/year. Cancel before and pay nothing.`]])}<div class="fill"></div>${plans()}`, legalFoot(), close())),
+      },
+      {
+        t: 'Outcome headline', n: 'BitePal\'s headline: their number, starting tonight, with the free-until date as the eyebrow, then three short steps. Tests the user\'s outcome as the headline over a Loc quip.',
+        html: () => phone(pg(`${EB(`Free until ${END}`)}<div class="gap8"></div>${H(`<span style="color:#8FB8FF">${HOURS} hours</span> a week back, from tonight`, 'sm')}<div class="gap24"></div>${rail([['moon', 'Tonight', `Apps asleep at ${BED}.`, { on: true, fill: true }], ['bell', REM, 'Reminder before you pay.'], ['star', END, `${PRICE}/year, or cancel.`]])}<div class="fill"></div>${plans()}`, legalFoot(), close())),
+      },
+      {
+        t: 'Brilliant CTA', n: 'The button names the thing ("Start my free week"), the charge date sits in step 3, Monthly is a text link under the button. Tests a single-plan page.',
+        html: () => phone(pg(`${H('Try Locturne free for 7 days', 'sm')}<div class="gap24"></div>${rail(SIMPLE3)}<div class="fill"></div><div class="center"><div style="font-size:26px;font-weight:700" class="num">${PRICE}/year</div><div class="cap">${PER_MONTH}/mo after your free week</div></div>`,
+          `<div class="foot"><div class="fine" style="font-weight:500;opacity:.7">Auto-renews. Cancel anytime. ${LEGAL}</div><div class="btn">Start my free week</div><div class="link">Or ${MONTHLY}/month, no trial</div></div>`, close())),
+      },
+    ],
+  },
+  {
+    id: 'B', title: 'B. Its own page before the price (after commit)', blurb: 'A new step between `commit` and `founder` (or in place of `offer`): "How your free week works", no prices picked yet, one Continue. The paywall then stays as it is.',
+    items: [
+      {
+        t: 'How it works, four', n: 'The plain version: headline, four dated steps, Continue. Tests whether explaining first makes the price page less scary.',
+        html: () => phone(pgm(`<div class="gap16"></div>${H('How your free week works')}<div class="gap32"></div>${rail(GOAL5.slice(0, 2).concat(GOAL5.slice(3)))}`, foot('Continue'))),
+      },
+      {
+        t: 'Three big dates', n: 'Calm-sized type: Today / [reminder] / [end] as three big lines with one sentence each, hairlines between. Tests dates as the headline.',
+        html: () => phone(pg(`<div class="gap16"></div>${EB('Your free week')}<div class="gap24"></div>${[['Today', 'Everything on. Nothing charged.'], [REM, 'I remind you, at noon.'], [END, `${PRICE}/year starts, unless you cancel.`]].map(([d, t], i) => `${i ? '<div class="hr" style="margin:18px 0"></div>' : ''}<div class="center"><div style="font-size:34px;font-weight:700;letter-spacing:-0.02em">${d}</div><div class="sub" style="margin-top:4px">${t}</div></div>`).join('')}`, foot('Continue'))),
+      },
+      {
+        t: 'Seven nights list', n: 'The week as a list of seven nights, each with its date; tonight highlighted, the reminder day marked, one line under it says when paying starts. Tests counting nights, the app\'s own unit.',
+        html: () => phone(pgm(`${H('Seven nights on me', 'sm')}<div class="gap16"></div><div class="card" style="padding:6px 16px">${weekDays(7).map((d, i) => `<div class="row between" style="height:40px;${i ? 'border-top:1px solid var(--line)' : ''}"><span style="${i === 0 ? 'font-weight:700' : 'color:var(--text2)'}">${i === 0 ? 'Tonight' : wd(d)}</span><span class="row" style="gap:8px;color:var(--text3);font-size:14px">${i === dayIndex(REMIND) ? I('bell') : ''}${md(d)}</span></div>`).join('')}</div><div class="gap16"></div><div class="cap" style="text-align:center">From ${END}: ${PRICE}/year. Cancel before and pay nothing.</div>`, foot('Continue'))),
+      },
+      {
+        t: 'Loc explains', n: 'Loc at the bottom of the sky, three glass bubbles stacked above him, one per step. Tests the explanation as Loc talking, not a diagram.',
+        html: () => phone(pg(`<div class="gap8"></div>${H('The free week', 'sm')}<div class="fill"></div><div style="display:flex;flex-direction:column;gap:8px;align-items:flex-start;width:100%">${bubble(`Tonight I put your ${APPS} apps to bed at ${BED}.`)}${bubble(`On ${REM} I tell you the week's nearly up.`)}${bubble(`${END}, it's ${PRICE} a year. Or cancel. I'll sulk quietly.`)}</div><div class="gap16"></div>${loc(130)}`, foot('Continue'))),
+      },
+      {
+        t: 'Questions first', n: 'Three questions people actually have, answered in one line each: When do I pay? Will you warn me? How do I cancel? Tests answering objections head on.',
+        html: () => phone(pgm(`${H('Before the price', 'sm')}<div class="gap24"></div>${[['When do I pay?', `Not today. ${PRICE}/year starts ${END}.`], ['Will you warn me?', `Yes. A notification on ${REM}, at noon.`], ['How do I cancel?', 'Settings → Subscription → Cancel subscription. Anytime.']].map(([q, a]) => `<div class="card pad" style="margin-bottom:10px"><div class="b" style="font-size:16px">${q}</div><div class="what dim" style="margin-top:4px">${a}</div></div>`).join('')}`, foot('Continue'))),
+      },
+      {
+        t: 'Free / paid split', n: 'Two columns: "This week" (free, everything on) and "From [end]" (the yearly price, same everything). Tests making clear nothing changes but the price.',
+        html: () => phone(pgm(`${H('Same app. Free for a week.', 'sm')}<div class="gap24"></div><div class="row w100" style="gap:10px;align-items:stretch">${[['This week', 'Free', `${TODAY} – ${md(addDays(NOW, 6))}`], [`From ${END}`, PRICE + '/yr', `${PER_MONTH}/mo`]].map(([a, b, c], i) => `<div class="card pad center" style="flex:1;${i ? '' : 'border:2px solid var(--text)'}"><div class="cap">${a}</div><div style="font-size:26px;font-weight:700;margin-top:6px" class="num">${b}</div><div class="cap" style="margin-top:4px">${c}</div></div>`).join('')}</div><div class="gap24"></div>${['Bedtime lock', '200-step mornings', 'Two passes a month', 'Daytime limits'].map((t) => `<div class="row w100 between" style="height:38px;border-bottom:1px solid var(--line)"><span>${t}</span><span class="row" style="gap:40px">${I('check')}${I('check')}</span></div>`).join('')}<div class="gap16"></div><div class="cap">Reminder on ${REM}. Cancel anytime.</div>`, foot('Continue'))),
+      },
+      {
+        t: 'Moon path', n: 'A vertical path of small moons waxing down the page, one per step: new tonight, full on the day it\'s paid. Tests the moon motif on a plain explainer.',
+        html: () => phone(pgm(`${H('How your free week works', 'sm')}<div class="gap24"></div><div class="w100">${[[0.0, 'Tonight', `Apps asleep at ${BED}. Free.`], [0.25, `Tomorrow, ${WAKE}`, '200 steps to wake them.'], [0.6, REM, 'I remind you.'], [1, END, `${PRICE}/year starts.`]].map(([f, w, t], i) => `<div class="row" style="gap:16px;margin-bottom:${i < 3 ? 22 : 0}px">${phase(f, 17)}<div><div class="when">${w}</div><div class="what">${t}</div></div></div>`).join('')}</div>`, foot('Continue'))),
+      },
+    ],
+  },
+  {
+    id: 'C', title: 'C. Merged into the commit page', blurb: '`commit` is the biggest leak before the price (9 of 45 stopped there). These make the deal concrete and add the free week to it, so "I\'m in" also answers "what does it cost me?".',
+    items: [
+      {
+        t: 'Deal + free line', n: 'Today\'s commit (eyebrow, title, schedule card) with one line under the card: "Free for 7 nights. Then you decide." Smallest possible change.',
+        html: () => phone(pg(`${EB('The deal')}<div class="gap8"></div>${H(`Phone down at ${BED_SHORT}. Up for 200 steps.`, 'sm')}<div class="gap24"></div>${card(`${[['Bedtime', BED], ['Wake', WAKE], ['To wake them', '200 steps'], ['Apps', `${APPS} apps`]].map(([k, v], i) => `<div class="row between" style="height:44px;${i ? 'border-top:1px solid var(--line)' : ''}"><span style="color:var(--text2)">${k}</span><span class="b">${v}</span></div>`).join('')}`, 'padding:4px 18px')}<div class="gap24"></div><div class="pill">${I('gift')} Free for 7 nights. Then you decide.</div>`, foot('I’m in'))),
+      },
+      {
+        t: 'Deal timeline', n: 'The schedule card becomes the timeline: Tonight 11:00 PM lock, Tomorrow 7:00 AM walk, [end] decide. The lock and the trial become one story.',
+        html: () => phone(pg(`${EB('The deal')}<div class="gap8"></div>${H('Here\'s your first week.', 'sm')}<div class="gap24"></div>${card(rail([['moon', `Tonight, ${BED}`, `${APPS} apps go to sleep.`, { on: true, fill: true }], ['walk', `Tomorrow, ${WAKE}`, '200 steps and they wake.'], ['ticket', 'Bad day?', 'Two passes a month.'], ['star', END, 'Free week ends. You decide.']]))}`, foot('I’m in'))),
+      },
+      {
+        t: 'Button carries it', n: 'Nothing new on the page but the button: "I\'m in, free until [end]". Tests whether the date on the button alone eases the commit tap.',
+        html: () => phone(pg(`${EB('The deal')}<div class="gap8"></div>${H(`Phone down at ${BED_SHORT}. Up for 200 steps.`, 'sm')}<div class="gap24"></div>${card(`${[['Bedtime', BED], ['Wake', WAKE], ['To wake them', '200 steps'], ['Apps', `${APPS} apps`]].map(([k, v], i) => `<div class="row between" style="height:44px;${i ? 'border-top:1px solid var(--line)' : ''}"><span style="color:var(--text2)">${k}</span><span class="b">${v}</span></div>`).join('')}`, 'padding:4px 18px')}<div class="gap16"></div>${S('Your rule. Change it anytime you’re awake.')}`, foot(`I’m in, free until ${END}`))),
+      },
+      {
+        t: 'Signed terms', n: 'The deal as a short contract: four lines, both sides\' promises, including "I remind you on [date]" and "You pay nothing before [end]". Tests the deal metaphor, extended to money.',
+        html: () => phone(pg(`${EB('The deal')}<div class="gap16"></div>${card(`<div class="b" style="font-size:16px">You</div>${['Phone down at ' + BED + '.', 'Up for 200 steps to wake your apps.'].map((t) => `<div class="row" style="gap:10px;margin-top:8px">${I('check')}<span class="what" style="margin:0">${t}</span></div>`).join('')}<div class="hr" style="margin:16px 0"></div><div class="b" style="font-size:16px">Loc</div>${[`Guards ${APPS} apps every night.`, `Reminds you on ${REM}.`, `Charges nothing before ${END}.`].map((t) => `<div class="row" style="gap:10px;margin-top:8px">${I('check')}<span class="what" style="margin:0">${t}</span></div>`).join('')}`)}<div class="gap16"></div><div class="fill"></div>${loc(150)}`, foot('I’m in'))),
+      },
+      {
+        t: 'Tonight countdown', n: 'Makes the lock concrete: "Your apps sleep in 4 h 12 min" big, the schedule small, then a free-week chip. Tests urgency from their own bedtime, not a fake timer: the mock really counts to 11:00 PM tonight, and says "Now" if it\'s already past.',
+        html: () => {
+          const bed = new Date(NOW); bed.setHours(23, 0, 0, 0); const mins = Math.round((bed - NOW) / 60000); const hh = Math.floor(mins / 60), mm = mins % 60;
+          // Past 11:00 PM already: the commit page's own late-night line (steps.tsx), not a zero.
+          const big = mins > 0 ? `${hh}h ${mm}m` : 'Now';
+          const line = mins > 0 ? `until your ${APPS} apps go to sleep` : `It’s already past ${BED_SHORT}. I start the second you’re in.`;
+          return phone(pg(`${EB('Tonight')}<div class="gap16"></div><div style="font-size:64px;font-weight:700;letter-spacing:-0.03em" class="num">${big}</div>${S(line)}<div class="gap24"></div>${card(`<div class="row between"><span style="color:var(--text2)">${BED} → ${WAKE}</span><span class="b">200 steps</span></div>`)}<div class="gap16"></div><div class="pill">${I('gift')} Free until ${END}</div>`, foot('I’m in')));
+        },
+      },
+      {
+        t: 'Deal + week dots', n: 'Commit\'s card on top, a seven-dot week under it labelled "Free week", the bell on the reminder day. Tests a visual week that doesn\'t say price.',
+        html: () => phone(pg(`${EB('The deal')}<div class="gap8"></div>${H(`Phone down at ${BED_SHORT}. Up for 200 steps.`, 'sm')}<div class="gap24"></div>${card(`${[['Bedtime', BED], ['Wake', WAKE], ['Apps', `${APPS} apps`]].map(([k, v], i) => `<div class="row between" style="height:44px;${i ? 'border-top:1px solid var(--line)' : ''}"><span style="color:var(--text2)">${k}</span><span class="b">${v}</span></div>`).join('')}`, 'padding:4px 18px')}<div class="gap24"></div>${EB('Free week')}<div class="gap16"></div>${weekDots({ end: false })}<div class="gap8"></div><div class="cap">Reminder on ${REM}. Price on the next page.</div>`, foot('I’m in'))),
+      },
+    ],
+  },
+  {
+    id: 'D', title: 'D. After buying: "Your free week started"', blurb: 'Today, buying goes straight to `armed` ("Setting tonight.") then Home. These would be a moment inside `armed`, before iOS\'s prompts, or a sheet on first Home.',
+    items: [
+      {
+        t: 'Started checklist', n: 'A big check, "Your free week started", then three ticked facts: tonight set, reminder set, nothing charged. Tests closure after paying.',
+        html: () => phone(pgm(`<div class="gap32"></div><div class="node on" style="width:64px;height:64px">${I('check', 'lg')}</div><div class="gap16"></div>${H('Your free week started')}${S(`Free until ${END}.`)}<div class="gap32"></div>${card([`Tonight at ${BED}, ${APPS} apps sleep.`, `Reminder set for ${REM}.`, 'Nothing charged today.'].map((t, i) => `<div class="row" style="gap:12px;${i ? 'margin-top:12px' : ''}">${I('check')}<span>${t}</span></div>`).join(''))}`, foot('Set tonight'))),
+      },
+      {
+        t: 'Calendar receipt', n: 'Two rows like a calendar receipt (Free until / Reminder) and an "Add to Calendar" link under the button. Tests letting them own the date.',
+        html: () => phone(pgm(`<div class="gap24"></div>${EB('You’re in')}<div class="gap8"></div>${H('Free until ' + END)}<div class="gap32"></div>${card(`<div class="row between"><span class="row" style="gap:10px">${I('cal')} Free week ends</span><span class="b">${ENDWD.slice(0, 3)}, ${END}</span></div><div class="hr" style="margin:14px 0"></div><div class="row between"><span class="row" style="gap:10px">${I('bell')} Reminder</span><span class="b">${REM}, noon</span></div><div class="hr" style="margin:14px 0"></div><div class="row between"><span class="row" style="gap:10px">${I('card')} Then</span><span class="b">${PRICE}/year</span></div>`)}`, foot('Continue', 'Add to Calendar'))),
+      },
+      {
+        t: 'Loc takes the night', n: 'Loc big at the bottom, one line in his voice: "Free week\'s on. Tonight\'s mine." The dates small under the headline. Tests personality right after paying.',
+        html: () => phone(pg(`<div class="gap32"></div>${H('Free week’s on.<br>Tonight’s mine.', 'lg')}<div class="gap16"></div><div class="cap">Free until ${END} · reminder ${REM}</div><div class="fill"></div>${loc(170)}`, foot('Set tonight'))),
+      },
+      {
+        t: 'Tonight first', n: 'The page is about tonight (big bedtime, the apps going to sleep); the trial is one small grey line. Tests whether people need the trial repeated at all after paying.',
+        html: () => phone(pg(`<div class="gap32"></div>${EB('Tonight')}<div class="gap8"></div><div style="font-size:72px;font-weight:700;letter-spacing:-0.03em" class="num">11:00<span style="font-size:24px;color:var(--text2);margin-left:4px">pm</span></div>${S(`Your ${APPS} apps go to sleep. 200 steps wakes them at ${WAKE_SHORT}.`)}<div class="fill"></div>${art('sleep', 120)}<div class="fill"></div><div class="cap">Free week until ${END}. I’ll remind you ${REM}.</div>`, foot('Set tonight'))),
+      },
+      {
+        t: 'Reminder needs a yes', n: 'Honest pre-prompt: the reminder only works with notifications on, so the page says that, then Continue opens iOS\'s prompt. Ties the trial promise to the permission.',
+        html: () => phone(pgm(`<div class="gap32"></div><div class="node" style="width:64px;height:64px">${I('bell', 'lg')}</div><div class="gap16"></div>${H('Let me remind you', 'sm')}${S(`I said I’d warn you on ${REM}, before the free week ends ${END}. iOS asks first.`)}<div class="gap24"></div>${card(`<div class="row" style="gap:12px">${I('moon')}<span>Bedtime, 15 minutes before</span></div><div class="row" style="gap:12px;margin-top:12px">${I('sunrise')}<span>Mornings, when apps are asleep</span></div><div class="row" style="gap:12px;margin-top:12px">${I('bell')}<span>Your trial reminder</span></div>`)}`, foot('Continue'))),
+      },
+      {
+        t: 'Compact sheet', n: 'A content-sized native sheet over Home (the app\'s compact-sheet style): one line, two dates, Done. Tests the smallest confirmation.',
+        html: () => phone(`${home(homeTop('Apps awake', '9:41', `They sleep at ${BED}.`, NOW.getHours() < 12 ? 'am' : 'pm'))}<div style="position:absolute;inset:0;background:rgba(0,0,0,0.4);z-index:7"></div><div style="position:absolute;left:10px;right:10px;bottom:10px;border-radius:38px;background:#16213d;padding:26px 22px 14px;z-index:8" class="center">${H('Free week started', 'sm')}<div class="gap16"></div><div class="w100">${[['Free until', END], ['Reminder', `${REM}, noon`], ['Then', `${PRICE}/year`]].map(([k, v], i) => `<div class="row between" style="height:40px;${i ? 'border-top:1px solid var(--line)' : ''}"><span style="color:var(--text2)">${k}</span><span class="b">${v}</span></div>`).join('')}</div><div class="gap16"></div><div class="btn w100">Done</div><div class="link">Manage in Settings</div></div>`, { sky: false }),
+      },
+    ],
+  },
+  {
+    id: 'E', title: 'E. Home during the trial (day 3 of 7)', blurb: 'Home shows nothing about the trial today (removed 11-11: "the notification reminds, Settings manages"). These test whether a quiet presence helps or nags. Shown on ' + md(DAY3) + ', day 3.',
+    items: [
+      {
+        t: 'Thin progress card', n: 'One slim card under the hero: "Free week · Day 3 of 7" and a 7-segment bar. Tests a quiet, glanceable progress line.',
+        html: () => phone(home(homeTop() + `<div style="position:absolute;left:20px;right:20px;bottom:24px">${card(`<div class="row between"><span class="b">Free week</span><span class="cap">Day 3 of 7</span></div><div class="gap8"></div><div class="bar">${Array.from({ length: 7 }, (_, i) => `<span class="${i < 3 ? 'on' : ''}"></span>`).join('')}</div>`, 'padding:14px 16px')}</div>`), { time: '7:12' }),
+      },
+      {
+        t: 'Mornings won this week', n: 'The week dots on Home show the mornings won so far, with the trial\'s last day outlined. Tests value shown (what you did) instead of time left.',
+        html: () => phone(home(homeTop() + `<div style="position:absolute;left:20px;right:20px;bottom:24px">${card(`<div class="row between" style="margin-bottom:12px"><span class="b">2 mornings won</span><span class="cap">Free until ${END}</span></div>${weekDots({ upto: 2, labels: 'wd' })}`, 'padding:14px 12px')}</div>`), { time: '7:12' }),
+      },
+      {
+        t: 'Top chip', n: 'No card, just a small chip under the hero: "Free week · 5 days left". Tests the lightest possible presence.',
+        html: () => phone(home(homeTop() + `<div style="position:absolute;top:290px;left:0;right:0" class="center"><div class="pill">${I('gift')} Free week · 5 days left</div></div>`), { time: '7:12' }),
+      },
+      {
+        t: 'Reminder status', n: 'The card says the reminder is set and when, with "Change" on the right. Tests trust: they can see the promise is being kept.',
+        html: () => phone(home(homeTop() + `<div style="position:absolute;left:20px;right:20px;bottom:24px">${card(`<div class="row between" style="gap:12px"><div class="row" style="gap:12px">${I('bell', 'lg')}<div><div class="b">Reminder set</div><div class="cap">${REM}, noon · free until ${END}</div></div></div><span style="color:var(--text2);font-size:15px">Change</span></div>`, 'padding:14px 16px')}</div>`), { time: '7:12' }),
+      },
+      {
+        t: 'So far tally', n: 'A tally of what the trial already did for them: nights guarded, mornings won, passes used (their own counts). Tests value recap mid-trial.',
+        html: () => phone(home(homeTop() + `<div style="position:absolute;left:20px;right:20px;bottom:24px">${card(`<div class="cap" style="text-align:center;margin-bottom:10px">Your free week so far</div><div class="row" style="justify-content:space-around">${[['2', 'nights guarded'], ['2', 'mornings won'], ['0', 'passes used']].map(([v, k]) => `<div class="center"><div style="font-size:26px;font-weight:700">${v}</div><div class="cap">${k}</div></div>`).join('')}</div>`, 'padding:14px 12px')}</div>`), { time: '7:12' }),
+      },
+      {
+        t: 'Settings only', n: 'Today\'s choice, for comparison: nothing on Home; Settings → Subscription shows the timeline with today marked. Tests "manage, don\'t nag".',
+        html: () => phone(pg(`<div class="row w100 between" style="height:44px"><span style="color:#8FB8FF;font-size:17px">‹ Settings</span><span></span></div><div class="h sm" style="align-self:flex-start;text-align:left">Subscription</div><div class="gap16"></div>${card(`<div class="row between"><div><div class="b">Yearly · free week</div><div class="cap">Day 3 of 7</div></div><div class="pill">Trial</div></div><div class="hr" style="margin:14px 0"></div>${rail([['check', `${TODAY}`, 'Free week started', { on: true, fill: true }], ['unlock', `Today, ${md(DAY3)}`, 'Day 3', { on: true }], ['bell', REM, 'Reminder'], ['star', END, `${PRICE}/year`]], { small: true })}`)}<div class="gap16"></div><div class="card" style="padding:14px 16px;color:#FF6961;font-size:16px">Cancel subscription</div>`), { time: '7:12' }),
+      },
+    ],
+  },
+  {
+    id: 'F', title: 'F. The reminder (day ' + REMDAY + ', ' + REM + ' at noon)', blurb: 'The notification that keeps the paywall\'s promise (src/lib/notifications.ts, copy in i18n en.ts). The first is the real copy; the rest test alternatives and where it lands.',
+    items: [
+      {
+        t: 'Real copy, lock screen', n: 'Today\'s exact notification on the Lock Screen: "Your free trial ends [weekday]." plus the real body. Baseline.',
+        html: () => phone(lockScreen(notif(`Your free trial ends ${ENDWD}.`, REAL_BODY)), { sky: false, time: '' }),
+      },
+      {
+        t: 'With the week\'s value', n: 'Same promise, but the body leads with what the week did ("4 mornings won") before the date. Tests value recap at the decision moment. The number would be theirs.',
+        html: () => phone(lockScreen(notif(`2 days left on your free week`, `4 mornings won so far. It ends ${ENDWD}, ${END}, then ${PRICE}/year. Cancel in Settings anytime.`)), { sky: false, time: '' }),
+      },
+      {
+        t: 'Expanded, with actions', n: 'Long-press view: the full message and two actions, "Keep my plan" and "Manage subscription". Tests making both choices one tap.',
+        html: () => phone(`<div style="position:absolute;inset:0;background:#0b1226"></div><div class="sky" style="opacity:0.35;filter:blur(8px)"></div><div style="position:absolute;left:12px;right:12px;top:240px;display:flex;flex-direction:column;gap:8px">${notif(`Your free trial ends ${ENDWD}.`, REAL_BODY, '12:00')}<div style="border-radius:14px;overflow:hidden;display:flex;flex-direction:column;gap:1px"><div class="notif-act">Keep my plan ${I('check')}</div><div class="notif-act">Manage subscription ${I('chev')}</div></div></div>`, { sky: false, time: '12:00' }),
+      },
+      {
+        t: 'Opened: today marked', n: 'Tapping the notification opens a sheet with the same timeline as the paywall, now with the reminder step filled. Tests "we did what we said".',
+        html: () => phone(`${home(homeTop('Apps awake', '12:00', `They sleep at ${BED}.`, 'pm'))}<div style="position:absolute;inset:0;background:rgba(0,0,0,0.45);z-index:7"></div><div style="position:absolute;left:10px;right:10px;bottom:10px;border-radius:38px;background:#16213d;padding:24px 22px 12px;z-index:8">${H('As promised.', 'sm')}${S(`Your free week ends ${ENDWD}, ${END}.`)}<div class="gap16"></div>${rail([['check', TODAY, 'Free week started', { on: true, fill: true }], ['bell', `Today, ${REM}`, 'This reminder', { on: true, fill: true }], ['star', END, `${PRICE}/year starts`]])}<div class="gap16"></div><div class="btn">Keep it</div><div class="link">Manage subscription</div></div>`, { sky: false, time: '12:00' }),
+      },
+      {
+        t: 'Loc, shorter', n: 'A shorter, Loc-voiced alternative: "Two days left. I\'m not begging. Yet." Tests whether tone beats completeness for a billing note.',
+        html: () => phone(lockScreen(notif('Two days left. I’m not begging. Yet.', `Free week ends ${ENDWD}, ${END}. Then ${PRICE}/year. Cancel in Settings if I didn’t earn it.`)), { sky: false, time: '' }),
+      },
+    ],
+  },
+  {
+    id: 'G', title: 'G. Wild cards', blurb: 'Bigger swings, mostly for the paywall or the B page. Some will be wrong; they\'re here to widen the range.',
+    items: [
+      {
+        t: 'Calendar grid', n: 'A real month grid: the trial week shaded from today to [end], a dot under the reminder day. Tests the most literal answer to "when do I pay?".',
+        html: () => phone(pg(`${H('Your free week', 'sm')}${S(`${TODAY} to ${END}`)}<div class="gap24"></div>${card(calendar(), 'padding:14px 8px')}<div class="gap16"></div><div class="row w100" style="justify-content:center;gap:18px;font-size:13px;color:var(--text2)"><span class="row" style="gap:6px"><span style="width:6px;height:6px;border-radius:3px;background:var(--text)"></span>Reminder ${REM}</span><span class="row" style="gap:6px"><span style="width:12px;height:12px;border-radius:6px;border:2px solid var(--text)"></span>${PRICE}/yr</span></div><div class="fill"></div>${plans()}`, legalFoot(), close())),
+      },
+      {
+        t: 'Moon phases', n: 'Seven nights as seven moons waxing from new to full; the full moon on day 8 is the first paid day. Tests the moon brand carrying the trial.',
+        html: () => phone(pg(`${H('Seven nights free', 'sm')}${S('The moon fills up. Then you decide.')}<div class="gap32"></div><div class="week">${weekDays(8).map((d, i) => `<div class="day ${i === 0 ? 'today' : ''}">${i === 0 ? 'Tonight' : i === 7 ? md(d) : wds(d).slice(0, 2)}${phase(i / 7, 15)}</div>`).join('')}</div><div class="gap16"></div><div class="cap">Full moon on ${END}: ${PRICE}/year. Reminder ${REM}.</div><div class="fill"></div>${plans()}`, legalFoot(), close())),
+      },
+      {
+        t: 'Nights as dots', n: 'Seven big dots, one per night, tonight solid, each with its date and day; one line gives the bedtime. No price talk until the line under them. Tests nights as the unit of the trial.',
+        html: () => phone(pg(`${H('7 nights. On me.', 'lg')}<div class="gap32"></div><div class="row" style="flex-wrap:wrap;justify-content:center;gap:14px 14px;width:280px">${weekDays(7).map((d, i) => `<div class="center" style="gap:6px"><div style="width:56px;height:56px;border-radius:50%;${i === 0 ? 'background:var(--text);color:var(--navy-ink)' : 'border:1.5px solid var(--edge)'};display:flex;align-items:center;justify-content:center;font-weight:700">${d.getDate()}</div><div class="cap">${i === 0 ? 'Tonight' : wds(d)}</div></div>`).join('')}</div><div class="gap24"></div><div class="cap" style="text-align:center">Each one from ${BED}. ${PRICE}/year from ${END}.</div><div class="fill"></div>${plans()}`, legalFoot(), close())),
+      },
+      {
+        t: 'Receipt', n: 'A paper receipt for today: "Free week $0.00", the reminder, the first charge on [end]. Total today: $0.00. Tests extreme price clarity with a bit of humour.',
+        html: () => phone(pg(`${H('Today’s receipt', 'sm')}<div class="gap24"></div><div class="receipt"><div style="text-align:center;font-weight:700">LOCTURNE</div><div style="text-align:center;opacity:.6">${TODAY} · Loc, cashier</div><div class="dash"></div><div class="r"><span>Free week (7 nights)</span><span>$0.00</span></div><div class="r"><span>Bedtime lock</span><span>incl.</span></div><div class="r"><span>Morning walks</span><span>incl.</span></div><div class="r"><span>Reminder, ${REM}</span><span>incl.</span></div><div class="dash"></div><div class="r" style="font-weight:700"><span>DUE TODAY</span><span>$0.00</span></div><div class="r" style="opacity:.7"><span>From ${END}</span><span>${PRICE}/yr</span></div><div class="dash"></div><div style="text-align:center;opacity:.6">No refunds on sleep.</div></div><div class="fill"></div>${planRows()}`, legalFoot('Start my free week', `<div class="fine">Auto-renews yearly. Cancel anytime.</div>`), close())),
+      },
+      {
+        t: 'Loc chat', n: 'A message thread: Loc offers seven free nights, the user\'s side asks the two real questions ("When do I pay?", "And if I cancel?"), Loc answers with the dates. Tests the explainer as a conversation.',
+        html: () => phone(pg(`<div class="row" style="gap:10px;align-self:flex-start;margin-bottom:16px">${art('locked', 40)}<div><div class="b">Loc</div><div class="cap">usually awake</div></div></div><div class="w100" style="display:flex;flex-direction:column;gap:8px">${bubble('Seven nights free. Starting tonight.', 'align-self:flex-start')}${bubble('When do I pay?', 'align-self:flex-end;background:var(--text);color:var(--navy-ink);border-color:var(--text)')}${bubble(`${END}. ${PRICE} for the year. I’ll ping you on ${REM} so it’s not a surprise.`, 'align-self:flex-start')}${bubble('And if I cancel?', 'align-self:flex-end;background:var(--text);color:var(--navy-ink);border-color:var(--text)')}${bubble('Then you pay nothing and I go back to the bins.', 'align-self:flex-start')}</div><div class="fill"></div>${planRows()}`, legalFoot('Start my free week', `<div class="fine">Then ${PRICE}/year, auto-renews. Cancel anytime.</div>`))),
+      },
+      {
+        t: 'Boarding pass', n: 'A ticket: from today (11:00 PM) to [end], seat "Bed", gate "Out of it", boarding at the wake time. The stub below the dashed line carries the price. Tests a playful, screenshot-able format.',
+        html: () => phone(pg(`${H('Your free week', 'sm')}<div class="gap24"></div><div class="card" style="padding:0;overflow:hidden"><div style="padding:18px"><div class="row between"><div><div class="cap">FROM</div><div style="font-size:28px;font-weight:700">${TODAY}</div><div class="cap">${BED}</div></div>${I('moon', 'lg')}<div style="text-align:right"><div class="cap">TO</div><div style="font-size:28px;font-weight:700">${END}</div><div class="cap">7 nights</div></div></div><div class="row between" style="margin-top:16px">${[['SEAT', 'Bed'], ['GATE', 'Out of it'], ['BOARDING', WAKE]].map(([k, v]) => `<div><div class="cap">${k}</div><div class="b">${v}</div></div>`).join('')}</div></div><div style="border-top:1.5px dashed var(--edge);padding:14px 18px" class="row between"><span class="cap">Reminder ${REM}</span><span class="b">Then ${PRICE}/yr</span></div></div><div class="fill"></div>${plans()}`, legalFoot(), close())),
+      },
+    ],
+  },
+];
+
+// ——— Render ———
+let n = 0;
+const ALL = [];
+document.getElementById('jump').innerHTML = SECTIONS.map((s) => `<a href="#${s.id}">${s.title.split('(')[0].trim()} · ${s.items.length}</a>`).join('');
+document.getElementById('sections').innerHTML = SECTIONS.map((s) => `
+  <section id="${s.id}"><h2>${s.title}</h2><p>${s.blurb}</p><div class="grid">${s.items.map((v) => {
+    const i = n++; ALL.push(v);
+    return `<figure><div class="scale" data-i="${i}">${v.html()}</div><figcaption><b><span>${String(i + 1).padStart(2, '0')}</span>${v.t}</b><p>${v.n}</p></figcaption></figure>`;
+  }).join('')}</div></section>`).join('');
+document.querySelector('header h1').textContent = `Trial timeline lab: ${n} ways to show the free week`;
+const zoom = document.getElementById('zoom');
+document.querySelectorAll('.scale').forEach((el) => el.addEventListener('click', () => {
+  zoom.innerHTML = ALL[el.dataset.i].html();
+  zoom.style.setProperty('--z', Math.min(1, (innerHeight - 40) / 844));
+  zoom.classList.add('on');
+}));
+zoom.addEventListener('click', () => zoom.classList.remove('on'));
+</script>
+</body>
+</html>

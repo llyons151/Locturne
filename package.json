@@ -97,7 +97,9 @@
     "slides": "node tools/slides/server.mjs",
     "i18n:catalogs": "node tools/i18n/build-catalogs.mjs",
     "glow-lab": "node tools/glow-lab/server.mjs",
-    "block-glow-lab": "node tools/block-glow-lab/server.mjs"
+    "block-glow-lab": "node tools/block-glow-lab/server.mjs",
+    "trial-timeline-lab": "node tools/trial-timeline-lab/server.mjs",
+    "paywall-versions-lab": "node tools/paywall-versions-lab/server.mjs"
   },
   "private": true,
   "reanimated": {

@@ -1,0 +1,42 @@
+[
+  {
+    "name": "After QUITTR (analysis)",
+    "idea": "QUITTR’s “Analysis complete” bars, with their own minutes in bed vs. their plan instead of an average."
+  },
+  {
+    "name": "After QUITTR (symptoms)",
+    "idea": "QUITTR’s sectioned symptom checklist: Nights, Mornings, Days, tap all that fit."
+  },
+  {
+    "name": "After QUITTR (plan card)",
+    "idea": "QUITTR’s “we’ve built a plan just for you” membership card: locked nights 0, bedtime, start date."
+  },
+  {
+    "name": "After QUITTR (benefits)",
+    "idea": "QUITTR’s last page before the price: one headline, four benefit rows with round icon badges."
+  },
+  {
+    "name": "After Insight Timer",
+    "idea": "Insight Timer’s “By <date>” rising chart, here the real hours back week by week, with how it’s worked out."
+  },
+  {
+    "name": "After Cal AI",
+    "idea": "Cal AI’s “Goal:” plan summary: one big tile, three small ones, “You can edit this anytime”, then your info."
+  },
+  {
+    "name": "After Breathwrk",
+    "idea": "Breathwrk’s “Your custom plan is ready”: an arc behind stacked outcome pills, then when it starts."
+  },
+  {
+    "name": "After Speak / Alan",
+    "idea": "Speak’s and Alan’s streak goal: pick 3, 7, 14 or 30 locked nights, “I’m committed”."
+  },
+  {
+    "name": "After Runna",
+    "idea": "Runna’s plan hero: a dark card with a badge, then “Welcome to your 21-night plan”."
+  },
+  {
+    "name": "After Garmin",
+    "idea": "Garmin’s “Review your personalized targets” list: every setting in one grouped list, with Edit."
+  }
+]

@@ -17,7 +17,10 @@ export default function OnboardingScreen() {
   // `?paywall=1` (You → Redo onboarding): the paywall shows even on a subscribed phone.
   // `?answers=<json>`, `?offers=fail`, `?screentime=refused`: the onboarding preview's edge cases.
   // `?store=1`: the paywall as the App Store build has it (no Exit or skip; the X after 4 s), to try the exit offer.
-  const { step, exit, resume, newyear, insets, pain, paywall, answers, offers, screentime, store } = useLocalSearchParams<{
+  // `?prep=N` / `?pw=N`: the pre-paywall and trial-first paywall versions (tools/paywall-versions-lab, 2026-12-01).
+  const { step, exit, resume, newyear, insets, pain, paywall, answers, offers, screentime, store, prep, pw } = useLocalSearchParams<{
+    prep?: string;
+    pw?: string;
     store?: string;
     step?: string;
     pain?: string;
@@ -52,7 +55,7 @@ export default function OnboardingScreen() {
       pain={devLabs ? pain : undefined}
       showPaywall={devLabs && paywall === '1'}
       asStore={review && store === '1'}
-      preview={review ? previewEdge(answers, offers, screentime) : undefined}
+      preview={review ? previewEdge(answers, offers, screentime, prep, pw) : undefined}
     />
   );
   // `?insets=59,34` (top,bottom): an iPhone's safe areas inside the onboarding preview's
@@ -62,13 +65,19 @@ export default function OnboardingScreen() {
   return <SafeAreaInsetsContext.Provider value={{ top, bottom, left: 0, right: 0 }}>{flow}</SafeAreaInsetsContext.Provider>;
 }
 
-function previewEdge(answers?: string, offers?: string, screentime?: string): PreviewEdge | undefined {
-  if (!answers && !offers && !screentime) return undefined;
+function previewEdge(answers?: string, offers?: string, screentime?: string, prep?: string, pw?: string): PreviewEdge | undefined {
+  if (!answers && !offers && !screentime && !prep && !pw) return undefined;
   let parsed: PreviewEdge['answers'];
   try {
     parsed = answers ? (JSON.parse(answers) as PreviewEdge['answers']) : undefined;
   } catch {
     parsed = undefined;
   }
-  return { answers: parsed, offersFail: offers === 'fail', screenTimeRefused: screentime === 'refused' };
+  return {
+    answers: parsed,
+    offersFail: offers === 'fail',
+    screenTimeRefused: screentime === 'refused',
+    prep: Number(prep) || undefined,
+    paywall: Number(pw) || undefined,
+  };
 }

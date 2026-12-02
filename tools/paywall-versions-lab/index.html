@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paywall versions lab</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #0b0d14; color: #e9ecf5; font: 14px/1.4 -apple-system, system-ui, sans-serif; }
+  header { position: sticky; top: 0; z-index: 2; background: #0b0d14ee; backdrop-filter: blur(8px);
+    display: flex; gap: 16px; align-items: center; justify-content: center; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid #ffffff14; }
+  h1 { font-size: 16px; margin: 0 8px 0 0; }
+  .seg { display: inline-flex; border: 1px solid #ffffff26; border-radius: 999px; overflow: hidden; }
+  .seg button { background: none; border: 0; color: inherit; padding: 6px 14px; font: inherit; cursor: pointer; }
+  .seg button.on { background: #e9ecf5; color: #0b0d14; font-weight: 600; }
+  label { display: inline-flex; gap: 6px; align-items: center; }
+  select, input { font: inherit; }
+  .note { text-align: center; color: #9aa3b8; margin: 14px auto 0; max-width: 760px; }
+  .grid { display: flex; flex-wrap: wrap; gap: 28px 22px; justify-content: center; padding: 22px; }
+  figure { margin: 0; width: calc(393px * var(--z)); }
+  .phone { width: calc(393px * var(--z)); height: calc(852px * var(--z)); border-radius: calc(54px * var(--z));
+    overflow: hidden; background: #000; border: 3px solid #2a2e3a; position: relative; }
+  .phone iframe { width: 393px; height: 852px; border: 0; transform: scale(var(--z)); transform-origin: 0 0; }
+  figcaption { text-align: center; margin-top: 8px; }
+  figcaption b { display: block; font-size: 15px; }
+  figcaption span { color: #9aa3b8; font-size: 12.5px; }
+  figcaption a { color: #9fb7ef; font-size: 12px; }
+  .down { padding: 40px; text-align: center; color: #f0b3b3; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Paywall versions</h1>
+  <div class="seg" id="kind">
+    <button data-k="prep" class="on">Quitter prep (before the paywall)</button>
+    <button data-k="pw">Free-trial-first paywall</button>
+    <button data-k="monthly">Monthly options</button>
+  </div>
+  <label>Branch
+    <select id="pain">
+      <option value="night">Night (up late)</option>
+      <option value="morning">Morning (can’t get up)</option>
+      <option value="overall">Overall</option>
+      <option value="all">All of it</option>
+    </select>
+  </label>
+  <label>Zoom <input id="zoom" type="range" min="0.4" max="1" step="0.05" value="0.6"></label>
+  <button id="reload">Reload frames</button>
+</header>
+<p class="note">Every frame is the real onboarding screen from the app's code (same sky, fonts and buttons), served by
+  <code>npm run onboarding-preview</code> on :8082. “Now” is what ships today, for comparison. Tap inside a frame to use it.</p>
+<div class="grid" id="grid"></div>
+
+<script>
+const PREVIEW = 'http://localhost:8082';
+// Names and one-line ideas; kept in step with the version files' VERSIONS lists.
+const LIST = {
+  prep: { step: 'offer', param: 'prep', now: 'Live now: 8. After Speak / Alan', versions: [] },
+  pw: { step: 'plans', param: 'pw', now: 'Live now: 7. After Copilot + All plans', versions: [] },
+};
+const state = Object.assign({ kind: 'prep', pain: 'night', zoom: 0.6 }, Object.fromEntries(new URLSearchParams(location.search)));
+
+async function loadNames() {
+  try {
+    // One file per kind, written alongside each version file.
+    const get = (f) => fetch(f, { cache: 'no-store' }).then((r) => r.json()).catch(() => []);
+    [LIST.prep.versions, LIST.pw.versions] = await Promise.all([get('versions-prep.json'), get('versions-pw.json')]);
+  } catch { /* names optional */ }
+}
+
+function frame(src, title, sub) {
+  return `<figure><div class="phone"><iframe loading="lazy" src="${src}"></iframe></div>
+    <figcaption><b>${title}</b><span>${sub ?? ''}</span><br><a href="${src}" target="_blank">open ↗</a></figcaption></figure>`;
+}
+
+function render() {
+  document.body.style.setProperty('--z', state.zoom);
+  document.querySelectorAll('#kind button').forEach((b) => b.classList.toggle('on', b.dataset.k === state.kind));
+  document.getElementById('pain').value = state.pain;
+  document.getElementById('zoom').value = state.zoom;
+  if (state.kind === 'monthly') return renderMonthly();
+  const k = LIST[state.kind];
+  const base = (extra) => `${PREVIEW}/onboarding?${new URLSearchParams({ step: k.step, pain: state.pain, insets: '59,34', ...extra })}`;
+  const n = Math.max(10, k.versions.length);
+  let html = frame(base({}), k.now, 'What the next build ships');
+  for (let i = 1; i <= n; i++) {
+    const v = k.versions[i - 1] ?? {};
+    html += frame(base({ [k.param]: String(i) }), `${i}. ${v.name ?? 'Version ' + i}`, v.idea);
+  }
+  document.getElementById('grid').innerHTML = html;
+  history.replaceState(null, '', '?' + new URLSearchParams({ kind: state.kind, pain: state.pain, zoom: state.zoom }));
+}
+
+// The five ways to reach Monthly on the picked paywall (pw 11–15), each as it opens and with Monthly picked.
+function renderMonthly() {
+  document.body.style.setProperty('--z', state.zoom);
+  document.querySelectorAll('#kind button').forEach((b) => b.classList.toggle('on', b.dataset.k === 'monthly'));
+  const src = (n, extra) => `${PREVIEW}/onboarding?${new URLSearchParams({ step: 'plans', pain: state.pain, insets: '59,34', pw: String(n), ...extra })}`;
+  let html = '';
+  for (let n = 11; n <= 15; n++) {
+    const v = LIST.pw.versions[n - 1] ?? {};
+    html += `<div style="display:flex;gap:14px;flex-direction:column;align-items:center">
+      <div style="display:flex;gap:14px">${frame(src(n, {}), 'As it opens', '')}${frame(src(n, { answers: JSON.stringify({ plan: 'monthly' }) }), 'Monthly picked', '')}</div>
+      <div style="text-align:center;max-width:calc(800px * var(--z))"><b style="font-size:16px">${v.name ?? 'Version ' + n}</b><br><span style="color:#9aa3b8;font-size:13px">${v.idea ?? ''}</span></div></div>`;
+  }
+  document.getElementById('grid').innerHTML = html;
+  history.replaceState(null, '', '?' + new URLSearchParams({ kind: 'monthly', pain: state.pain, zoom: state.zoom }));
+}
+
+document.getElementById('kind').onclick = (e) => { if (e.target.dataset.k) { state.kind = e.target.dataset.k; render(); } };
+document.getElementById('pain').onchange = (e) => { state.pain = e.target.value; render(); };
+document.getElementById('zoom').oninput = (e) => { state.zoom = e.target.value; document.body.style.setProperty('--z', state.zoom); };
+document.getElementById('reload').onclick = render;
+loadNames().then(render);
+</script>
+</body>
+</html>

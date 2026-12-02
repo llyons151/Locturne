@@ -27,11 +27,9 @@ import { DisplayFont, Gap, Nocturne, Space, Type, VoiceSize } from '@/theme';
 import {
   WORST_TIME,
   BUILD,
-  feelingOffer,
   AGE,
   FOUND,
   FOUNDER,
-  LIGHT_OFFER_HEADLINE,
   methodChoices,
   morningGoals,
   methodCopy,
@@ -39,7 +37,6 @@ import {
   NIGHT_FEEL,
   nightMinuteChoices,
   NEW_YEAR,
-  OFFER_HEADLINES,
   PAIN,
   REPLY_BUTTON,
   type Answers,
@@ -55,9 +52,10 @@ import {
   weeklyParts,
   type Estimate,
 } from './estimate';
-import { OfferCompare } from './offer-compare';
 import { DEAL_CARD_BUILD_MS, ScheduleCard } from './schedule-card';
 import { declinedStep, plansStep, storeStep } from './screens/paywall';
+import { LIVE_PREP, prepVersion } from './screens/prep-versions';
+import { LIVE_PAYWALL, trialPaywallVersion } from './screens/trial-paywall-versions';
 import { BuildChapter } from './screens/build-chapter';
 import { RevealScreen } from './screens/reveal-screen';
 import { SCAN_CODE_HEADLINE, ScanCodeShown, ScanCodeSwitch, ScanCodeWords } from './screens/scan-code';
@@ -167,6 +165,8 @@ export type StepContext = {
   onPayoff: () => void;
   /** Reduce Motion is on: the demo plays as still states, and sooner. */
   reduced: boolean;
+  /** Review only (`?prep=N`, `?pw=N`): a candidate version in place of `offer` or `plans`. */
+  versions?: { prep?: number; paywall?: number };
 };
 
 /**
@@ -223,7 +223,6 @@ export function renderStep(ctx: StepContext): StepView {
   const nightMinutes = answers.nightMinutes ?? 0;
   // Which end of the night this visit leads with (docs/ONBOARDING_BRANCHES.md).
   const pain = answers.pain ?? 'all';
-  const phoneDown = formatWhen(numbers.phoneDown);
   // The morning branch asks the alarm first, so bedtime is still the default on `wake`.
   const bedtimeAsked = pain !== 'morning' || editing;
   // Under `MIN_NIGHT` the lock wouldn't mean anything, and over `MAX_NIGHT` the morning runs into
@@ -676,34 +675,17 @@ export function renderStep(ctx: StepContext): StepView {
         footer: <PrimaryButton label="I’m in" onPress={ctx.entitled ? ctx.finishSetup : next} />,
       };
 
-    case 'offer': {
+    case 'offer':
       if (!offers) return storeStep(ctx);
-      // The morning they said they don't have comes first; the plans page then spends the
-      // hours on what they'd do with them, so the two money screens echo different answers.
-      const headline =
-        feelingOffer(answers, phoneDown) ??
-        (numbers.lightUser && !numbers.skipped ? LIGHT_OFFER_HEADLINE : (OFFER_HEADLINES[answers.timeBack ?? 'else'] ?? OFFER_HEADLINES.else));
-      const trialDays = offers.annual.trialDays;
-      // The reference's compare table over the sky, the moon risen under it as a horizon
-      // (offer-compare.tsx, user 2026-11-07). The trial timeline it replaced is on `plans`' price.
-      return {
-        body: (
-          <View style={page.top}>
-            <Voice text={headline} size={VoiceSize.headline} header center />
-            <OfferCompare method={answers.method ?? 'steps'} compact={compact} delay={250} />
-          </View>
-        ),
-        footer: (
-          <PrimaryButton
-            label={!trialDays ? 'See plans' : trialDays === 7 ? 'See the free week' : `See the ${trialDays} free days`}
-            onPress={next}
-          />
-        ),
-      };
-    }
+      // The first-goal page (prep 8, after Speak / Alan; user picked 2026-12-01, docs/PAYWALL_VERSIONS_2026-12-01.md)
+      // in place of the compare table. `?prep=N` previews the other candidates.
+      return prepVersion(ctx, ctx.versions?.prep ?? LIVE_PREP);
 
     case 'plans':
-      return plansStep(ctx);
+      // The free-trial paywall (7, after Copilot; user picked 2026-12-01). `?pw=N` previews the others; without
+      // offers it's the store's loading/failed page as before.
+      if (!offers) return plansStep(ctx);
+      return trialPaywallVersion(ctx, ctx.versions?.paywall ?? LIVE_PAYWALL);
 
     case 'declined':
       return declinedStep(ctx);

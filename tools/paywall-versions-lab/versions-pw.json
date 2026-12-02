@@ -1,0 +1,62 @@
+[
+  {
+    "name": "After Blinkist",
+    "idea": "Title with the free days in blue over a short bar, \"How your free trial works:\" dated rail, price block, \"Cancel anytime\"."
+  },
+  {
+    "name": "After Headspace",
+    "idea": "\"How your trial works\", price line under it, Annual/Monthly switch, Today / in 5 days / in 7 days rail, \"Try for $0.00\"."
+  },
+  {
+    "name": "After Mimo",
+    "idea": "\"The first week of Locturne is on us\", check/bell/star rail, \"Try 7 days free, then $59.99/year\" over the button."
+  },
+  {
+    "name": "After 5 Minute Journal",
+    "idea": "Icon-tile timeline, the Annual card ticked with a BEST VALUE chip, \"More subscription plans\", \"NO PAYMENT NOW\"."
+  },
+  {
+    "name": "After Vocabulary",
+    "idea": "Timeline inside one card, first step done and struck through, dated steps, \"Reminder before trial ends\" switch on."
+  },
+  {
+    "name": "After Strava",
+    "idea": "\"Try it for 7 days free\", short rail, then \"What you’ll unlock\" list, \"You won’t be charged until …\" footer."
+  },
+  {
+    "name": "After Copilot (picked)",
+    "idea": "\"Try it for 7 days free\", rail timeline, one ticked plan card with a per-month tab. Live paywall; Monthly via \"All plans\"."
+  },
+  {
+    "name": "After Brilliant",
+    "idea": "\"How your free trial works\" with one word in blue, rail with a short blue segment, \"Start my free week\"."
+  },
+  {
+    "name": "After pillowtalk",
+    "idea": "Lowercase, left-aligned, big ticked/bell/star nodes, price line over the button, \"view all plans\"."
+  },
+  {
+    "name": "After Mesh / Nibble",
+    "idea": "Minimal: TODAY / DAY 5 / DAY 7 tags beside short lines, price in caps over the button, \"More plan options\"."
+  },
+  {
+    "name": "Monthly A: All plans link",
+    "idea": "Copilot’s own: an \"All plans\" link under the card shows a Monthly card beneath it."
+  },
+  {
+    "name": "Monthly B: Two cards",
+    "idea": "Both plans always shown: the ticked yearly card with its tab, a slimmer Monthly card under it."
+  },
+  {
+    "name": "Monthly C: Switch on top",
+    "idea": "A Yearly | Monthly switch above the card (Headspace); the card shows the plan picked."
+  },
+  {
+    "name": "Monthly D: Small row",
+    "idea": "One quiet radio row under the card: \"Monthly, no free trial · $9.99/mo\"."
+  },
+  {
+    "name": "Monthly E: Change on the card",
+    "idea": "The card carries a \"Change\" pill instead of the tick; tapping it swaps between Yearly and Monthly."
+  }
+]
