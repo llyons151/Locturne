@@ -275,7 +275,9 @@ export function renderStep(ctx: StepContext): StepView {
           <Options options={AGE} value={answers.age} onChoose={(value) => set('age', value)} tone="moon" />,
           { risen: false },
         ),
-        ...replyButton(answers.age !== undefined),
+        // No "Skip for now" here (user 2026-12-01): skipped ages were lost from analytics and a teen who
+        // skipped was treated as an adult, so never saw Ask a parent.
+        footer: replyButton(answers.age !== undefined).footer,
       };
 
     case 'pain':

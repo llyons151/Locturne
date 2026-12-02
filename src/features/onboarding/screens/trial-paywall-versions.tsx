@@ -18,7 +18,7 @@ import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
 import { Pressable, Share, StyleSheet, Switch, View, type StyleProp, type TextStyle } from 'react-native';
 import * as StoreReview from 'expo-store-review';
-import { Reveal } from '@/components/motion';
+import { Reveal, WordsIn } from '@/components/motion';
 import { Text } from '@/components/text';
 
 import { PrimaryButton, TextButton } from '@/components/buttons';
@@ -771,7 +771,13 @@ function CopilotPage({ ctx, f, way }: { ctx: StepContext; f: Facts; way: Monthly
   return (
     <View style={page.top}>
       {/* Monthly has no free week: the headline says so rather than promising one (App Review 3.1.2). */}
-      <Text style={[styles.titleCenter, styles.titleBold]}>{monthly ? 'Monthly, no free trial' : `Try it for ${f.trialDays} days free`}</Text>
+      {/* Keyed so the new headline comes in again when the plan flips. */}
+      <WordsIn
+        key={monthly ? 'monthly' : 'trial'}
+        text={monthly ? 'Monthly, no free trial' : `Try it for ${f.trialDays} days free`}
+        style={[styles.titleCenter, styles.titleBold]}
+        header
+      />
       <View style={twoCards || way === 'segment' ? cp.gapM : styles.gapL} />
       {way === 'segment' ? (
         <>
@@ -780,7 +786,7 @@ function CopilotPage({ ctx, f, way }: { ctx: StepContext; f: Facts; way: Monthly
         </>
       ) : null}
       {/* Monthly has no free week, so its timeline fades back while Monthly is picked. */}
-      <View style={monthly ? cp.faded : undefined}>
+      <Reveal style={monthly ? cp.faded : undefined}>
         <Rail
           style="track"
           compact={twoCards || way === 'segment'}
@@ -790,9 +796,10 @@ function CopilotPage({ ctx, f, way }: { ctx: StepContext; f: Facts; way: Monthly
             { icon: 'star.fill', title: `In ${f.endsIn} days`, text: 'Your Locturne subscription begins. Cancel anytime before.' },
           ]}
         />
-      </View>
-      <View style={styles.fill} />
-      <View style={styles.stretch}>
+      </Reveal>
+      {/* The cards sit right under the timeline's tail (user 2026-12-01: "a big gap"); spare height goes under them.
+          No extra gap here: on a 6.1" phone the Monthly row already sits just above the button. */}
+      <Reveal rise style={styles.stretch}>
         {way === 'segment' ? (
           monthly ? <MonthlyCard f={f} on onPress={() => {}} /> : <YearlyCard f={f} on onPress={() => {}} />
         ) : way === 'change' ? (
@@ -818,7 +825,8 @@ function CopilotPage({ ctx, f, way }: { ctx: StepContext; f: Facts; way: Monthly
             <Text style={cp.link}>All plans</Text>
           </Pressable>
         ) : null}
-      </View>
+      </Reveal>
+      <View style={styles.fill} />
     </View>
   );
 }

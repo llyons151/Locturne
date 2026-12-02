@@ -16,7 +16,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
 import { PrimaryButton } from '@/components/buttons';
-import { Reveal } from '@/components/motion';
+import { Reveal, WordsIn } from '@/components/motion';
 import { Text } from '@/components/text';
 import { track } from '@/lib/analytics';
 import * as haptic from '@/lib/haptics';
@@ -120,6 +120,7 @@ const MATERIAL: Record<string, string> = {
   circle: 'radio_button_unchecked',
   'moon.zzz.fill': 'bedtime',
   'moon.fill': 'dark_mode',
+  'moon.stars.fill': 'bedtime',
   'sunrise.fill': 'wb_twilight',
   'sun.max.fill': 'wb_sunny',
   'bed.double.fill': 'bed',
@@ -485,35 +486,51 @@ function StreakBody() {
   const [goal, setGoal] = useLocal<number>('prep8', 7);
   return (
     <View style={[page.top, styles.center]}>
-      <View style={styles.badgeHero}>
-        <Icon name="moon.fill" size={56} color={AMOUNT_BLUE} />
-      </View>
-      <Text style={styles.bigCenterTitle}>Set your first goal, make a commitment</Text>
+      {/* A large native SF Symbol on the sky, no ring round it (user 2026-12-01: the ringed moon and the baked
+          moon icon both looked cheap; "HD premium", "super native"). Moon white, stars in the reveal's blue. */}
+      <Reveal rise>
+        <View style={styles.goalMoon}>
+          <SymbolView
+            name={symbol('moon.stars.fill')}
+            size={88}
+            type="palette"
+            colors={[Nocturne.text, AMOUNT_BLUE]}
+            weight="regular"
+          />
+        </View>
+      </Reveal>
+      <WordsIn text="Set your first goal, make a commitment" style={styles.bigCenterTitle} header />
+      {/* The options sit centred between the headline and the button (user 2026-12-01). The body ends ~22pt above
+          the button, so the top side gets that much more to even the two gaps out. */}
+      <View style={styles.goalLead} />
+      <View style={styles.fill} />
       <View style={styles.goalList}>
         {GOALS.map((g) => {
           const on = goal === g.n;
           return (
-            <Pressable
-              key={g.n}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: on }}
-              onPress={() => {
-                haptic.tap();
-                setGoal(g.n);
-              }}
-              style={[styles.goal, on && styles.goalOn]}
-            >
-              <Text style={styles.goalN}>{`${g.n} locked nights`}</Text>
-              <Text style={styles.goalLabel}>{g.label}</Text>
-              {on ? (
-                <View style={styles.goalTick}>
-                  <Icon name="checkmark.circle.fill" size={24} />
-                </View>
-              ) : null}
-            </Pressable>
+            <Reveal rise key={g.n}>
+              <Pressable
+                accessibilityRole="radio"
+                accessibilityState={{ checked: on }}
+                onPress={() => {
+                  haptic.tap();
+                  setGoal(g.n);
+                }}
+                style={[styles.goal, on && styles.goalOn]}
+              >
+                <Text style={styles.goalN}>{`${g.n} locked nights`}</Text>
+                <Text style={styles.goalLabel}>{g.label}</Text>
+                {on ? (
+                  <View style={styles.goalTick}>
+                    <Icon name="checkmark.circle.fill" size={24} />
+                  </View>
+                ) : null}
+              </Pressable>
+            </Reveal>
           );
         })}
       </View>
+      <View style={styles.fill} />
     </View>
   );
 }
@@ -707,7 +724,9 @@ const styles = StyleSheet.create({
   readyWhen: { color: Nocturne.text, fontSize: 22, lineHeight: 28, fontWeight: '600', textAlign: 'center', marginTop: Space.l },
 
   // 8
-  goalList: { alignSelf: 'stretch', marginTop: Space.xl, gap: Space.m },
+  goalMoon: { width: 104, height: 104, alignItems: 'center', justifyContent: 'center', marginBottom: Space.l },
+  goalLead: { height: 22 },
+  goalList: { alignSelf: 'stretch', gap: Space.m },
   goal: {
     flexDirection: 'row',
     alignItems: 'center',
