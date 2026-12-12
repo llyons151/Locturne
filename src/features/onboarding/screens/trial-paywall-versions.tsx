@@ -779,6 +779,9 @@ function CopilotPage({ ctx, f, way }: { ctx: StepContext; f: Facts; way: Monthly
         header
       />
       <View style={twoCards || way === 'segment' ? cp.gapM : styles.gapL} />
+      {/* Layout (user 2026-12-02): the plans always sit right above the button, and the timeline is centred in the
+          space between the headline and the plans. Two equal spacers do it on every phone size. */}
+      <View style={cp.grow} />
       {way === 'segment' ? (
         <>
           <Segment ctx={ctx} options={[['annual', 'Yearly'], ['monthly', 'Monthly']]} />
@@ -797,8 +800,7 @@ function CopilotPage({ ctx, f, way }: { ctx: StepContext; f: Facts; way: Monthly
           ]}
         />
       </Reveal>
-      {/* The cards sit right under the timeline's tail (user 2026-12-01: "a big gap"); spare height goes under them.
-          No extra gap here: on a 6.1" phone the Monthly row already sits just above the button. */}
+      <View style={cp.grow} />
       <Reveal rise style={styles.stretch}>
         {way === 'segment' ? (
           monthly ? <MonthlyCard f={f} on onPress={() => {}} /> : <YearlyCard f={f} on onPress={() => {}} />
@@ -826,7 +828,6 @@ function CopilotPage({ ctx, f, way }: { ctx: StepContext; f: Facts; way: Monthly
           </Pressable>
         ) : null}
       </Reveal>
-      <View style={styles.fill} />
     </View>
   );
 }
@@ -895,6 +896,7 @@ function ChangePill() {
 
 const cp = StyleSheet.create({
   gapM: { height: Space.l },
+  grow: { flexGrow: 1 },
   gapS: { height: Space.s },
   faded: { opacity: 0.35 },
   monthlyCard: { paddingVertical: Space.m },
